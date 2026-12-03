@@ -13,7 +13,7 @@ function CourseMulti({ value, onChange }: { value: string[]; onChange: (v: strin
       {courses.map((c) => {
         const on = value.includes(c.slug);
         return (
-          <button key={c.slug} type="button" aria-pressed={on} onClick={() => onChange(on ? value.filter((v) => v !== c.slug) : [...value, c.slug])} className={cn("rounded-full px-3 py-1.5 text-sm ring-1", on ? "bg-slate-ink text-white ring-slate-ink" : "bg-white ring-hairline hover:ring-slate-400")}>
+          <button key={c.slug} type="button" aria-pressed={on} onClick={() => onChange(on ? value.filter((v) => v !== c.slug) : [...value, c.slug])} className={cn("rounded-[2px] px-3 py-1.5 text-sm ring-1", on ? "bg-ink text-white ring-ink" : "bg-white ring-rule hover:ring-ink/40")}>
             {c.title}
           </button>
         );
@@ -52,7 +52,7 @@ export function WaitlistForm() {
   return (
     <form onSubmit={onSubmit} noValidate className="grid gap-5 sm:grid-cols-2">
       <div className="sm:col-span-2">
-        <p className="label-mono text-slate-500">Courses of interest *</p>
+        <p className="t-label text-graphite-light">Courses of interest *</p>
         <div className="mt-3"><CourseMulti value={sel} onChange={setSel} /></div>
       </div>
       <Field label="Full name" required><input name="name" autoComplete="name" className={inputCls} /></Field>
@@ -108,7 +108,7 @@ export function CorporateForm() {
         <select name="timeframe" className={inputCls}><option>Within a month</option><option>1 – 3 months</option><option>This year</option><option>Planning ahead</option></select>
       </Field>
       <div className="sm:col-span-2">
-        <p className="label-mono text-slate-500">Programmes of interest</p>
+        <p className="t-label text-graphite-light">Programmes of interest</p>
         <div className="mt-3"><CourseMulti value={sel} onChange={setSel} /></div>
       </div>
       <Field label="Training objectives" className="sm:col-span-2"><textarea name="notes" rows={4} placeholder="Skills gaps, projects, certification targets…" className={inputCls} /></Field>

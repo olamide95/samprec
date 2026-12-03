@@ -4,26 +4,31 @@ import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { AnimatePresence, motion } from "framer-motion";
-import { ChevronDown, Menu, X, ArrowRight } from "lucide-react";
+import { ChevronDown, Menu, X } from "lucide-react";
 import { useEffect, useState } from "react";
 import { navigation } from "@/data/samprecData";
 import { MagneticButton } from "@/components/ui/MagneticButton";
+import { Figure } from "@/components/ui/Figure";
+import { Label } from "@/components/ui/kit";
 import { UtilityBar } from "./UtilityBar";
 import { CommandPalette, SearchButton } from "@/components/search/CommandPalette";
+import type { ImageKey } from "@/data/imagery";
 import { cn } from "@/lib/utils";
+
+/** Each menu gets a photograph, so the navigation shows the work. */
+const menuImage: Record<string, ImageKey> = {
+  About: "team",
+  Services: "measuring",
+  Projects: "projectLimi",
+  Digitals: "digitalsBim",
+  Academy: "academyClassroom",
+  Insights: "boardroom",
+};
 
 export function Header() {
   const pathname = usePathname();
   const [open, setOpen] = useState<string | null>(null);
   const [mobile, setMobile] = useState(false);
-  const [scrolled, setScrolled] = useState(false);
-
-  useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 8);
-    onScroll();
-    window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
-  }, []);
 
   useEffect(() => {
     setOpen(null);
@@ -37,19 +42,33 @@ export function Header() {
     };
   }, [mobile]);
 
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setOpen(null);
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, []);
+
   const activeGroup = navigation.find((g) => g.label === open);
 
   return (
     <header className="sticky top-0 z-50" onMouseLeave={() => setOpen(null)}>
       <UtilityBar />
-      <div className={cn("border-b bg-white/90 backdrop-blur-xl transition-shadow", scrolled ? "border-hairline shadow-[0_10px_30px_-20px_rgba(15,23,42,0.25)]" : "border-transparent")}>
-        <div className="container-grid flex h-[72px] items-center justify-between gap-6">
+
+      <div className="border-b border-white/10 bg-ink/95 backdrop-blur-xl">
+        <div className="container-grid flex h-[74px] items-center justify-between gap-6">
           <Link href="/" aria-label="Samprec Consultants — home" className="shrink-0">
-            <Image src="/brand/samprec-logo.png" alt="Samprec Consultants Ltd" width={238} height={102} priority className="h-11 w-auto" />
+            <Image
+              src="/brand/samprec-logo-light.png"
+              alt="Samprec Consultants Ltd"
+              width={238}
+              height={102}
+              priority
+              className="h-[42px] w-auto"
+            />
           </Link>
 
           <nav aria-label="Primary" className="hidden lg:block">
-            <ul className="flex items-center gap-1">
+            <ul className="flex items-center">
               {navigation.map((g) => {
                 const isActive = pathname === g.href || pathname.startsWith(`${g.href}/`);
                 return (
@@ -60,19 +79,33 @@ export function Header() {
                       onFocus={() => setOpen(g.label)}
                       aria-expanded={open === g.label}
                       className={cn(
-                        "flex items-center gap-1 rounded-full px-3 py-2 text-sm font-medium transition-colors xl:px-4",
-                        isActive ? "text-copper-700" : "text-slate-700 hover:text-slate-ink",
-                        open === g.label && "bg-slate-100",
+                        "relative flex items-center gap-1.5 px-3.5 py-[27px] text-[14px] transition-colors xl:px-4",
+                        isActive || open === g.label ? "text-white" : "text-white/60 hover:text-white",
                       )}
+                      style={{ fontVariationSettings: '"wdth" 100, "wght" 540' }}
                     >
                       {g.label}
-                      <ChevronDown className={cn("size-3.5 transition-transform", open === g.label && "rotate-180")} aria-hidden />
+                      <ChevronDown
+                        className={cn(
+                          "size-3 opacity-50 transition-transform duration-300",
+                          open === g.label && "rotate-180 opacity-100",
+                        )}
+                        aria-hidden
+                      />
+                      {isActive && (
+                        <span aria-hidden className="absolute inset-x-3.5 bottom-0 h-[2px] bg-brass-bright" />
+                      )}
                     </Link>
                   </li>
                 );
               })}
               <li>
-                <Link href="/contact" onMouseEnter={() => setOpen(null)} className="rounded-full px-4 py-2 text-sm font-medium text-slate-700 hover:text-slate-ink">
+                <Link
+                  href="/contact"
+                  onMouseEnter={() => setOpen(null)}
+                  className="px-3.5 py-[27px] text-[14px] text-white/60 transition-colors hover:text-white"
+                  style={{ fontVariationSettings: '"wdth" 100, "wght" 540' }}
+                >
                   Contact
                 </Link>
               </li>
@@ -81,20 +114,22 @@ export function Header() {
 
           <div className="hidden items-center gap-3 lg:flex">
             <SearchButton />
-            <MagneticButton href="/contact#proposal">Request a Proposal</MagneticButton>
+            <MagneticButton href="/contact#proposal" size="sm" variant="brass">
+              Request a proposal
+            </MagneticButton>
           </div>
 
           <div className="flex items-center gap-2 lg:hidden">
-          <SearchButton />
-          <button
-            type="button"
-            className="inline-flex size-11 items-center justify-center rounded-full border border-hairline lg:hidden"
-            onClick={() => setMobile((v) => !v)}
-            aria-label={mobile ? "Close menu" : "Open menu"}
-            aria-expanded={mobile}
-          >
-            {mobile ? <X className="size-5" /> : <Menu className="size-5" />}
-          </button>
+            <SearchButton />
+            <button
+              type="button"
+              className="inline-flex size-10 items-center justify-center rounded-[3px] border border-white/20 text-white"
+              onClick={() => setMobile((v) => !v)}
+              aria-label={mobile ? "Close menu" : "Open menu"}
+              aria-expanded={mobile}
+            >
+              {mobile ? <X className="size-5" /> : <Menu className="size-5" />}
+            </button>
           </div>
         </div>
 
@@ -102,29 +137,45 @@ export function Header() {
           {activeGroup && (
             <motion.div
               key={activeGroup.label}
-              initial={{ opacity: 0, y: -8 }}
+              initial={{ opacity: 0, y: -6 }}
               animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -8 }}
-              transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
-              className="absolute inset-x-0 top-full hidden border-b border-hairline bg-white lg:block"
+              exit={{ opacity: 0, y: -6 }}
+              transition={{ duration: 0.2, ease: [0.2, 0.8, 0.2, 1] }}
+              className="absolute inset-x-0 top-full hidden border-b border-white/10 bg-ink lg:block"
             >
-              <div className="container-grid grid grid-cols-12 gap-8 py-10">
-                <div className="col-span-4 border-r border-hairline pr-8">
-                  <p className="label-mono text-copper-700">{String(navigation.indexOf(activeGroup) + 1).padStart(2, "0")} / {activeGroup.label}</p>
-                  <p className="font-display mt-4 text-2xl font-semibold leading-snug tracking-tight">{activeGroup.intro}</p>
-                  <Link href={activeGroup.href} className="mt-6 inline-flex items-center gap-2 text-sm font-semibold text-copper-700 hover:gap-3 transition-all">
-                    Explore {activeGroup.label} <ArrowRight className="size-4" />
+              <div className="container-grid grid grid-cols-12 gap-10 py-10">
+                <div className="col-span-3">
+                  <Figure
+                    slot={menuImage[activeGroup.label] ?? "office"}
+                    ratio="aspect-[5/4]"
+                    tone="spruce"
+                    muted
+                    className="rounded-[3px]"
+                    sizes="320px"
+                  />
+                  <p className="t-sub mt-5 text-[17px] leading-snug text-white">
+                    {activeGroup.intro}
+                  </p>
+                  <Link
+                    href={activeGroup.href}
+                    className="link-rule mt-4 inline-block text-[14px] text-brass-bright"
+                  >
+                    Go to {activeGroup.label}
                   </Link>
                 </div>
-                <ul className="col-span-8 grid grid-cols-2 gap-x-8 gap-y-1">
-                  {activeGroup.links.map((l, i) => (
-                    <li key={l.href + l.label}>
-                      <Link href={l.href} className="group flex items-start gap-4 rounded-xl p-3 transition-colors hover:bg-alabaster">
-                        <span className="label-mono mt-1 text-slate-400 group-hover:text-copper-600">{String(i + 1).padStart(2, "0")}</span>
-                        <span>
-                          <span className="block text-[15px] font-semibold text-slate-ink">{l.label}</span>
-                          {l.description && <span className="mt-0.5 block text-sm text-slate-500">{l.description}</span>}
+                <ul className="col-span-9 grid grid-cols-2 gap-x-10 gap-y-0 self-start xl:grid-cols-3">
+                  {activeGroup.links.map((l) => (
+                    <li key={l.href + l.label} className="border-b border-white/[0.07]">
+                      <Link href={l.href} className="group block py-4">
+                        <span className="block text-[15px] text-white transition-colors group-hover:text-brass-bright"
+                          style={{ fontVariationSettings: '"wdth" 98, "wght" 580' }}>
+                          {l.label}
                         </span>
+                        {l.description && (
+                          <span className="mt-1 block text-[13px] leading-snug text-white/45">
+                            {l.description}
+                          </span>
+                        )}
                       </Link>
                     </li>
                   ))}
@@ -141,33 +192,45 @@ export function Header() {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            className="fixed inset-x-0 bottom-0 top-[112px] z-40 overflow-y-auto bg-white lg:hidden"
+            transition={{ duration: 0.18 }}
+            className="fixed inset-x-0 bottom-0 top-[114px] z-40 overflow-y-auto bg-ink lg:hidden"
           >
-            <nav aria-label="Mobile" className="container-grid py-6">
-              {navigation.map((g, gi) => (
-                <details key={g.label} className="group border-b border-hairline py-2">
-                  <summary className="flex cursor-pointer list-none items-center justify-between py-3">
-                    <span className="flex items-baseline gap-3">
-                      <span className="label-mono text-copper-700">{String(gi + 1).padStart(2, "0")}</span>
-                      <span className="font-display text-2xl font-semibold">{g.label}</span>
-                    </span>
-                    <ChevronDown className="size-5 transition-transform group-open:rotate-180" />
+            <nav aria-label="Mobile" className="container-grid pb-16 pt-4">
+              {navigation.map((g) => (
+                <details key={g.label} className="group border-b border-white/10">
+                  <summary className="flex cursor-pointer list-none items-center justify-between py-4">
+                    <span className="t-sub text-[22px] text-white">{g.label}</span>
+                    <ChevronDown className="size-5 text-white/40 transition-transform group-open:rotate-180" />
                   </summary>
-                  <ul className="pb-3 pl-9">
+                  <ul className="pb-4">
                     <li>
-                      <Link href={g.href} className="block py-2 font-semibold text-copper-700">Overview</Link>
+                      <Link href={g.href} className="block py-2.5 text-[15px] text-brass-bright">
+                        {g.label} overview
+                      </Link>
                     </li>
                     {g.links.map((l) => (
                       <li key={l.href + l.label}>
-                        <Link href={l.href} className="block py-2 text-slate-600">{l.label}</Link>
+                        <Link href={l.href} className="block py-2.5 text-[15px] text-white/65">
+                          {l.label}
+                        </Link>
                       </li>
                     ))}
                   </ul>
                 </details>
               ))}
-              <Link href="/contact" className="font-display block border-b border-hairline py-5 text-2xl font-semibold">Contact</Link>
-              <div className="mt-8">
-                <MagneticButton href="/contact#proposal" className="w-full justify-center">Request a Proposal</MagneticButton>
+              <Link href="/contact" className="t-sub block border-b border-white/10 py-4 text-[22px] text-white">
+                Contact
+              </Link>
+              <div className="mt-8 flex flex-col gap-3">
+                <MagneticButton href="/contact#proposal" variant="brass" className="w-full">
+                  Request a proposal
+                </MagneticButton>
+                <MagneticButton href="/dashboard" variant="ghost-light" className="w-full">
+                  Staff dashboard
+                </MagneticButton>
+              </div>
+              <div className="mt-10">
+                <Label tone="light">Abuja, Nigeria</Label>
               </div>
             </nav>
           </motion.div>

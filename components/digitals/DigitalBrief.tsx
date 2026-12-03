@@ -48,12 +48,12 @@ export function DigitalBrief({ preselect }: { preselect?: string }) {
         <Prefill onPick={(s) => setSel((cur) => (cur.includes(s) ? cur : [...cur, s]))} />
       </Suspense>
       <div className="sm:col-span-2">
-        <p className="label-mono text-white/50">What do you need? *</p>
+        <p className="t-label text-white/50">What do you need? *</p>
         <div className="mt-3 flex flex-wrap gap-2">
           {digitalSolutions.map((s) => {
             const on = sel.includes(s.slug);
             return (
-              <button key={s.slug} type="button" aria-pressed={on} onClick={() => setSel(on ? sel.filter((x) => x !== s.slug) : [...sel, s.slug])} className={cn("rounded-full px-3.5 py-2 text-sm ring-1", on ? "bg-copper-500 font-semibold text-ink ring-copper-500" : "text-white/80 ring-white/15 hover:ring-white/40")}>
+              <button key={s.slug} type="button" aria-pressed={on} onClick={() => setSel(on ? sel.filter((x) => x !== s.slug) : [...sel, s.slug])} className={cn("rounded-[2px] px-3.5 py-2 text-sm ring-1", on ? "bg-brass font-semibold text-ink ring-brass" : "text-white/80 ring-white/15 hover:ring-white/40")}>
                 {s.title}
               </button>
             );

@@ -2,7 +2,6 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { ArrowUpRight } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 interface Props {
@@ -12,17 +11,38 @@ interface Props {
   cta: { label: string; href: string };
 }
 
+/**
+ * The sub-navigation for a practice. It sits under the main header as a quiet
+ * band, with the active section marked by a brass rule rather than a pill.
+ */
 export function PillarNav({ theme, brand, links, cta }: Props) {
   const pathname = usePathname();
   const dark = theme === "digitals";
+
   return (
-    <div className={cn("sticky top-[112px] z-40 border-b backdrop-blur-xl", dark ? "border-white/10 bg-ink/90 text-white" : "border-copper-100 bg-copper-50/90")}>
-      <div className="container-grid flex h-14 items-center gap-6">
-        <Link href={links[0].href} className="flex shrink-0 items-center gap-2">
-          <span className="copper-gradient flex size-6 items-center justify-center rounded-md font-mono text-[11px] font-bold text-ink">{theme === "digitals" ? "B" : "C"}</span>
-          <span className="font-display text-sm font-semibold tracking-tight">{brand}</span>
+    <div
+      className={cn(
+        "sticky top-[114px] z-40 border-b backdrop-blur-xl",
+        dark ? "border-white/10 bg-ink/92" : "border-rule bg-chalk/92",
+      )}
+    >
+      <div className="container-grid flex h-[52px] items-center gap-6">
+        <Link
+          href={links[0].href}
+          className={cn(
+            "shrink-0 text-[14px]",
+            dark ? "text-white" : "text-ink",
+          )}
+          style={{ fontVariationSettings: '"wdth" 96, "wght" 650' }}
+        >
+          {brand}
         </Link>
-        <nav aria-label={`${brand} sections`} className="-mx-2 flex flex-1 items-center gap-1 overflow-x-auto [scrollbar-width:none]">
+        <span aria-hidden className={cn("h-4 w-px shrink-0", dark ? "bg-white/15" : "bg-rule")} />
+
+        <nav
+          aria-label={`${brand} sections`}
+          className="no-scrollbar -mx-1 flex flex-1 items-center gap-1 overflow-x-auto"
+        >
           {links.map((l) => {
             const active = l.href === links[0].href ? pathname === l.href : pathname.startsWith(l.href);
             return (
@@ -31,17 +51,37 @@ export function PillarNav({ theme, brand, links, cta }: Props) {
                 href={l.href}
                 aria-current={active ? "page" : undefined}
                 className={cn(
-                  "whitespace-nowrap rounded-full px-3 py-1.5 text-sm transition-colors",
-                  active ? (dark ? "bg-white/10 text-copper-300" : "bg-white text-copper-700 shadow-sm") : dark ? "text-white/60 hover:text-white" : "text-slate-600 hover:text-slate-ink",
+                  "relative whitespace-nowrap px-3 py-[15px] text-[13.5px] transition-colors",
+                  active
+                    ? dark
+                      ? "text-white"
+                      : "text-ink"
+                    : dark
+                      ? "text-white/50 hover:text-white"
+                      : "text-graphite hover:text-ink",
                 )}
+                style={{ fontVariationSettings: '"wdth" 100, "wght" 540' }}
               >
                 {l.label}
+                {active && (
+                  <span aria-hidden className="absolute inset-x-3 bottom-0 h-[2px] bg-brass" />
+                )}
               </Link>
             );
           })}
         </nav>
-        <Link href={cta.href} className="hidden shrink-0 items-center gap-1.5 rounded-full bg-copper-500 px-4 py-2 text-xs font-semibold text-ink hover:bg-copper-300 sm:inline-flex">
-          {cta.label} <ArrowUpRight className="size-3.5" />
+
+        <Link
+          href={cta.href}
+          className={cn(
+            "hidden shrink-0 rounded-[3px] px-4 py-2 text-[13px] transition-colors sm:inline-flex",
+            dark
+              ? "bg-brass text-ink hover:bg-brass-bright"
+              : "bg-ink text-limestone hover:bg-moss",
+          )}
+          style={{ fontVariationSettings: '"wdth" 104, "wght" 620' }}
+        >
+          {cta.label}
         </Link>
       </div>
     </div>

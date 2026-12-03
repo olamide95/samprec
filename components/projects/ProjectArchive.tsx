@@ -28,7 +28,7 @@ export function ProjectArchive({ showSearch = true, featuredOnly = false }: { sh
 
   return (
     <div>
-      <div className="flex flex-col gap-4 border-y border-hairline py-4 lg:flex-row lg:items-center lg:justify-between">
+      <div className="flex flex-col gap-4 border-y border-rule py-4 lg:flex-row lg:items-center lg:justify-between">
         <div className="flex flex-wrap items-center gap-2" role="group" aria-label="Filter by sector">
           {sectors.map((s) => (
             <button
@@ -37,8 +37,8 @@ export function ProjectArchive({ showSearch = true, featuredOnly = false }: { sh
               onClick={() => setSector(s)}
               aria-pressed={sector === s}
               className={cn(
-                "rounded-full px-4 py-2 text-sm font-medium transition-colors",
-                sector === s ? "bg-slate-ink text-white" : "bg-white text-slate-600 ring-1 ring-hairline hover:ring-slate-400",
+                "rounded-[2px] px-4 py-2 text-sm font-medium transition-colors",
+                sector === s ? "bg-ink text-white" : "bg-white text-graphite ring-1 ring-rule hover:ring-ink/40",
               )}
             >
               {s}
@@ -51,7 +51,7 @@ export function ProjectArchive({ showSearch = true, featuredOnly = false }: { sh
             id="city-filter"
             value={city}
             onChange={(e) => setCity(e.target.value)}
-            className="rounded-full bg-white px-4 py-2 text-sm ring-1 ring-hairline focus:outline-none focus:ring-copper-500"
+            className="rounded-[2px] bg-white px-4 py-2 text-sm ring-1 ring-rule focus:outline-none focus:ring-brass"
           >
             {cities.map((c) => (
               <option key={c} value={c}>{c === "All" ? "All cities" : c}</option>
@@ -59,18 +59,18 @@ export function ProjectArchive({ showSearch = true, featuredOnly = false }: { sh
           </select>
           {showSearch && (
             <div className="relative">
-              <Search className="pointer-events-none absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-slate-400" aria-hidden />
+              <Search className="pointer-events-none absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-graphite-light" aria-hidden />
               <input
                 type="search"
                 value={q}
                 onChange={(e) => setQ(e.target.value)}
                 placeholder="Search projects, clients…"
                 aria-label="Search projects"
-                className="w-64 rounded-full bg-white py-2 pl-10 pr-4 text-sm ring-1 ring-hairline focus:outline-none focus:ring-copper-500"
+                className="w-64 rounded-[2px] bg-white py-2 pl-10 pr-4 text-sm ring-1 ring-rule focus:outline-none focus:ring-brass"
               />
             </div>
           )}
-          <span className="font-mono text-xs text-slate-400">{String(list.length).padStart(2, "0")} results</span>
+          <span className="font-mono text-xs text-graphite-light">{String(list.length).padStart(2, "0")} results</span>
         </div>
       </div>
 
@@ -91,9 +91,9 @@ export function ProjectArchive({ showSearch = true, featuredOnly = false }: { sh
         </AnimatePresence>
       </motion.div>
       {list.length === 0 && (
-        <p className="py-16 text-center text-slate-500">
+        <p className="py-16 text-center text-graphite-light">
           No projects match these filters.{" "}
-          <button type="button" className="font-semibold text-copper-700 underline" onClick={() => { setSector("All"); setCity("All"); setQ(""); }}>
+          <button type="button" className="font-semibold text-brass underline" onClick={() => { setSector("All"); setCity("All"); setQ(""); }}>
             Reset filters
           </button>
         </p>

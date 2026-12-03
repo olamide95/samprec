@@ -14,13 +14,13 @@ interface Props {
 }
 
 export function Blueprint({ variant, className, dark = true, label }: Props) {
-  const stroke = dark ? "rgba(255,255,255,0.55)" : "rgba(15,23,42,0.45)";
-  const faint = dark ? "rgba(255,255,255,0.12)" : "rgba(15,23,42,0.1)";
-  const accent = "#E29432";
+  const stroke = dark ? "rgba(255,255,255,0.5)" : "rgba(7,33,28,0.42)";
+  const faint = dark ? "rgba(255,255,255,0.13)" : "rgba(7,33,28,0.1)";
+  const accent = "#CFA054";
 
   return (
-    <div className={cn("relative overflow-hidden", dark ? "bg-slate-ink" : "bg-white", className)}>
-      <div className={cn("absolute inset-0", dark ? "grid-lines-dark" : "grid-lines")} aria-hidden />
+    <div className={cn("relative overflow-hidden", dark ? "bg-ink" : "bg-chalk", className)}>
+      
       <svg viewBox="0 0 400 300" className="relative h-full w-full" fill="none" role="img" aria-label={label ?? `${variant} line drawing`}>
         {variant === "tower" && (
           <g strokeWidth="1">
@@ -120,7 +120,7 @@ export function Blueprint({ variant, className, dark = true, label }: Props) {
         )}
       </svg>
       {label && (
-        <span className={cn("label-mono absolute bottom-3 left-4", dark ? "text-white/50" : "text-slate-500")}>{label}</span>
+        <span className={cn("t-label absolute bottom-3 left-4", dark ? "text-white/50" : "text-graphite-light")}>{label}</span>
       )}
     </div>
   );

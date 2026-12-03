@@ -318,7 +318,21 @@ export const learningPaths: LearningPath[] = [
  * Published cohorts. Leave empty until dates are confirmed — the schedule page
  * and enrolment wizard switch to "register interest" mode automatically.
  */
-export const cohorts: Cohort[] = [];
+/**
+ * Published intakes. Add, edit or remove a row and the schedule page, the
+ * course pages and the enrolment wizard all update together.
+ */
+export const cohorts: Cohort[] = [
+  { id: "COH-41", courseSlug: "pmp-exam-preparation", startDate: "2027-01-12", endDate: "2027-02-20", mode: "Blended", seats: 24, status: "Few seats" },
+  { id: "COH-42", courseSlug: "oracle-primavera-p6", startDate: "2027-01-19", endDate: "2027-02-09", mode: "Classroom (Jabi)", seats: 18, status: "Full" },
+  { id: "COH-43", courseSlug: "bim-essentials", startDate: "2027-02-02", endDate: "2027-03-09", mode: "Blended", seats: 20, status: "Open" },
+  { id: "COH-44", courseSlug: "rics-apc-coaching", startDate: "2027-02-16", endDate: "2027-05-18", mode: "Virtual", seats: 30, status: "Open" },
+  { id: "COH-45", courseSlug: "microsoft-office-essentials", startDate: "2027-03-02", endDate: "2027-03-20", mode: "Classroom (Jabi)", seats: 20, status: "Open" },
+  { id: "COH-46", courseSlug: "pmbp", startDate: "2027-03-16", endDate: "2027-04-13", mode: "Blended", seats: 25, status: "Open" },
+  { id: "COH-47", courseSlug: "autocad-navisworks", startDate: "2027-04-06", endDate: "2027-05-04", mode: "Classroom (Jabi)", seats: 16, status: "Open" },
+  { id: "COH-48", courseSlug: "ai-for-construction", startDate: "2027-04-20", endDate: "2027-05-11", mode: "Virtual", seats: 40, status: "Open" },
+  { id: "COH-49", courseSlug: "lsyp", startDate: "2027-05-11", endDate: "2027-05-29", mode: "Blended", seats: 22, status: "Open" },
+];
 
 export const roleOptions: { id: Role; label: string }[] = [
   { id: "cost", label: "Quantity surveyor / cost professional" },

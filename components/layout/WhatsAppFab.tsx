@@ -14,10 +14,15 @@ export function WhatsAppFab() {
       target="_blank"
       rel="noopener noreferrer"
       aria-label="Chat with us on WhatsApp"
-      className="group fixed bottom-5 right-5 z-[60] flex items-center gap-2 rounded-full bg-[#1f9d55] p-3.5 text-white shadow-[0_15px_40px_-10px_rgba(0,0,0,0.45)] transition-all hover:pr-5 print:hidden"
+      className="group fixed bottom-5 right-5 z-[60] flex items-center gap-2.5 rounded-[3px] border border-white/15 bg-ink px-3.5 py-3 text-white transition-colors hover:bg-moss print:hidden"
     >
-      <MessageCircle className="size-6" />
-      <span className="max-w-0 overflow-hidden whitespace-nowrap text-sm font-semibold transition-all duration-300 group-hover:max-w-40">Chat on WhatsApp</span>
+      <MessageCircle className="size-5 text-brass-bright" />
+      <span
+        className="max-w-0 overflow-hidden whitespace-nowrap text-[13.5px] transition-all duration-300 group-hover:max-w-48"
+        style={{ fontVariationSettings: '"wdth" 104, "wght" 600' }}
+      >
+        Chat on WhatsApp
+      </span>
     </a>
   );
 }

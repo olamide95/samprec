@@ -1,31 +1,51 @@
 import Link from "next/link";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 import { MagneticButton } from "@/components/ui/MagneticButton";
+import { Figure } from "@/components/ui/Figure";
 import { Reveal } from "@/components/ui/Reveal";
+import { Label, Meta } from "@/components/ui/kit";
 import { articles, formatDate } from "@/data/samprecData";
+import { articleImage } from "@/data/imagery";
 
 export function InsightsPreview() {
   return (
-    <section className="bg-white py-20 md:py-28">
+    <section className="bg-chalk py-20 md:py-28">
       <div className="container-grid">
         <SectionHeading
-          index="05"
-          eyebrow="Insights"
-          title="Perspectives from the cost desk."
-          action={<MagneticButton href="/insights" variant="outline">All insights</MagneticButton>}
+          eyebrow="From the cost desk"
+          title="What we are watching in Nigerian construction."
+          action={
+            <MagneticButton href="/insights" variant="outline">
+              All insights
+            </MagneticButton>
+          }
         />
-        <div className="mt-14 grid gap-px overflow-hidden rounded-[28px] border border-hairline bg-hairline md:grid-cols-3">
+
+        <div className="mt-14 grid gap-x-10 gap-y-12 md:grid-cols-3">
           {articles.map((a, i) => (
-            <Reveal key={a.slug} delay={i * 0.06} className="bg-white">
-              <Link href={`/insights/${a.slug}`} className="group flex h-full flex-col p-8 transition-colors hover:bg-alabaster">
-                <div className="flex items-center justify-between">
-                  <span className="label-mono text-copper-700">{a.category}</span>
-                  <span className="font-mono text-xs text-slate-400">{a.readMinutes} min</span>
+            <Reveal key={a.slug} delay={i * 0.06}>
+              <article>
+                <Link href={`/insights/${a.slug}`} className="group block">
+                  <Figure
+                    slot={articleImage[a.slug] ?? "boardroom"}
+                    ratio="aspect-[16/10]"
+                    muted
+                    sizes="(min-width:768px) 32vw, 100vw"
+                    className="rounded-[3px]"
+                    imgClassName="transition-transform duration-[900ms] ease-[cubic-bezier(.2,.8,.2,1)] group-hover:scale-[1.04]"
+                  />
+                  <div className="mt-6">
+                    <Label tone="brass">{a.category}</Label>
+                    <h3 className="t-sub mt-3.5 text-[22px] leading-snug text-ink group-hover:text-moss">
+                      {a.title}
+                    </h3>
+                  </div>
+                </Link>
+                <p className="mt-3.5 text-[15.5px] leading-[1.65] text-graphite">{a.excerpt}</p>
+                <div className="mt-5">
+                  <Meta items={[formatDate(a.date), `${a.readMinutes} minute read`]} />
                 </div>
-                <h3 className="font-display mt-10 text-2xl font-semibold leading-snug tracking-tight group-hover:text-copper-700">{a.title}</h3>
-                <p className="mt-4 flex-1 text-[15px] leading-relaxed text-slate-500">{a.excerpt}</p>
-                <p className="mt-8 font-mono text-xs text-slate-400">{formatDate(a.date)}</p>
-              </Link>
+              </article>
             </Reveal>
           ))}
         </div>

@@ -22,21 +22,21 @@ export function CourseFinder() {
   const results = step === 3 ? recommendCourses(role, goal, exp) : [];
 
   const Opt = ({ on, onClick, children }: { on: boolean; onClick: () => void; children: React.ReactNode }) => (
-    <button type="button" onClick={onClick} aria-pressed={on} className={cn("rounded-2xl px-5 py-4 text-left text-[15px] font-medium ring-1 transition-all", on ? "bg-copper-500 text-ink ring-copper-500" : "bg-white/5 text-white ring-white/15 hover:ring-white/40")}>
+    <button type="button" onClick={onClick} aria-pressed={on} className={cn("rounded-[3px] px-5 py-4 text-left text-[15px] font-medium ring-1 transition-all", on ? "bg-brass text-ink ring-brass" : "bg-white/5 text-white ring-white/15 hover:ring-white/40")}>
       {children}
     </button>
   );
 
   return (
-    <div className="grid gap-10 rounded-[32px] bg-ink p-8 text-white md:p-12 lg:grid-cols-12">
+    <div className="grid gap-10 rounded-[3px] bg-ink p-8 text-white md:p-12 lg:grid-cols-12">
       <div className="lg:col-span-4">
-        <p className="label-mono text-copper-300">Course finder</p>
+        <p className="t-label text-brass-bright">Course finder</p>
         <h2 className="font-display mt-4 text-4xl font-semibold leading-tight tracking-tight">Not sure where to start?</h2>
         <p className="mt-4 text-white/60">Three questions. We&apos;ll match you to the programmes that fit your role and ambition.</p>
         <ol className="mt-8 space-y-2">
           {["Your role", "Your goal", "Your experience"].map((l, i) => (
             <li key={l} className="flex items-center gap-3 text-sm">
-              <span className={cn("flex size-7 items-center justify-center rounded-full font-mono text-xs", i < step ? "bg-copper-500 text-ink" : i === step ? "ring-1 ring-copper-300 text-copper-300" : "ring-1 ring-white/20 text-white/40")}>{i + 1}</span>
+              <span className={cn("flex size-7 items-center justify-center rounded-full font-mono text-xs", i < step ? "bg-brass text-ink" : i === step ? "ring-1 ring-brass text-brass-bright" : "ring-1 ring-white/20 text-white/40")}>{i + 1}</span>
               <span className={i <= step ? "text-white" : "text-white/40"}>{l}</span>
             </li>
           ))}
@@ -76,8 +76,8 @@ export function CourseFinder() {
                   <ol className="mt-6 space-y-3">
                     {results.map(({ course }, i) => (
                       <li key={course.slug}>
-                        <Link href={`/academy/courses/${course.slug}`} className="group flex items-center gap-5 rounded-2xl bg-white/5 p-5 ring-1 ring-white/10 transition-colors hover:bg-white/10">
-                          <span className="font-mono text-xs text-copper-300">{i === 0 ? "Best match" : `0${i + 1}`}</span>
+                        <Link href={`/academy/courses/${course.slug}`} className="group flex items-center gap-5 rounded-[3px] bg-white/5 p-5 ring-1 ring-white/10 transition-colors hover:bg-white/10">
+                          <span className="font-mono text-xs text-brass-bright">{i === 0 ? "Best match" : `0${i + 1}`}</span>
                           <span className="flex-1">
                             <span className="block font-display text-lg font-semibold">{course.title}</span>
                             <span className="block text-sm text-white/55">{course.summary}</span>
@@ -91,8 +91,8 @@ export function CourseFinder() {
                   <p className="mt-4 text-white/60">No exact match — the Academy team can recommend a programme or design one for your team.</p>
                 )}
                 <div className="mt-6 flex flex-wrap gap-4 text-sm">
-                  <Link href="/academy/courses" className="font-semibold text-copper-300 hover:underline">Browse all courses →</Link>
-                  <Link href="/academy/corporate" className="font-semibold text-white/70 hover:underline">Training for a team? →</Link>
+                  <Link href="/academy/courses" className="font-semibold text-brass-bright hover:underline">Browse all courses</Link>
+                  <Link href="/academy/corporate" className="font-semibold text-white/70 hover:underline">Training for a team?</Link>
                 </div>
               </>
             )}

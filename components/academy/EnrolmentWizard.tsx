@@ -118,7 +118,7 @@ export function EnrolmentWizard() {
 
   if (paidRef || status === "sent" || status === "mailto") {
     return (
-      <div className="rounded-[28px] border border-hairline bg-white p-8 md:p-12">
+      <div className="rounded-[3px] border border-rule bg-white p-8 md:p-12">
         <SuccessPanel
           sent={Boolean(paidRef) || status === "sent"}
           title={paidRef ? "Payment confirmed — you're enrolled." : undefined}
@@ -128,20 +128,20 @@ export function EnrolmentWizard() {
           <MagneticButton href={`/academy/courses/${course.slug}`} variant="ink">Back to course</MagneticButton>
           <MagneticButton href="/academy/courses" variant="outline">Browse more courses</MagneticButton>
         </SuccessPanel>
-        {academy && <p className="text-center font-mono text-xs text-slate-500">Academy enquiries: {academy.phones.join(" · ")}</p>}
+        {academy && <p className="text-center font-mono text-xs text-graphite-light">Academy enquiries: {academy.phones.join(" · ")}</p>}
       </div>
     );
   }
 
   return (
     <div className="grid gap-8 lg:grid-cols-12">
-      <div className="overflow-hidden rounded-[28px] border border-hairline bg-white lg:col-span-8">
-        <ol className="flex border-b border-hairline">
+      <div className="overflow-hidden rounded-[3px] border border-rule bg-white lg:col-span-8">
+        <ol className="flex border-b border-rule">
           {steps.map((s, i) => (
             <li key={s} className="flex-1">
-              <button type="button" disabled={i > step} onClick={() => i < step && setStep(i)} className={cn("relative w-full px-5 py-4 text-left text-sm", i <= step ? "text-slate-ink" : "text-slate-300")}>
+              <button type="button" disabled={i > step} onClick={() => i < step && setStep(i)} className={cn("relative w-full px-5 py-4 text-left text-sm", i <= step ? "text-ink" : "text-graphite-light")}>
                 <span className="font-mono text-xs">{String(i + 1).padStart(2, "0")}</span> <span className="ml-1 font-semibold">{s}</span>
-                <span className={cn("absolute inset-x-0 bottom-0 h-0.5", i <= step ? "bg-copper-500" : "")} />
+                <span className={cn("absolute inset-x-0 bottom-0 h-0.5", i <= step ? "bg-brass" : "")} />
               </button>
             </li>
           ))}
@@ -161,10 +161,10 @@ export function EnrolmentWizard() {
                   </Field>
                   {courseCohorts.length > 0 ? (
                     <fieldset className="sm:col-span-2">
-                      <legend className="label-mono text-slate-500">Cohort *</legend>
+                      <legend className="t-label text-graphite-light">Cohort *</legend>
                       <div className="mt-2 grid gap-2 sm:grid-cols-2">
                         {courseCohorts.map((c) => (
-                          <button key={c.id} type="button" onClick={() => set("cohort", c.id)} aria-pressed={f.cohort === c.id} className={cn("rounded-2xl p-4 text-left ring-1", f.cohort === c.id ? "bg-slate-ink text-white ring-slate-ink" : "ring-hairline hover:ring-slate-400")}>
+                          <button key={c.id} type="button" onClick={() => set("cohort", c.id)} aria-pressed={f.cohort === c.id} className={cn("rounded-[3px] p-4 text-left ring-1", f.cohort === c.id ? "bg-ink text-white ring-ink" : "ring-rule hover:ring-ink/40")}>
                             <span className="block font-semibold">{new Date(c.startDate).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" })}</span>
                             <span className="mt-1 block text-xs opacity-70">{c.mode} · {c.status}</span>
                           </button>
@@ -173,7 +173,7 @@ export function EnrolmentWizard() {
                     </fieldset>
                   ) : (
                     <>
-                      <div className="rounded-2xl bg-copper-50 p-4 text-sm text-copper-700 sm:col-span-2">Dates for the next intake are being finalised. Choose a preferred month and the Academy will confirm the earliest cohort.</div>
+                      <div className="rounded-[3px] bg-brass-pale p-4 text-sm text-brass sm:col-span-2">Dates for the next intake are being finalised. Choose a preferred month and the Academy will confirm the earliest cohort.</div>
                       <Field label="Preferred start">
                         <select value={f.month} onChange={(e) => set("month", e.target.value)} className={inputCls}>
                           <option value="">Next available intake</option>
@@ -217,7 +217,7 @@ export function EnrolmentWizard() {
               {step === 2 && (
                 <div>
                   <h3 className="font-display text-2xl font-semibold tracking-tight">Confirm your enrolment</h3>
-                  <dl className="mt-6 divide-y divide-hairline border-y border-hairline">
+                  <dl className="mt-6 divide-y divide-rule border-y border-rule">
                     {[
                       ["Programme", `${course.code} — ${course.title}`],
                       ["Intake", cohortLabel],
@@ -225,16 +225,16 @@ export function EnrolmentWizard() {
                       ["Participant", `${f.name} · ${f.email} · ${f.phone}`],
                       ["Sponsor", `${f.sponsor}${f.organisation ? ` — ${f.organisation}` : ""}`],
                     ].map(([k, v]) => (
-                      <div key={k} className="grid gap-1 py-3 sm:grid-cols-3"><dt className="label-mono text-slate-400">{k}</dt><dd className="text-sm sm:col-span-2">{v}</dd></div>
+                      <div key={k} className="grid gap-1 py-3 sm:grid-cols-3"><dt className="t-label text-graphite-light">{k}</dt><dd className="text-sm sm:col-span-2">{v}</dd></div>
                     ))}
                     {course.feeNaira && (
-                      <div className="grid gap-1 py-3 sm:grid-cols-3"><dt className="label-mono text-slate-400">Total</dt><dd className="font-mono text-lg font-semibold sm:col-span-2">{formatNaira(total)}</dd></div>
+                      <div className="grid gap-1 py-3 sm:grid-cols-3"><dt className="t-label text-graphite-light">Total</dt><dd className="font-mono text-lg font-semibold sm:col-span-2">{formatNaira(total)}</dd></div>
                     )}
                   </dl>
                   {canPay ? (
-                    <p className="mt-6 flex items-center gap-2 text-sm text-slate-500"><Lock className="size-4" /> Secure payment by card, bank transfer or USSD via Paystack.</p>
+                    <p className="mt-6 flex items-center gap-2 text-sm text-graphite-light"><Lock className="size-4" /> Secure payment by card, bank transfer or USSD via Paystack.</p>
                   ) : (
-                    <p className="mt-6 text-sm text-slate-500">No payment is taken now. The Academy will confirm your seat and send payment details.</p>
+                    <p className="mt-6 text-sm text-graphite-light">No payment is taken now. The Academy will confirm your seat and send payment details.</p>
                   )}
                 </div>
               )}
@@ -243,8 +243,8 @@ export function EnrolmentWizard() {
           {error && <p role="alert" className="mt-6 text-sm font-medium text-red-600">{error}</p>}
         </div>
 
-        <div className="flex items-center justify-between gap-3 border-t border-hairline p-6 md:px-10">
-          <button type="button" onClick={() => go(-1)} disabled={step === 0} className="inline-flex items-center gap-2 text-sm font-semibold text-slate-600 disabled:opacity-30"><ArrowLeft className="size-4" /> Back</button>
+        <div className="flex items-center justify-between gap-3 border-t border-rule p-6 md:px-10">
+          <button type="button" onClick={() => go(-1)} disabled={step === 0} className="inline-flex items-center gap-2 text-sm font-semibold text-graphite disabled:opacity-30"><ArrowLeft className="size-4" /> Back</button>
           {step < 2 ? (
             <MagneticButton onClick={() => go(1)} variant="ink">Continue</MagneticButton>
           ) : (
@@ -263,8 +263,8 @@ export function EnrolmentWizard() {
       </div>
 
       <aside className="lg:col-span-4">
-        <div className="rounded-[28px] bg-ink p-8 text-white lg:sticky lg:top-[200px]">
-          <span className="rounded-lg bg-white/10 px-2.5 py-1.5 font-mono text-sm font-semibold text-copper-300">{course.code}</span>
+        <div className="rounded-[3px] bg-ink p-8 text-white lg:sticky lg:top-[200px]">
+          <span className="rounded-[3px] bg-white/10 px-2.5 py-1.5 font-mono text-sm font-semibold text-brass-bright">{course.code}</span>
           <p className="font-display mt-6 text-2xl font-semibold tracking-tight">{course.title}</p>
           <p className="mt-2 text-sm text-white/60">{course.summary}</p>
           <dl className="mt-6 space-y-2 border-t border-white/10 pt-6 text-sm">
@@ -273,7 +273,7 @@ export function EnrolmentWizard() {
             {course.duration && <div className="flex justify-between"><dt className="text-white/50">Duration</dt><dd>{course.duration}</dd></div>}
             {course.feeNaira && <div className="flex justify-between"><dt className="text-white/50">Fee / seat</dt><dd className="font-mono">{formatNaira(course.feeNaira)}</dd></div>}
           </dl>
-          <Link href={`/academy/courses/${course.slug}`} className="mt-6 inline-block text-sm font-semibold text-copper-300 hover:underline">View full outline →</Link>
+          <Link href={`/academy/courses/${course.slug}`} className="mt-6 inline-block text-sm font-semibold text-brass-bright hover:underline">View full outline</Link>
           <p className="mt-8 border-t border-white/10 pt-6 text-xs text-white/40">Questions? {company.primaryEmail}{academy ? ` · ${academy.phones[0]}` : ""}</p>
         </div>
       </aside>

@@ -83,7 +83,7 @@ export function ErpDashboardDemo() {
     <DemoFrame title="erp / project cost control" hint="Switch projects to see live cost position by cost code and cumulative cash flow. Approve or reject pending items — figures are sample data in ₦ millions.">
       <div className="flex gap-1 overflow-x-auto border-b border-white/10 p-2">
         {projects.map((x) => (
-          <button key={x.id} type="button" onClick={() => setPid(x.id)} aria-pressed={pid === x.id} className={cn("whitespace-nowrap rounded-full px-3.5 py-1.5 text-xs", pid === x.id ? "bg-white/10 font-semibold text-copper-300" : "text-white/55 hover:text-white")}>{x.name}</button>
+          <button key={x.id} type="button" onClick={() => setPid(x.id)} aria-pressed={pid === x.id} className={cn("whitespace-nowrap rounded-[2px] px-3.5 py-1.5 text-xs", pid === x.id ? "bg-white/10 font-semibold text-brass-bright" : "text-white/55 hover:text-white")}>{x.name}</button>
         ))}
       </div>
       <div className="grid grid-cols-2 gap-px bg-white/10 md:grid-cols-4">
@@ -95,20 +95,20 @@ export function ErpDashboardDemo() {
         ].map(([l, v], i) => (
           <div key={l} className="bg-[#0d1220] p-4">
             <p className="text-[11px] text-white/45">{l}</p>
-            <p className={cn("font-mono mt-1 text-lg font-semibold", (i === 2 && k.variance > 0) || (i === 3 && k.over > 0) ? "text-copper-300" : "text-white")}>{v}</p>
+            <p className={cn("font-mono mt-1 text-lg font-semibold", (i === 2 && k.variance > 0) || (i === 3 && k.over > 0) ? "text-brass-bright" : "text-white")}>{v}</p>
           </div>
         ))}
       </div>
       <div className="grid lg:grid-cols-2">
         <div className="border-b border-white/10 p-5 lg:border-b-0 lg:border-r">
-          <p className="label-mono text-white/50">Budget vs actual by cost code</p>
+          <p className="t-label text-white/50">Budget vs actual by cost code</p>
           <ul className="mt-4 space-y-3">
             {p.codes.map((c) => (
               <li key={c.code}>
-                <div className="flex justify-between text-[11px]"><span className="text-white/70">{c.code}</span><span className={cn("font-mono", c.actual > c.budget ? "text-copper-300" : "text-white/50")}>{c.actual} / {c.budget}</span></div>
+                <div className="flex justify-between text-[11px]"><span className="text-white/70">{c.code}</span><span className={cn("font-mono", c.actual > c.budget ? "text-brass-bright" : "text-white/50")}>{c.actual} / {c.budget}</span></div>
                 <div className="relative mt-1 h-2 rounded-full bg-white/10">
                   <div className="absolute inset-y-0 left-0 rounded-full bg-white/25" style={{ width: `${(c.budget / maxCode) * 100}%` }} />
-                  <div className={cn("absolute inset-y-0 left-0 rounded-full transition-all duration-500", c.actual > c.budget ? "bg-copper-300" : "bg-copper-600")} style={{ width: `${(c.actual / maxCode) * 100}%` }} />
+                  <div className={cn("absolute inset-y-0 left-0 rounded-full transition-all duration-500", c.actual > c.budget ? "bg-brass-bright" : "bg-brass")} style={{ width: `${(c.actual / maxCode) * 100}%` }} />
                 </div>
               </li>
             ))}
@@ -116,8 +116,8 @@ export function ErpDashboardDemo() {
         </div>
         <div className="p-5">
           <div className="flex items-center justify-between">
-            <p className="label-mono text-white/50">Cumulative cash flow</p>
-            <span className="flex gap-3 text-[10px] text-white/50"><span className="flex items-center gap-1"><span className="h-0.5 w-3 bg-white/40" />Plan</span><span className="flex items-center gap-1"><span className="h-0.5 w-3 bg-copper-300" />Actual</span></span>
+            <p className="t-label text-white/50">Cumulative cash flow</p>
+            <span className="flex gap-3 text-[10px] text-white/50"><span className="flex items-center gap-1"><span className="h-0.5 w-3 bg-white/40" />Plan</span><span className="flex items-center gap-1"><span className="h-0.5 w-3 bg-brass-bright" />Actual</span></span>
           </div>
           <svg viewBox={`-4 -4 ${W + 8} ${H + 22}`} className="mt-3 w-full">
             {[0.25, 0.5, 0.75].map((g) => <line key={g} x1="0" x2={W} y1={H * g} y2={H * g} stroke="rgba(255,255,255,0.06)" />)}
@@ -125,20 +125,20 @@ export function ErpDashboardDemo() {
             <path d={line(p.actual)} fill="none" stroke="#F9AD4D" strokeWidth="2" />
             {months.map((m, i) => <text key={i} x={(i / 11) * W} y={H + 14} fill="rgba(255,255,255,0.35)" fontSize="8" textAnchor="middle" fontFamily="monospace">{m}</text>)}
           </svg>
-          <p className="label-mono mt-5 text-white/50">Awaiting your approval</p>
+          <p className="t-label mt-5 text-white/50">Awaiting your approval</p>
           <ul className="mt-2 space-y-1.5">
             {approvals.map((a) => (
-              <li key={a.id} className="flex items-center gap-3 rounded-xl bg-white/5 px-3 py-2 text-xs">
-                <span className="font-mono text-copper-300">{a.id}</span>
+              <li key={a.id} className="flex items-center gap-3 rounded-[3px] bg-white/5 px-3 py-2 text-xs">
+                <span className="font-mono text-brass-bright">{a.id}</span>
                 <span className="flex-1 truncate text-white/70">{a.what}</span>
                 <span className="font-mono">₦{a.amount}m</span>
                 {a.state === "pending" ? (
                   <span className="flex gap-1">
-                    <button type="button" aria-label={`Approve ${a.id}`} onClick={() => setApprovals((l) => l.map((x) => (x.id === a.id ? { ...x, state: "approved" } : x)))} className="rounded-full bg-copper-500 p-1 text-ink"><Check className="size-3" /></button>
+                    <button type="button" aria-label={`Approve ${a.id}`} onClick={() => setApprovals((l) => l.map((x) => (x.id === a.id ? { ...x, state: "approved" } : x)))} className="rounded-full bg-brass p-1 text-ink"><Check className="size-3" /></button>
                     <button type="button" aria-label={`Reject ${a.id}`} onClick={() => setApprovals((l) => l.map((x) => (x.id === a.id ? { ...x, state: "rejected" } : x)))} className="rounded-full p-1 ring-1 ring-white/20"><X className="size-3" /></button>
                   </span>
                 ) : (
-                  <span className={cn("font-mono text-[10px] uppercase", a.state === "approved" ? "text-copper-300" : "text-white/40")}>{a.state}</span>
+                  <span className={cn("font-mono text-[10px] uppercase", a.state === "approved" ? "text-brass-bright" : "text-white/40")}>{a.state}</span>
                 )}
               </li>
             ))}

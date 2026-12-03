@@ -10,7 +10,7 @@ import { MagneticButton } from "@/components/ui/MagneticButton";
 import { useSubmit } from "@/lib/useSubmit";
 import { cn } from "@/lib/utils";
 
-const lightCls = "w-full rounded-xl bg-alabaster px-4 py-3 text-sm ring-1 ring-hairline focus:outline-none focus:ring-2 focus:ring-copper-500";
+const lightCls = "w-full rounded-[3px] bg-limestone px-4 py-3 text-sm ring-1 ring-rule focus:outline-none focus:ring-2 focus:ring-brass";
 
 type Dim = (typeof readinessDimensions)[number];
 
@@ -81,18 +81,18 @@ export function ReadinessAssessment() {
   if (!done) {
     const q = readinessQuestions[Math.min(i, readinessQuestions.length - 1)];
     return (
-      <div className="rounded-[28px] border border-white/10 bg-white/[0.03] p-6 text-white md:p-10">
+      <div className="rounded-[3px] border border-white/10 bg-white/[0.03] p-6 text-white md:p-10">
         <div className="flex items-center justify-between">
-          <p className="label-mono text-copper-300">{q.dimension} · Question {i + 1} / {readinessQuestions.length}</p>
+          <p className="t-label text-brass-bright">{q.dimension} · Question {i + 1} / {readinessQuestions.length}</p>
           {i > 0 && <button type="button" onClick={() => setI((x) => x - 1)} className="inline-flex items-center gap-1 text-sm text-white/60 hover:text-white"><ArrowLeft className="size-4" /> Back</button>}
         </div>
-        <div className="mt-4 h-1 rounded-full bg-white/10"><div className="h-full rounded-full bg-copper-500 transition-all" style={{ width: `${(i / readinessQuestions.length) * 100}%` }} /></div>
+        <div className="mt-4 h-1 rounded-full bg-white/10"><div className="h-full rounded-full bg-brass transition-all" style={{ width: `${(i / readinessQuestions.length) * 100}%` }} /></div>
         <AnimatePresence mode="wait">
           <motion.div key={q.id} initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -12 }} transition={{ duration: 0.25 }}>
             <h3 className="font-display mt-10 text-2xl font-semibold tracking-tight md:text-3xl">{q.question}</h3>
             <div className="mt-8 grid gap-3 sm:grid-cols-2">
               {q.options.map((o) => (
-                <button key={o.label} type="button" onClick={() => answer(q.id, o.score)} className={cn("rounded-2xl px-5 py-4 text-left ring-1 transition-all", answers[q.id] === o.score ? "bg-copper-500 font-semibold text-ink ring-copper-500" : "bg-white/5 ring-white/15 hover:ring-white/40")}>
+                <button key={o.label} type="button" onClick={() => answer(q.id, o.score)} className={cn("rounded-[3px] px-5 py-4 text-left ring-1 transition-all", answers[q.id] === o.score ? "bg-brass font-semibold text-ink ring-brass" : "bg-white/5 ring-white/15 hover:ring-white/40")}>
                   {o.label}
                 </button>
               ))}
@@ -105,10 +105,10 @@ export function ReadinessAssessment() {
 
   return (
     <div className="grid gap-6 lg:grid-cols-12">
-      <div className="rounded-[28px] border border-white/10 bg-white/[0.03] p-8 text-white lg:col-span-7">
+      <div className="rounded-[3px] border border-white/10 bg-white/[0.03] p-8 text-white lg:col-span-7">
         <div className="flex items-start justify-between">
           <div>
-            <p className="label-mono text-copper-300">Your digital maturity</p>
+            <p className="t-label text-brass-bright">Your digital maturity</p>
             <p className="font-display mt-3 text-6xl font-semibold">{overall}<span className="text-2xl text-white/50">%</span></p>
             <p className="mt-1 text-lg text-white/70">{level}</p>
           </div>
@@ -119,20 +119,20 @@ export function ReadinessAssessment() {
           <ul className="space-y-3">
             {readinessDimensions.map((d) => (
               <li key={d}>
-                <div className="flex justify-between text-sm"><span>{d}</span><span className="font-mono text-copper-300">{scores[d]}%</span></div>
-                <div className="mt-1 h-1.5 rounded-full bg-white/10"><div className="h-full rounded-full bg-copper-500" style={{ width: `${scores[d]}%` }} /></div>
+                <div className="flex justify-between text-sm"><span>{d}</span><span className="font-mono text-brass-bright">{scores[d]}%</span></div>
+                <div className="mt-1 h-1.5 rounded-full bg-white/10"><div className="h-full rounded-full bg-brass" style={{ width: `${scores[d]}%` }} /></div>
               </li>
             ))}
           </ul>
         </div>
         <div className="mt-8 border-t border-white/10 pt-6">
-          <p className="label-mono text-white/50">Priority actions</p>
+          <p className="t-label text-white/50">Priority actions</p>
           <ul className="mt-4 space-y-3">
             {weakest.map((d) => {
               const sol = getSolution(readinessAdvice[d].solution);
               return (
-                <li key={d} className="rounded-2xl bg-white/5 p-4">
-                  <p className="text-sm"><span className="font-semibold text-copper-300">{d}:</span> {readinessAdvice[d].low}</p>
+                <li key={d} className="rounded-[3px] bg-white/5 p-4">
+                  <p className="text-sm"><span className="font-semibold text-brass-bright">{d}:</span> {readinessAdvice[d].low}</p>
                   {sol && <Link href={`/digitals/solutions/${sol.slug}`} className="mt-2 inline-block text-xs font-semibold text-white/70 hover:text-white">Related: {sol.title} →</Link>}
                 </li>
               );
@@ -140,14 +140,14 @@ export function ReadinessAssessment() {
           </ul>
         </div>
       </div>
-      <div className="rounded-[28px] bg-white p-8 lg:col-span-5">
+      <div className="rounded-[3px] bg-white p-8 lg:col-span-5">
         {status === "sent" || status === "mailto" ? (
           <SuccessPanel sent={status === "sent"} sentText="A Samprec Digitals consultant will review your results and suggest next steps." mailtoText="Your results are in your email app — press send." />
         ) : (
           <>
-            <p className="label-mono text-copper-700">Free review</p>
+            <p className="t-label text-brass">Free review</p>
             <h3 className="font-display mt-3 text-2xl font-semibold tracking-tight">Get a consultant to review your results</h3>
-            <p className="mt-2 text-sm text-slate-500">We&apos;ll send a short written review with recommended next steps.</p>
+            <p className="mt-2 text-sm text-graphite-light">We&apos;ll send a short written review with recommended next steps.</p>
             <form onSubmit={send} noValidate className="mt-6 space-y-4">
               <Field label="Full name" required><input name="name" autoComplete="name" className={lightCls} /></Field>
               <Field label="Organisation"><input name="organisation" autoComplete="organization" className={lightCls} /></Field>

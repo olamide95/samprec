@@ -1,86 +1,301 @@
 @import "tailwindcss";
 
-@theme {
-  --color-alabaster: #f8f9fa;
-  --color-slate-ink: #0f172a;
-  --color-hairline: #e2e8f0;
-  --color-copper-50: #fdf6ec;
-  --color-copper-100: #fbe8cc;
-  --color-copper-300: #f9ad4d;
-  --color-copper-500: #e29432;
-  --color-copper-600: #c97a22;
-  --color-copper-700: #9a5a17;
-  --color-ink: #0a0a0a;
+/* ============================================================================
+ * Samprec Consultants — design system
+ * ----------------------------------------------------------------------------
+ * Palette: deep spruce (ink/pine) + mineral limestone + brass hairlines.
+ * The photography carries the colour; the interface stays quiet.
+ * Type: one family (Archivo Variable, width + weight axes) for everything,
+ * with JetBrains Mono reserved strictly for measured figures.
+ * ========================================================================== */
 
-  --font-display: "Space Grotesk Variable", ui-sans-serif, system-ui, sans-serif;
-  --font-sans: "Inter Variable", ui-sans-serif, system-ui, sans-serif;
+@theme {
+  /* --- surfaces ------------------------------------------------------- */
+  --color-ink: #07211c;
+  --color-pine: #0f3b31;
+  --color-moss: #1b5446;
+  --color-limestone: #eff1ec;
+  --color-limestone-dim: #e5e8e1;
+  --color-chalk: #ffffff;
+
+  /* --- line & text ---------------------------------------------------- */
+  --color-rule: #d4d8d0;
+  --color-rule-dark: rgb(255 255 255 / 0.14);
+  --color-graphite: #4e5b56;
+  --color-graphite-light: #78857f;
+
+  /* --- accent (hairlines, ticks, figures — never a fill) -------------- */
+  --color-brass: #a97b34;
+  --color-brass-bright: #cfa054;
+  --color-brass-pale: #f0e6d5;
+
+  /* --- status (dashboard) --------------------------------------------- */
+  --color-ok: #2c6e52;
+  --color-warn: #a97b34;
+  --color-risk: #9c3a2c;
+  --color-info: #2b5a7a;
+
+  /* --- type ------------------------------------------------------------ */
+  --font-sans: "Archivo Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Archivo Variable", ui-sans-serif, system-ui, sans-serif;
   --font-mono: "JetBrains Mono Variable", ui-monospace, SFMono-Regular, monospace;
 
-  --ease-architect: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-measure: cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 
 @layer base {
   html {
     scroll-behavior: smooth;
     -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
   }
   body {
-    @apply bg-alabaster text-slate-ink font-sans;
+    background-color: var(--color-limestone);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    font-variation-settings: "wdth" 100;
+    font-size: 17px;
+    line-height: 1.6;
   }
   ::selection {
-    @apply bg-copper-300 text-ink;
+    background-color: var(--color-ink);
+    color: var(--color-limestone);
   }
   :focus-visible {
-    @apply outline-2 outline-offset-2 outline-copper-500;
+    outline: 2px solid var(--color-brass);
+    outline-offset: 3px;
+    border-radius: 2px;
   }
   [id] {
-    scroll-margin-top: 7rem;
+    scroll-margin-top: 7.5rem;
+  }
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-variation-settings: "wdth" 86;
+    letter-spacing: -0.02em;
+    text-wrap: balance;
+  }
+  p {
+    text-wrap: pretty;
   }
 }
 
 @layer components {
+  /* --- grid ------------------------------------------------------------ */
   .container-grid {
-    @apply mx-auto w-full max-w-[1400px] px-5 md:px-8 lg:px-12;
+    @apply mx-auto w-full max-w-[1480px] px-5 md:px-8 lg:px-14;
   }
-  .label-mono {
-    @apply font-mono text-[11px] uppercase tracking-[0.18em];
+
+  /* --- type roles ------------------------------------------------------
+   * Display: condensed + heavy. Labels: EXPANDED width, sentence case —
+   * this replaces the all-caps mono eyebrow entirely.
+   * ------------------------------------------------------------------- */
+  .t-display {
+    font-variation-settings: "wdth" 79, "wght" 700;
+    letter-spacing: -0.03em;
+    line-height: 0.92;
   }
-  .hairline {
-    @apply border-hairline;
+  .t-title {
+    font-variation-settings: "wdth" 86, "wght" 650;
+    letter-spacing: -0.022em;
+    line-height: 1.04;
   }
-  .copper-gradient {
-    background-image: linear-gradient(135deg, var(--color-copper-300), var(--color-copper-600));
+  .t-sub {
+    font-variation-settings: "wdth" 92, "wght" 600;
+    letter-spacing: -0.015em;
+    line-height: 1.2;
   }
-  .text-copper-gradient {
-    background-image: linear-gradient(120deg, var(--color-copper-300), var(--color-copper-600));
-    -webkit-background-clip: text;
-    background-clip: text;
-    color: transparent;
+  .t-label {
+    font-variation-settings: "wdth" 116, "wght" 620;
+    font-size: 11.5px;
+    letter-spacing: 0.055em;
+    line-height: 1;
   }
-  .grid-lines {
+  .t-lede {
+    font-variation-settings: "wdth" 100, "wght" 400;
+    font-size: clamp(17px, 1.25vw, 20px);
+    line-height: 1.6;
+  }
+  .t-figure {
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+    font-feature-settings: "tnum" 1;
+    letter-spacing: -0.02em;
+  }
+
+  /* --- the measure: our divider is a ruler ----------------------------- */
+  .measure {
+    position: relative;
+    height: 1px;
+    width: 100%;
+    background-color: var(--color-rule);
+  }
+  .measure::before {
+    content: "";
+    position: absolute;
+    inset-inline: 0;
+    top: 0;
+    height: 6px;
+    opacity: 0.85;
+    background-image: linear-gradient(to right, var(--color-rule) 1px, transparent 1px);
+    background-size: 112px 6px;
+  }
+  .measure-dark {
+    background-color: var(--color-rule-dark);
+  }
+  .measure-dark::before {
+    background-image: linear-gradient(to right, var(--color-rule-dark) 1px, transparent 1px);
+  }
+  .measure-brass::before {
+    background-image: linear-gradient(to right, var(--color-brass) 1px, transparent 1px);
+  }
+
+  /* --- surfaces -------------------------------------------------------- */
+  .card-paper {
+    background-color: var(--color-chalk);
+    border: 1px solid var(--color-rule);
+    border-radius: 3px;
+  }
+  .card-dark {
+    background-color: var(--color-pine);
+    border: 1px solid rgb(255 255 255 / 0.1);
+    border-radius: 3px;
+  }
+
+  /* --- photographic plate: shown behind every image so a slow or missing
+   *     photo still reads as a considered surface, never a white box ---- */
+  .plate {
+    background-color: var(--color-pine);
     background-image:
-      linear-gradient(to right, rgb(15 23 42 / 0.05) 1px, transparent 1px),
-      linear-gradient(to bottom, rgb(15 23 42 / 0.05) 1px, transparent 1px);
-    background-size: 80px 80px;
+      radial-gradient(120% 90% at 18% 8%, rgb(255 255 255 / 0.1), transparent 60%),
+      linear-gradient(145deg, #0d3129 0%, #07211c 55%, #123b31 100%);
   }
-  .grid-lines-dark {
+  .plate-light {
+    background-color: var(--color-limestone-dim);
     background-image:
-      linear-gradient(to right, rgb(255 255 255 / 0.06) 1px, transparent 1px),
-      linear-gradient(to bottom, rgb(255 255 255 / 0.06) 1px, transparent 1px);
-    background-size: 80px 80px;
+      radial-gradient(110% 80% at 20% 10%, #ffffff, transparent 62%),
+      linear-gradient(150deg, #e7eae3 0%, #dbe0d8 100%);
   }
+
+  /* --- link with a brass rule that extends, rather than a moving arrow - */
+  .link-rule {
+    position: relative;
+    display: inline-block;
+    padding-bottom: 3px;
+  }
+  .link-rule::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    bottom: 0;
+    height: 1px;
+    width: 100%;
+    background-color: currentColor;
+    opacity: 0.3;
+    transform-origin: left;
+    transform: scaleX(0.34);
+    transition: transform 420ms var(--ease-measure), opacity 420ms var(--ease-measure);
+  }
+  .link-rule:hover::after,
+  .link-rule:focus-visible::after {
+    transform: scaleX(1);
+    opacity: 1;
+  }
+
+  /* --- article body ---------------------------------------------------- */
   .prose-samprec p {
-    @apply mb-5 text-[17px] leading-[1.75] text-slate-600;
+    @apply mb-6 text-[18px] leading-[1.72];
+    color: var(--color-graphite);
   }
   .prose-samprec h2 {
-    @apply font-display mt-12 mb-4 text-2xl font-semibold tracking-tight text-slate-ink;
+    font-variation-settings: "wdth" 88, "wght" 650;
+    @apply mt-14 mb-4 text-[26px] leading-tight tracking-tight;
+    color: var(--color-ink);
+  }
+  .prose-samprec a {
+    color: var(--color-ink);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    text-decoration-color: var(--color-brass);
+  }
+}
+
+@layer utilities {
+  .grain {
+    position: relative;
+  }
+  .grain::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    opacity: 0.4;
+    mix-blend-mode: overlay;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)' opacity='0.5'/%3E%3C/svg%3E");
+  }
+  .duotone-spruce {
+    filter: grayscale(1) contrast(1.06) brightness(0.92);
+  }
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+  .no-scrollbar {
+    scrollbar-width: none;
+  }
+}
+
+/* Draw-on animation for the hero dimension overlay — one orchestrated moment */
+@keyframes draw {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(0.62em);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+@keyframes grow-y {
+  from {
+    transform: scaleY(0);
+  }
+  to {
+    transform: scaleY(1);
+  }
+}
+@keyframes grow-x {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  html { scroll-behavior: auto; }
-  *, *::before, *::after {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
     animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
   }
 }

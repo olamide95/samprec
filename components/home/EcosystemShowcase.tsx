@@ -1,112 +1,103 @@
-"use client";
-
 import Link from "next/link";
-import { AnimatePresence, motion } from "framer-motion";
-import { ArrowUpRight } from "lucide-react";
-import { useState } from "react";
 import { SectionHeading } from "@/components/ui/SectionHeading";
-import { Blueprint, type BlueprintVariant } from "@/components/ui/Blueprint";
+import { Figure } from "@/components/ui/Figure";
+import { Reveal } from "@/components/ui/Reveal";
+import { Label } from "@/components/ui/kit";
 import { courses, digitalSolutions, services } from "@/data/samprecData";
-import { cn } from "@/lib/utils";
+import type { ImageKey } from "@/data/imagery";
 
-const pillarsDetail: { id: string; index: string; name: string; href: string; lead: string; items: string[]; art: BlueprintVariant }[] = [
+const practices: {
+  id: string;
+  name: string;
+  href: string;
+  lead: string;
+  image: ImageKey;
+  items: string[];
+  count: string;
+}[] = [
   {
     id: "corporate",
-    index: "A",
     name: "Samprec Consultants",
     href: "/services",
     lead: "Cost, project, design and finance consultancy across the full construction lifecycle.",
-    items: services.map((s) => s.short),
-    art: "section",
+    image: "measuring",
+    items: services.slice(0, 4).map((s) => s.short),
+    count: `${services.length} service lines`,
   },
   {
     id: "digitals",
-    index: "B",
     name: "Samprec Digitals",
     href: "/digitals",
-    lead: "Technology for construction and public procurement — from BIM to bespoke ERP.",
-    items: digitalSolutions.map((d) => d.title),
-    art: "network",
+    lead: "Technology for construction and public procurement — from BIM and point clouds to bespoke ERP.",
+    image: "digitalsBim",
+    items: digitalSolutions.slice(0, 4).map((d) => d.title),
+    count: `${digitalSolutions.length} solutions`,
   },
   {
     id: "academy",
-    index: "C",
     name: "Samprec Academy",
     href: "/academy",
-    lead: "Professional training that turns practitioners into certified leaders.",
-    items: courses.slice(0, 6).map((c) => c.title),
-    art: "grid",
+    lead: "Professional training that turns practitioners into certified, software-fluent leaders.",
+    image: "academyClassroom",
+    items: courses.slice(0, 4).map((c) => c.title),
+    count: `${courses.length} programmes`,
   },
 ];
 
+/**
+ * Three practices, three photographs. Each panel is a door into a part of the
+ * firm — the whole card is the link, and nothing is hidden behind hover.
+ */
 export function EcosystemShowcase() {
-  const [active, setActive] = useState(0);
-  const p = pillarsDetail[active];
-
   return (
-    <section className="bg-alabaster py-20 md:py-28">
+    <section className="bg-limestone pb-20 md:pb-28">
       <div className="container-grid">
-        <SectionHeading index="01" eyebrow="Ecosystem" title={<>Three pillars. <span className="text-slate-400">One standard of practice.</span></>} />
+        <SectionHeading
+          eyebrow="One firm, three practices"
+          title="Consultancy, technology and training under one standard of practice."
+          intro="Clients rarely need only one of these. Keeping them in the same practice means the cost plan, the model and the people running the job all speak the same language."
+        />
 
-        <div className="mt-14 grid gap-6 lg:grid-cols-12">
-          <div className="flex flex-col lg:col-span-5" role="tablist" aria-label="Samprec pillars">
-            {pillarsDetail.map((item, i) => (
-              <button
-                key={item.id}
-                role="tab"
-                aria-selected={active === i}
-                onMouseEnter={() => setActive(i)}
-                onFocus={() => setActive(i)}
-                onClick={() => setActive(i)}
-                className={cn(
-                  "group flex items-start gap-6 border-t border-hairline py-7 text-left transition-colors last:border-b",
-                  active === i ? "text-slate-ink" : "text-slate-400 hover:text-slate-600",
-                )}
+        <div className="mt-14 grid gap-6 lg:grid-cols-3">
+          {practices.map((p, i) => (
+            <Reveal key={p.id} delay={i * 0.07}>
+              <Link
+                href={p.href}
+                className="group flex h-full flex-col overflow-hidden rounded-[3px] border border-rule bg-chalk transition-colors duration-300 hover:border-ink/35"
               >
-                <span className={cn("label-mono mt-2", active === i && "text-copper-700")}>{item.index}</span>
-                <span className="flex-1">
-                  <span className="font-display block text-2xl font-semibold tracking-tight md:text-3xl">{item.name}</span>
-                  <span className={cn("mt-2 block max-w-md text-[15px] leading-relaxed transition-opacity", active === i ? "opacity-100 text-slate-600" : "opacity-0 h-0 lg:h-auto")}>
-                    {item.lead}
-                  </span>
-                </span>
-                <span className={cn("mt-2 h-px w-10 transition-all", active === i ? "w-16 bg-copper-500" : "bg-transparent")} aria-hidden />
-              </button>
-            ))}
-          </div>
+                <Figure
+                  slot={p.image}
+                  ratio="aspect-[16/10]"
+                  tone="shade"
+                  muted
+                  sizes="(min-width:1024px) 33vw, 100vw"
+                  imgClassName="transition-transform duration-[900ms] ease-[cubic-bezier(.2,.8,.2,1)] group-hover:scale-[1.04]"
+                >
+                  <div className="absolute inset-x-0 bottom-0 p-6">
+                    <Label tone="brass">{p.count}</Label>
+                    <h3 className="t-sub mt-2.5 text-[23px] text-white">{p.name}</h3>
+                  </div>
+                </Figure>
 
-          <div className="lg:col-span-7">
-            <AnimatePresence mode="wait">
-              <motion.div
-                key={p.id}
-                initial={{ opacity: 0, y: 16 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -16 }}
-                transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
-                className="overflow-hidden rounded-[28px] border border-hairline bg-white"
-              >
-                <Blueprint variant={p.art} className="aspect-[16/8]" label={`Pillar ${p.index} — ${p.name}`} />
-                <div className="grid gap-6 p-8 md:grid-cols-2">
-                  <ul className="space-y-2">
-                    {p.items.map((it, i) => (
-                      <li key={it} className="flex items-baseline gap-3 text-[15px]">
-                        <span className="font-mono text-xs text-copper-700">{String(i + 1).padStart(2, "0")}</span>
+                <div className="flex flex-1 flex-col p-6">
+                  <p className="text-[15.5px] leading-[1.65] text-graphite">{p.lead}</p>
+                  <ul className="mt-6 flex-1 space-y-0">
+                    {p.items.map((it) => (
+                      <li
+                        key={it}
+                        className="border-t border-rule py-2.5 text-[14.5px] text-ink last:border-b"
+                      >
                         {it}
                       </li>
                     ))}
                   </ul>
-                  <div className="flex items-end md:justify-end">
-                    <Link href={p.href} className="group inline-flex items-center gap-2 text-sm font-semibold text-slate-ink">
-                      Explore {p.name}
-                      <span className="flex size-9 items-center justify-center rounded-full bg-slate-ink text-white transition-transform group-hover:rotate-45">
-                        <ArrowUpRight className="size-4" />
-                      </span>
-                    </Link>
-                  </div>
+                  <span className="link-rule mt-6 inline-block self-start text-[14px] text-ink">
+                    Go to {p.name.replace("Samprec ", "")}
+                  </span>
                 </div>
-              </motion.div>
-            </AnimatePresence>
-          </div>
+              </Link>
+            </Reveal>
+          ))}
         </div>
       </div>
     </section>

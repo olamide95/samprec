@@ -80,7 +80,7 @@ function estimate(f: FormState) {
 
 /* ---------------------------------------------------------- Component --- */
 
-const input = "w-full rounded-xl bg-white px-4 py-3 text-sm ring-1 ring-hairline focus:outline-none focus:ring-2 focus:ring-copper-500";
+const input = "w-full rounded-[3px] bg-white px-4 py-3 text-sm ring-1 ring-rule focus:outline-none focus:ring-2 focus:ring-brass";
 
 function Choice({ active, onClick, children, sub }: { active: boolean; onClick: () => void; children: React.ReactNode; sub?: string }) {
   return (
@@ -89,16 +89,16 @@ function Choice({ active, onClick, children, sub }: { active: boolean; onClick: 
       onClick={onClick}
       aria-pressed={active}
       className={cn(
-        "relative flex w-full items-start gap-3 rounded-2xl p-4 text-left ring-1 transition-all",
-        active ? "bg-slate-ink text-white ring-slate-ink" : "bg-white ring-hairline hover:ring-slate-400",
+        "relative flex w-full items-start gap-3 rounded-[3px] p-4 text-left ring-1 transition-all",
+        active ? "bg-ink text-white ring-ink" : "bg-white ring-rule hover:ring-ink/40",
       )}
     >
-      <span className={cn("mt-0.5 flex size-5 shrink-0 items-center justify-center rounded-full border", active ? "border-copper-300 bg-copper-500" : "border-slate-300")}>
+      <span className={cn("mt-0.5 flex size-5 shrink-0 items-center justify-center rounded-full border", active ? "border-brass bg-brass" : "border-rule")}>
         {active && <Check className="size-3 text-ink" />}
       </span>
       <span>
         <span className="block text-sm font-semibold">{children}</span>
-        {sub && <span className={cn("mt-0.5 block text-xs", active ? "text-white/60" : "text-slate-500")}>{sub}</span>}
+        {sub && <span className={cn("mt-0.5 block text-xs", active ? "text-white/60" : "text-graphite-light")}>{sub}</span>}
       </span>
     </button>
   );
@@ -190,10 +190,10 @@ export function InquiryWizard() {
 
   if (status === "sent" || status === "mailto") {
     return (
-      <div className="rounded-[28px] border border-hairline bg-white p-10 text-center md:p-16">
-        <CheckCircle2 className="mx-auto size-14 text-copper-600" />
+      <div className="rounded-[3px] border border-rule bg-white p-10 text-center md:p-16">
+        <CheckCircle2 className="mx-auto size-14 text-brass" />
         <h3 className="font-display mt-6 text-3xl font-semibold tracking-tight">{status === "sent" ? "Brief received." : "Your brief is ready to send."}</h3>
-        <p className="mx-auto mt-4 max-w-md text-slate-600">
+        <p className="mx-auto mt-4 max-w-md text-graphite">
           {status === "sent"
             ? "A Samprec consultant will review your brief and respond within one working day (Mon – Sat)."
             : "We've opened your email app with the full brief. Press send — or reach us on WhatsApp for a faster response."}
@@ -212,8 +212,8 @@ export function InquiryWizard() {
         <ServicePrefill onService={(id) => setF((s) => (s.services.includes(id) ? s : { ...s, services: [...s.services, id] }))} />
       </Suspense>
 
-      <div className="rounded-[28px] border border-hairline bg-white lg:col-span-8">
-        <ol className="flex border-b border-hairline" aria-label="Progress">
+      <div className="rounded-[3px] border border-rule bg-white lg:col-span-8">
+        <ol className="flex border-b border-rule" aria-label="Progress">
           {steps.map((label, i) => (
             <li key={label} className="flex-1">
               <button
@@ -221,11 +221,11 @@ export function InquiryWizard() {
                 onClick={() => i < step && setStep(i)}
                 disabled={i > step}
                 aria-current={i === step ? "step" : undefined}
-                className={cn("relative w-full px-2 py-4 text-left md:px-5", i <= step ? "text-slate-ink" : "text-slate-300")}
+                className={cn("relative w-full px-2 py-4 text-left md:px-5", i <= step ? "text-ink" : "text-graphite-light")}
               >
                 <span className="font-mono text-xs">{String(i + 1).padStart(2, "0")}</span>
                 <span className="ml-2 hidden text-sm font-semibold sm:inline">{label}</span>
-                <span className={cn("absolute inset-x-0 bottom-0 h-0.5 transition-colors", i <= step ? "bg-copper-500" : "bg-transparent")} />
+                <span className={cn("absolute inset-x-0 bottom-0 h-0.5 transition-colors", i <= step ? "bg-brass" : "bg-transparent")} />
               </button>
             </li>
           ))}
@@ -245,10 +245,10 @@ export function InquiryWizard() {
                     </div>
                   </fieldset>
                   <fieldset>
-                    <legend className="label-mono text-slate-500">You are a…</legend>
+                    <legend className="t-label text-graphite-light">You are a…</legend>
                     <div className="mt-3 flex flex-wrap gap-2">
                       {clientKinds.map((c) => (
-                        <button key={c} type="button" onClick={() => set("clientKind", c)} aria-pressed={f.clientKind === c} className={cn("rounded-full px-4 py-2 text-sm ring-1", f.clientKind === c ? "bg-copper-500 font-semibold text-ink ring-copper-500" : "bg-white ring-hairline hover:ring-slate-400")}>
+                        <button key={c} type="button" onClick={() => set("clientKind", c)} aria-pressed={f.clientKind === c} className={cn("rounded-[2px] px-4 py-2 text-sm ring-1", f.clientKind === c ? "bg-brass font-semibold text-ink ring-brass" : "bg-white ring-rule hover:ring-ink/40")}>
                           {c}
                         </button>
                       ))}
@@ -260,7 +260,7 @@ export function InquiryWizard() {
               {step === 1 && (
                 <fieldset>
                   <legend className="font-display text-2xl font-semibold tracking-tight">Which services do you need?</legend>
-                  <p className="mt-2 text-sm text-slate-500">Select all that apply.</p>
+                  <p className="mt-2 text-sm text-graphite-light">Select all that apply.</p>
                   <div className="mt-5 grid gap-3 sm:grid-cols-2">
                     {services.map((s) => (
                       <Choice key={s.id} active={f.services.includes(s.id)} onClick={() => toggleService(s.id)} sub={s.deliverables.slice(0, 2).join(" · ")}>
@@ -280,15 +280,15 @@ export function InquiryWizard() {
                     <legend className="font-display text-2xl font-semibold tracking-tight">Where is the project today?</legend>
                     <div className="mt-5 grid grid-cols-3 gap-2 md:grid-cols-6">
                       {lifecycle.map((st, i) => (
-                        <button key={st.index} type="button" onClick={() => set("stage", i)} aria-pressed={f.stage === i} className={cn("rounded-xl p-3 text-left ring-1 transition-colors", f.stage === i ? "bg-slate-ink text-white ring-slate-ink" : "bg-white ring-hairline hover:ring-slate-400")}>
-                          <span className={cn("block font-mono text-xs", f.stage === i ? "text-copper-300" : "text-copper-700")}>{st.index}</span>
+                        <button key={st.index} type="button" onClick={() => set("stage", i)} aria-pressed={f.stage === i} className={cn("rounded-[3px] p-3 text-left ring-1 transition-colors", f.stage === i ? "bg-ink text-white ring-ink" : "bg-white ring-rule hover:ring-ink/40")}>
+                          <span className={cn("block font-mono text-xs", f.stage === i ? "text-brass-bright" : "text-brass")}>{st.index}</span>
                           <span className="mt-1 block text-xs font-semibold leading-tight">{st.title}</span>
                         </button>
                       ))}
                     </div>
                   </fieldset>
                   <fieldset>
-                    <legend className="label-mono text-slate-500">Project scale</legend>
+                    <legend className="t-label text-graphite-light">Project scale</legend>
                     <div className="mt-3 grid gap-3 sm:grid-cols-2">
                       {scales.map((s) => (
                         <Choice key={s.id} active={f.scale === s.id} onClick={() => set("scale", s.id)} sub={s.hint}>{s.label}</Choice>
@@ -297,11 +297,11 @@ export function InquiryWizard() {
                   </fieldset>
                   <div className="grid gap-4 sm:grid-cols-2">
                     <label>
-                      <span className="label-mono text-slate-500">Location</span>
+                      <span className="t-label text-graphite-light">Location</span>
                       <input value={f.location} onChange={(e) => set("location", e.target.value)} className={`${input} mt-2`} />
                     </label>
                     <label>
-                      <span className="label-mono text-slate-500">Timeline</span>
+                      <span className="t-label text-graphite-light">Timeline</span>
                       <select value={f.timeline} onChange={(e) => set("timeline", e.target.value)} className={`${input} mt-2`}>
                         <option value="">Select…</option>
                         {timelines.map((t) => (
@@ -310,7 +310,7 @@ export function InquiryWizard() {
                       </select>
                     </label>
                     <label className="sm:col-span-2">
-                      <span className="label-mono text-slate-500">Brief description</span>
+                      <span className="t-label text-graphite-light">Brief description</span>
                       <textarea value={f.description} onChange={(e) => set("description", e.target.value)} rows={4} placeholder="Building type, floors, key constraints, funding position…" className={`${input} mt-2`} />
                     </label>
                   </div>
@@ -322,19 +322,19 @@ export function InquiryWizard() {
                   <legend className="font-display text-2xl font-semibold tracking-tight">Who should we contact?</legend>
                   <div className="mt-6 grid gap-4 sm:grid-cols-2">
                     <label className="sm:col-span-2">
-                      <span className="label-mono text-slate-500">Full name *</span>
+                      <span className="t-label text-graphite-light">Full name *</span>
                       <input value={f.name} onChange={(e) => set("name", e.target.value)} autoComplete="name" className={`${input} mt-2`} />
                     </label>
                     <label className="sm:col-span-2">
-                      <span className="label-mono text-slate-500">Organisation</span>
+                      <span className="t-label text-graphite-light">Organisation</span>
                       <input value={f.organisation} onChange={(e) => set("organisation", e.target.value)} autoComplete="organization" className={`${input} mt-2`} />
                     </label>
                     <label>
-                      <span className="label-mono text-slate-500">Email *</span>
+                      <span className="t-label text-graphite-light">Email *</span>
                       <input type="email" value={f.email} onChange={(e) => set("email", e.target.value)} autoComplete="email" className={`${input} mt-2`} />
                     </label>
                     <label>
-                      <span className="label-mono text-slate-500">Phone *</span>
+                      <span className="t-label text-graphite-light">Phone *</span>
                       <input type="tel" value={f.phone} onChange={(e) => set("phone", e.target.value)} autoComplete="tel" className={`${input} mt-2`} />
                     </label>
                   </div>
@@ -344,7 +344,7 @@ export function InquiryWizard() {
               {step === 4 && (
                 <div>
                   <h3 className="font-display text-2xl font-semibold tracking-tight">Review your brief</h3>
-                  <dl className="mt-6 divide-y divide-hairline border-y border-hairline">
+                  <dl className="mt-6 divide-y divide-rule border-y border-rule">
                     {[
                       ["Sector", f.sector],
                       ["Client", f.clientKind],
@@ -355,12 +355,12 @@ export function InquiryWizard() {
                       ["Contact", `${f.name}${f.organisation ? `, ${f.organisation}` : ""} · ${f.email} · ${f.phone}`],
                     ].map(([k, v]) => (
                       <div key={k} className="grid gap-1 py-3 sm:grid-cols-3">
-                        <dt className="label-mono text-slate-400">{k}</dt>
+                        <dt className="t-label text-graphite-light">{k}</dt>
                         <dd className="text-sm sm:col-span-2">{v}</dd>
                       </div>
                     ))}
                   </dl>
-                  {f.description && <p className="mt-4 rounded-xl bg-alabaster p-4 text-sm text-slate-600">{f.description}</p>}
+                  {f.description && <p className="mt-4 rounded-[3px] bg-limestone p-4 text-sm text-graphite">{f.description}</p>}
                 </div>
               )}
             </motion.div>
@@ -369,8 +369,8 @@ export function InquiryWizard() {
           {error && <p role="alert" className="mt-6 text-sm font-medium text-red-600">{error}</p>}
         </div>
 
-        <div className="flex items-center justify-between border-t border-hairline p-6 md:px-10">
-          <button type="button" onClick={back} disabled={step === 0} className="inline-flex items-center gap-2 text-sm font-semibold text-slate-600 disabled:opacity-30">
+        <div className="flex items-center justify-between border-t border-rule p-6 md:px-10">
+          <button type="button" onClick={back} disabled={step === 0} className="inline-flex items-center gap-2 text-sm font-semibold text-graphite disabled:opacity-30">
             <ArrowLeft className="size-4" /> Back
           </button>
           {step < steps.length - 1 ? (
@@ -382,32 +382,32 @@ export function InquiryWizard() {
       </div>
 
       <aside className="lg:col-span-4">
-        <div className="rounded-[28px] bg-ink p-8 text-white lg:sticky lg:top-32">
-          <p className="label-mono text-copper-300">Live scope estimator</p>
+        <div className="rounded-[3px] bg-ink p-8 text-white lg:sticky lg:top-32">
+          <p className="t-label text-brass-bright">Live scope estimator</p>
           <p className="mt-6 text-sm text-white/50">Indicative complexity</p>
           <p className="font-display mt-1 text-5xl font-semibold tracking-tight">{est.band}</p>
           <div className="mt-4 flex gap-1" aria-hidden>
             {Array.from({ length: 12 }).map((_, i) => (
-              <span key={i} className={cn("h-1.5 flex-1 rounded-full", i < Math.min(12, est.score) ? "bg-copper-500" : "bg-white/10")} />
+              <span key={i} className={cn("h-1.5 flex-1 rounded-full", i < Math.min(12, est.score) ? "bg-brass" : "bg-white/10")} />
             ))}
           </div>
 
-          <p className="label-mono mt-8 text-white/40">Lifecycle coverage</p>
+          <p className="t-label mt-8 text-white/40">Lifecycle coverage</p>
           <div className="mt-3 grid grid-cols-6 gap-1">
             {lifecycle.map((st, i) => (
-              <div key={st.index} title={st.title} className={cn("rounded py-2 text-center font-mono text-[10px]", est.stagesCovered.includes(i) ? "copper-gradient text-ink" : i < f.stage ? "bg-white/5 text-white/20" : "bg-white/10 text-white/50")}>
+              <div key={st.index} title={st.title} className={cn("rounded py-2 text-center font-mono text-[10px]", est.stagesCovered.includes(i) ? "bg-brass text-ink" : i < f.stage ? "bg-white/5 text-white/20" : "bg-white/10 text-white/50")}>
                 {st.index}
               </div>
             ))}
           </div>
 
-          <p className="label-mono mt-8 text-white/40">Recommended team</p>
+          <p className="t-label mt-8 text-white/40">Recommended team</p>
           <p className="mt-2 text-sm leading-relaxed text-white/80">{est.team}</p>
 
           <p className="mt-8 border-t border-white/10 pt-6 text-xs leading-relaxed text-white/45">
             The estimator sizes your engagement from the scope you describe. Fees are quoted after a consultant reviews your brief.
           </p>
-          <a href={`https://wa.me/${company.whatsapp}`} target="_blank" rel="noopener noreferrer" className="mt-6 inline-flex items-center gap-2 text-sm font-semibold text-copper-300 hover:underline">
+          <a href={`https://wa.me/${company.whatsapp}`} target="_blank" rel="noopener noreferrer" className="mt-6 inline-flex items-center gap-2 text-sm font-semibold text-brass-bright hover:underline">
             <MessageCircle className="size-4" /> Prefer to chat? WhatsApp us
           </a>
         </div>

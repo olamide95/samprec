@@ -41,23 +41,23 @@ export function CourseCatalog() {
       <aside className="lg:col-span-3">
         <div className="space-y-8 lg:sticky lg:top-[200px]">
           <div className="relative">
-            <Search className="pointer-events-none absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-slate-400" aria-hidden />
+            <Search className="pointer-events-none absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-graphite-light" aria-hidden />
             <input
               type="search"
               defaultValue={q}
               onChange={(e) => update("q", e.target.value || null)}
               placeholder="Search P6, BIM, RICS…"
               aria-label="Search courses"
-              className="w-full rounded-full bg-white py-2.5 pl-10 pr-4 text-sm ring-1 ring-hairline focus:outline-none focus:ring-2 focus:ring-copper-500"
+              className="w-full rounded-[2px] bg-white py-2.5 pl-10 pr-4 text-sm ring-1 ring-rule focus:outline-none focus:ring-2 focus:ring-brass"
             />
           </div>
           <fieldset>
-            <legend className="label-mono text-slate-400">Track</legend>
+            <legend className="t-label text-graphite-light">Track</legend>
             <div className="mt-3 space-y-1">
               {courseCategories.map((c) => {
                 const n = courses.filter((x) => x.category === c).length;
                 return (
-                  <button key={c} type="button" onClick={() => update("category", cat === c ? null : c)} aria-pressed={cat === c} className={cn("flex w-full items-center justify-between rounded-xl px-3 py-2 text-left text-sm transition-colors", cat === c ? "bg-slate-ink text-white" : "hover:bg-white")}>
+                  <button key={c} type="button" onClick={() => update("category", cat === c ? null : c)} aria-pressed={cat === c} className={cn("flex w-full items-center justify-between rounded-[3px] px-3 py-2 text-left text-sm transition-colors", cat === c ? "bg-ink text-white" : "hover:bg-white")}>
                     {c} <span className="font-mono text-xs opacity-60">{n}</span>
                   </button>
                 );
@@ -65,17 +65,17 @@ export function CourseCatalog() {
             </div>
           </fieldset>
           <fieldset>
-            <legend className="label-mono text-slate-400">Level</legend>
+            <legend className="t-label text-graphite-light">Level</legend>
             <div className="mt-3 flex flex-wrap gap-2">
               {levels.map((l) => (
-                <button key={l} type="button" onClick={() => update("level", level === l ? null : l)} aria-pressed={level === l} className={cn("rounded-full px-3 py-1.5 text-sm ring-1", level === l ? "bg-copper-500 font-semibold text-ink ring-copper-500" : "bg-white ring-hairline hover:ring-slate-400")}>
+                <button key={l} type="button" onClick={() => update("level", level === l ? null : l)} aria-pressed={level === l} className={cn("rounded-[2px] px-3 py-1.5 text-sm ring-1", level === l ? "bg-brass font-semibold text-ink ring-brass" : "bg-white ring-rule hover:ring-ink/40")}>
                   {l}
                 </button>
               ))}
             </div>
           </fieldset>
           {active && (
-            <button type="button" onClick={() => router.replace("/academy/courses", { scroll: false })} className="inline-flex items-center gap-1.5 text-sm font-semibold text-copper-700">
+            <button type="button" onClick={() => router.replace("/academy/courses", { scroll: false })} className="inline-flex items-center gap-1.5 text-sm font-semibold text-brass">
               <X className="size-4" /> Clear filters
             </button>
           )}
@@ -83,7 +83,7 @@ export function CourseCatalog() {
       </aside>
 
       <div className="lg:col-span-9">
-        <p className="font-mono text-xs text-slate-500">{list.length} of {courses.length} programmes</p>
+        <p className="font-mono text-xs text-graphite-light">{list.length} of {courses.length} programmes</p>
         <motion.div layout className="mt-4 grid gap-6 md:grid-cols-2 xl:grid-cols-3">
           <AnimatePresence mode="popLayout">
             {list.map((c) => (
@@ -94,9 +94,9 @@ export function CourseCatalog() {
           </AnimatePresence>
         </motion.div>
         {list.length === 0 && (
-          <div className="rounded-[24px] border border-dashed border-hairline p-12 text-center">
+          <div className="rounded-[3px] border border-dashed border-rule p-12 text-center">
             <p className="font-display text-xl font-semibold">No courses match.</p>
-            <p className="mt-2 text-slate-500">Try another keyword, or ask about a custom corporate programme.</p>
+            <p className="mt-2 text-graphite-light">Try another keyword, or ask about a custom corporate programme.</p>
           </div>
         )}
       </div>

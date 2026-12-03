@@ -171,7 +171,7 @@ export function PointCloudViewer({ className, controls = true, initialDensity = 
 
   return (
     <div className={cn("relative overflow-hidden bg-ink", className)}>
-      <div className="grid-lines-dark pointer-events-none absolute inset-0 opacity-60" aria-hidden />
+      <div className="pointer-events-none absolute inset-0 opacity-60" aria-hidden />
       <canvas
         ref={canvasRef}
         className="relative h-full w-full cursor-grab touch-none active:cursor-grabbing"
@@ -184,10 +184,10 @@ export function PointCloudViewer({ className, controls = true, initialDensity = 
         aria-label="Interactive point cloud of a six-storey building. Drag to rotate."
       />
       {controls && (
-        <div className="absolute inset-x-3 bottom-3 flex flex-wrap items-center gap-2 rounded-2xl bg-black/50 p-2 text-xs text-white backdrop-blur">
+        <div className="absolute inset-x-3 bottom-3 flex flex-wrap items-center gap-2 rounded-[3px] bg-black/50 p-2 text-xs text-white backdrop-blur">
           <div className="flex rounded-full bg-white/10 p-0.5">
             {(["height", "intensity"] as const).map((m) => (
-              <button key={m} type="button" onClick={() => setMode(m)} aria-pressed={mode === m} className={cn("rounded-full px-3 py-1 capitalize", mode === m ? "bg-copper-500 font-semibold text-ink" : "text-white/70")}>
+              <button key={m} type="button" onClick={() => setMode(m)} aria-pressed={mode === m} className={cn("rounded-[2px] px-3 py-1 capitalize", mode === m ? "bg-brass font-semibold text-ink" : "text-white/70")}>
                 {m}
               </button>
             ))}
@@ -197,7 +197,7 @@ export function PointCloudViewer({ className, controls = true, initialDensity = 
             <input type="range" min={6000} max={60000} step={2000} value={density} onChange={(e) => setDensity(Number(e.target.value))} className="w-24 accent-[#E29432]" />
             <span className="w-14 font-mono">{(density / 1000).toFixed(0)}k pts</span>
           </label>
-          <button type="button" onClick={() => setAuto((a) => !a)} className="ml-auto rounded-full px-3 py-1 ring-1 ring-white/20">{auto ? "Pause" : "Rotate"}</button>
+          <button type="button" onClick={() => setAuto((a) => !a)} className="ml-auto rounded-[2px] px-3 py-1 ring-1 ring-white/20">{auto ? "Pause" : "Rotate"}</button>
         </div>
       )}
     </div>

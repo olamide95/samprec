@@ -1,19 +1,17 @@
 "use client";
 
 import Link from "next/link";
-import { motion, useMotionValue, useSpring, useReducedMotion } from "framer-motion";
-import { ArrowUpRight } from "lucide-react";
-import { useRef, type ReactNode, type MouseEvent } from "react";
+import type { ReactNode } from "react";
 import { cn } from "@/lib/utils";
 
-type Variant = "copper" | "ink" | "outline" | "ghost-light";
-
-const styles: Record<Variant, string> = {
-  copper: "copper-gradient text-ink shadow-[0_8px_30px_-12px_rgba(201,122,34,0.7)]",
-  ink: "bg-slate-ink text-white hover:bg-black",
-  outline: "border border-slate-ink/20 text-slate-ink hover:border-slate-ink bg-white/60",
-  "ghost-light": "border border-white/25 text-white hover:border-white bg-white/5",
-};
+/**
+ * The site's action. A squared block with a brass rule that draws across on
+ * hover — no floating arrow, no spring. The label never moves, so the target
+ * never moves away from the pointer.
+ *
+ * (Name kept from the previous system so every existing call site still works.)
+ */
+type Variant = "copper" | "primary" | "ink" | "outline" | "ghost-light" | "brass";
 
 interface Props {
   href?: string;
@@ -25,56 +23,66 @@ interface Props {
   external?: boolean;
   type?: "button" | "submit";
   disabled?: boolean;
+  size?: "sm" | "md";
 }
 
-export function MagneticButton({ href, onClick, children, variant = "copper", className, icon = true, external, type = "button", disabled }: Props) {
-  const ref = useRef<HTMLDivElement>(null);
-  const reduce = useReducedMotion();
-  const x = useMotionValue(0);
-  const y = useMotionValue(0);
-  const sx = useSpring(x, { stiffness: 260, damping: 18, mass: 0.4 });
-  const sy = useSpring(y, { stiffness: 260, damping: 18, mass: 0.4 });
+const base =
+  "group relative inline-flex items-center justify-center overflow-hidden rounded-[3px] font-[600] transition-colors duration-300 disabled:cursor-not-allowed disabled:opacity-45";
 
-  const onMove = (e: MouseEvent<HTMLDivElement>) => {
-    if (reduce || !ref.current) return;
-    const r = ref.current.getBoundingClientRect();
-    x.set((e.clientX - (r.left + r.width / 2)) * 0.25);
-    y.set((e.clientY - (r.top + r.height / 2)) * 0.35);
-  };
-  const reset = () => {
-    x.set(0);
-    y.set(0);
-  };
+const variants: Record<Variant, string> = {
+  copper: "bg-ink text-limestone hover:bg-moss",
+  primary: "bg-ink text-limestone hover:bg-moss",
+  ink: "bg-ink text-limestone hover:bg-moss",
+  outline: "border border-ink/25 text-ink hover:border-ink hover:bg-ink hover:text-limestone",
+  "ghost-light": "border border-white/30 text-white hover:border-white hover:bg-white hover:text-ink",
+  brass: "bg-brass text-ink hover:bg-brass-bright",
+};
+
+const sizes = {
+  sm: "px-4 py-2 text-[13px]",
+  md: "px-6 py-[13px] text-[14px]",
+};
+
+export function MagneticButton({
+  href,
+  onClick,
+  children,
+  variant = "primary",
+  className,
+  external,
+  type = "button",
+  disabled,
+  size = "md",
+}: Props) {
+  const cls = cn(base, variants[variant], sizes[size], className);
 
   const inner = (
     <>
-      <span>{children}</span>
-      {icon && <ArrowUpRight className="size-4 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" aria-hidden />}
+      <span
+        aria-hidden
+        className="absolute inset-x-0 bottom-0 h-[2px] origin-left scale-x-0 bg-brass-bright transition-transform duration-[420ms] ease-[cubic-bezier(.2,.8,.2,1)] group-hover:scale-x-100 group-focus-visible:scale-x-100"
+      />
+      <span className="relative" style={{ fontVariationSettings: '"wdth" 104, "wght" 620' }}>
+        {children}
+      </span>
     </>
   );
-  const cls = cn(
-    "group inline-flex items-center gap-2 rounded-full px-6 py-3 text-sm font-semibold tracking-tight transition-colors duration-300 disabled:opacity-50 disabled:cursor-not-allowed",
-    styles[variant],
-    className,
-  );
+
+  if (href) {
+    return external ? (
+      <a href={href} target="_blank" rel="noopener noreferrer" className={cls}>
+        {inner}
+      </a>
+    ) : (
+      <Link href={href} className={cls}>
+        {inner}
+      </Link>
+    );
+  }
 
   return (
-    <motion.div ref={ref} onMouseMove={onMove} onMouseLeave={reset} style={{ x: sx, y: sy }} className="inline-block">
-      {href ? (
-        external ? (
-          <a href={href} target="_blank" rel="noopener noreferrer" className={cls}>
-            {inner}
-          </a>
-        ) : (
-          <Link href={href} className={cls}>
-            {inner}
-          </Link>
-        )
-      ) : (
-        <button type={type} onClick={onClick} className={cls} disabled={disabled}>
-          {inner}
-        </button>
-      )}
-    </motion.div>
+    <button type={type} onClick={onClick} className={cls} disabled={disabled}>
+      {inner}
+    </button>
   );
 }

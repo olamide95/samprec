@@ -92,7 +92,7 @@ export function BimCostExplorer() {
               Specification
               <div className="mt-1 flex rounded-full bg-white/10 p-0.5">
                 {(["Standard", "Premium"] as Spec[]).map((s) => (
-                  <button key={s} type="button" onClick={() => setSpec(s)} aria-pressed={spec === s} className={cn("flex-1 rounded-full py-1", spec === s ? "bg-copper-500 font-semibold text-ink" : "text-white/70")}>{s}</button>
+                  <button key={s} type="button" onClick={() => setSpec(s)} aria-pressed={spec === s} className={cn("flex-1 rounded-[2px] py-1", spec === s ? "bg-brass font-semibold text-ink" : "text-white/70")}>{s}</button>
                 ))}
               </div>
             </div>
@@ -100,16 +100,16 @@ export function BimCostExplorer() {
         </div>
 
         <div className="p-5 lg:col-span-5">
-          <p className="label-mono text-white/50">Selected element</p>
+          <p className="t-label text-white/50">Selected element</p>
           <p className="font-display mt-2 text-2xl font-semibold">{sel.label}</p>
-          <p className="font-mono mt-1 text-3xl font-semibold text-copper-300">{fmt(sel.amount)}</p>
+          <p className="font-mono mt-1 text-3xl font-semibold text-brass-bright">{fmt(sel.amount)}</p>
           <p className="text-sm text-white/50">{sel.pct}% of construction budget</p>
           <ul className="mt-6 space-y-2">
             {rows.map((r) => (
               <li key={r.id}>
                 <button type="button" onClick={() => setActive(r.id)} className="w-full text-left">
                   <div className="flex justify-between text-xs"><span className={on(r.id) ? "text-white" : "text-white/55"}>{r.label}</span><span className="font-mono text-white/70">{fmt(r.amount)}</span></div>
-                  <div className="mt-1 h-1.5 rounded-full bg-white/10"><div className={cn("h-full rounded-full transition-all duration-500", on(r.id) ? "bg-copper-300" : "bg-white/35")} style={{ width: `${(r.pct / 30) * 100}%` }} /></div>
+                  <div className="mt-1 h-1.5 rounded-full bg-white/10"><div className={cn("h-full rounded-full transition-all duration-500", on(r.id) ? "bg-brass-bright" : "bg-white/35")} style={{ width: `${(r.pct / 30) * 100}%` }} /></div>
                 </button>
               </li>
             ))}

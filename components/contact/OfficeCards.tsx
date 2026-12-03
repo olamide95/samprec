@@ -27,37 +27,37 @@ export function OfficeCards() {
           <article
             key={o.id}
             onClick={() => setActive(o.id)}
-            className={cn("cursor-pointer rounded-[24px] border p-7 transition-all", active === o.id ? "border-slate-ink bg-white shadow-[0_24px_50px_-30px_rgba(15,23,42,0.4)]" : "border-hairline bg-white/60 hover:border-slate-300")}
+            className={cn("cursor-pointer rounded-[3px] border p-7 transition-all", active === o.id ? "border-ink bg-white" : "border-rule bg-white/60 hover:border-rule")}
           >
             <div className="flex items-start justify-between">
-              <p className="label-mono text-copper-700">{String(i + 1).padStart(2, "0")} / {o.role}</p>
-              {active === o.id && <span className="label-mono rounded-full bg-copper-100 px-2 py-0.5 text-copper-700">On map</span>}
+              <p className="t-label text-brass">{String(i + 1).padStart(2, "0")} / {o.role}</p>
+              {active === o.id && <span className="t-label rounded-[2px] bg-brass-pale px-2 py-0.5 text-brass">On map</span>}
             </div>
             <h3 className="font-display mt-4 text-2xl font-semibold tracking-tight">{o.name}</h3>
-            <p className="mt-3 flex gap-2 text-[15px] text-slate-600">
-              <MapPin className="mt-0.5 size-4 shrink-0 text-copper-600" aria-hidden /> {o.address}
+            <p className="mt-3 flex gap-2 text-[15px] text-graphite">
+              <MapPin className="mt-0.5 size-4 shrink-0 text-brass" aria-hidden /> {o.address}
             </p>
-            <p className="mt-2 font-mono text-xs text-slate-500">{o.hours}</p>
+            <p className="mt-2 font-mono text-xs text-graphite-light">{o.hours}</p>
             <div className="mt-6 flex flex-wrap gap-2" onClick={(e) => e.stopPropagation()}>
               {o.phones.map((p) => (
-                <a key={p} href={telHref(p)} className="inline-flex items-center gap-1.5 rounded-full bg-slate-ink px-3.5 py-2 text-xs font-semibold text-white hover:bg-black">
+                <a key={p} href={telHref(p)} className="inline-flex items-center gap-1.5 rounded-[2px] bg-ink px-3.5 py-2 text-xs font-semibold text-white hover:bg-black">
                   <Phone className="size-3.5" /> {p}
                 </a>
               ))}
-              <a href={`mailto:${o.email}`} className="inline-flex items-center gap-1.5 rounded-full px-3.5 py-2 text-xs font-semibold ring-1 ring-hairline hover:ring-slate-400">
+              <a href={`mailto:${o.email}`} className="inline-flex items-center gap-1.5 rounded-[2px] px-3.5 py-2 text-xs font-semibold ring-1 ring-rule hover:ring-ink/40">
                 <Mail className="size-3.5" /> Email
               </a>
-              <a href={`https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(o.mapQuery)}`} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 rounded-full px-3.5 py-2 text-xs font-semibold ring-1 ring-hairline hover:ring-slate-400">
+              <a href={`https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(o.mapQuery)}`} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 rounded-[2px] px-3.5 py-2 text-xs font-semibold ring-1 ring-rule hover:ring-ink/40">
                 <Navigation className="size-3.5" /> Directions
               </a>
-              <button type="button" onClick={() => copy(o.id, o.address)} className="inline-flex items-center gap-1.5 rounded-full px-3.5 py-2 text-xs font-semibold ring-1 ring-hairline hover:ring-slate-400">
-                {copied === o.id ? <Check className="size-3.5 text-copper-600" /> : <Copy className="size-3.5" />} {copied === o.id ? "Copied" : "Copy address"}
+              <button type="button" onClick={() => copy(o.id, o.address)} className="inline-flex items-center gap-1.5 rounded-[2px] px-3.5 py-2 text-xs font-semibold ring-1 ring-rule hover:ring-ink/40">
+                {copied === o.id ? <Check className="size-3.5 text-brass" /> : <Copy className="size-3.5" />} {copied === o.id ? "Copied" : "Copy address"}
               </button>
             </div>
           </article>
         ))}
       </div>
-      <div className="overflow-hidden rounded-[24px] border border-hairline bg-white lg:col-span-7">
+      <div className="overflow-hidden rounded-[3px] border border-rule bg-white lg:col-span-7">
         <iframe
           key={office.id}
           title={`Map — ${office.name}`}

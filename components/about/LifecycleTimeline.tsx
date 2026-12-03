@@ -16,7 +16,7 @@ export function LifecycleTimeline() {
     <div>
       <div className="relative">
         <div className="absolute left-0 right-0 top-[22px] h-px bg-white/15" aria-hidden />
-        <motion.div className="absolute left-0 top-[22px] h-px bg-copper-500" animate={{ width: `${progress}%` }} transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }} aria-hidden />
+        <motion.div className="absolute left-0 top-[22px] h-px bg-brass" animate={{ width: `${progress}%` }} transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }} aria-hidden />
         <ol className="relative grid grid-cols-6 gap-2" role="tablist" aria-label="Project lifecycle stages">
           {lifecycle.map((s, i) => (
             <li key={s.index}>
@@ -30,7 +30,7 @@ export function LifecycleTimeline() {
                 <span
                   className={cn(
                     "flex size-11 items-center justify-center rounded-full border font-mono text-xs transition-all",
-                    i <= active ? "border-copper-500 bg-copper-500 text-ink" : "border-white/25 bg-ink text-white/60 group-hover:border-white/60",
+                    i <= active ? "border-brass bg-brass text-ink" : "border-white/25 bg-ink text-white/60 group-hover:border-white/60",
                   )}
                 >
                   {s.index}
@@ -50,10 +50,10 @@ export function LifecycleTimeline() {
           animate={{ opacity: 1, y: 0 }}
           exit={{ opacity: 0, y: -14 }}
           transition={{ duration: 0.35 }}
-          className="mt-14 grid gap-10 rounded-[28px] border border-white/10 bg-white/[0.03] p-8 md:grid-cols-12 md:p-12"
+          className="mt-14 grid gap-10 rounded-[3px] border border-white/10 bg-white/[0.03] p-8 md:grid-cols-12 md:p-12"
         >
           <div className="md:col-span-5">
-            <p className="label-mono text-copper-300">Stage {stage.index} / 06</p>
+            <p className="t-label text-brass-bright">Stage {stage.index} / 06</p>
             <h3 className="font-display mt-4 text-4xl font-semibold tracking-tight text-white">{stage.title}</h3>
             <p className="mt-4 text-lg leading-relaxed text-white/65">{stage.description}</p>
             <div className="mt-8 flex gap-2">
@@ -66,22 +66,22 @@ export function LifecycleTimeline() {
             </div>
           </div>
           <div className="md:col-span-4">
-            <p className="label-mono text-white/40">Key activities</p>
+            <p className="t-label text-white/40">Key activities</p>
             <ul className="mt-4 space-y-3">
               {stage.activities.map((a) => (
                 <li key={a} className="flex gap-3 text-white/80">
-                  <span className="mt-2.5 h-px w-4 shrink-0 bg-copper-500" aria-hidden />
+                  <span className="mt-2.5 h-px w-4 shrink-0 bg-brass" aria-hidden />
                   {a}
                 </li>
               ))}
             </ul>
           </div>
           <div className="md:col-span-3">
-            <p className="label-mono text-white/40">Services engaged</p>
+            <p className="t-label text-white/40">Services engaged</p>
             <ul className="mt-4 space-y-2">
               {related.map((s) => (
-                <li key={s.id} className="rounded-xl border border-white/10 px-3 py-2 text-sm text-white/80">
-                  <span className="font-mono text-xs text-copper-300">{s.index}</span> {s.short}
+                <li key={s.id} className="rounded-[3px] border border-white/10 px-3 py-2 text-sm text-white/80">
+                  <span className="font-mono text-xs text-brass-bright">{s.index}</span> {s.short}
                 </li>
               ))}
             </ul>

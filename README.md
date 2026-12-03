@@ -2,7 +2,7 @@
 
 Corporate flagship for **Samprec Consultants Limited**, unifying the consultancy, **Samprec Digitals** and **Samprec Academy**.
 
-**Stack:** Next.js 15 (App Router) · React 19 · TypeScript 5 (strict) · Tailwind CSS 4 · Framer Motion · lucide-react · self-hosted fonts (Space Grotesk, Inter, JetBrains Mono via Fontsource, so no Google Fonts call at build time).
+**Stack:** Next.js 15 (App Router) · React 19 · TypeScript 5 (strict) · Tailwind CSS 4 · Framer Motion · lucide-react · self-hosted fonts (Archivo Variable and JetBrains Mono via Fontsource, so no Google Fonts call at build time).
 
 ## Run
 
@@ -22,6 +22,63 @@ Copy `.env.example` to `.env.local` and set:
 | `FORMS_WEBHOOK_URL` | Optional. Proposal-wizard and enrolment submissions are POSTed here as JSON (Zapier, Make, Formspree, your own API). If unset, forms open the visitor's email client pre-filled to info@samprecconsultants.com.ng, and a WhatsApp hand-off is offered. |
 
 > Keep TypeScript on 5.x. Next 15 cannot load its config with TypeScript 7.
+
+## Design system
+
+The interface is deliberately quiet so the photography carries the colour.
+
+| Token | Value | Used for |
+|---|---|---|
+| `ink` | `#07211c` | Deep spruce. Header, dark bands, body type. |
+| `pine` / `moss` | `#0f3b31` / `#1b5446` | Raised dark surfaces, hover states. |
+| `limestone` | `#eff1ec` | Page background. A cool mineral grey — deliberately not cream. |
+| `chalk` | `#ffffff` | Paper panels. |
+| `brass` / `brass-bright` | `#a97b34` / `#cfa054` | Hairlines, ticks, figures and small marks only — never a gradient or a large fill. Picked up from the logo mark. |
+| `rule` / `graphite` | `#d4d8d0` / `#4e5b56` | Lines and secondary text. |
+
+**Type is one family.** Archivo Variable is used across its width axis: condensed and heavy for display (`.t-display`, `.t-title`), normal for text, and *expanded* for structural labels (`.t-label`) — which replaces the all-caps monospace eyebrow entirely. JetBrains Mono is reserved strictly for measured figures (`.t-figure`): naira, areas, counts, dates in tables.
+
+**Structural devices measure things.** The divider (`.measure`) is a ruler: a hairline with ticks every 112px. Numbering appears only where content is genuinely a sequence — the six lifecycle stages, the enrolment wizard, the readiness assessment. Surfaces use a 3px radius and rules rather than drop shadows.
+
+**Motion.** One orchestrated page-load moment on the home hero: the headline rises line by line while a brass dimension line draws itself down the right edge and takes a reading off the building. Everything else is a short settle on scroll (`<Reveal>`) or a 300–400ms response to a pointer. `prefers-reduced-motion` disables all of it.
+
+## Photography
+
+Every image on the site goes through `<Figure slot="…">`, which resolves in this order:
+
+1. **Your own file** in `/public/images/` (when local images are switched on) —
+2. **the stock fallback** URL in `data/imagery.ts` —
+3. **a painted plate**, so a page never shows a broken or empty box.
+
+`data/imagery.ts` is the single registry: every slot has a `local` path, a `remote` fallback, and alt text. To put Samprec's own photography in:
+
+```bash
+# drop files into /public/images using the exact names in data/imagery.ts
+# e.g. public/images/project-limi-hospital.jpg
+echo "NEXT_PUBLIC_USE_LOCAL_IMAGES=true" >> .env.local
+```
+
+Recommended: 2400px on the long edge, ~80% quality, sRGB. The JPEGs currently in `/public/images/` are generated stand-ins in the site palette — replace them with real photographs of the Utako and Jabi offices, the team, and the Limi Hospital, Address Hotel and Ikoyi biogas projects.
+
+## Staff dashboard
+
+`/dashboard` is the practice console, outside the public site shell and marked `noindex`.
+
+| Route | Contents |
+|---|---|
+| `/dashboard` | Portfolio value, certified to date, fee income, overdue receivables, certification trend, stage distribution, flagged commissions, deadlines, latest enquiries |
+| `/dashboard/commissions` | The live register — stage, contract sum, certified, variations, progress, next valuation |
+| `/dashboard/valuations` | Interim certificate register, retention held, payment discipline |
+| `/dashboard/enquiries` | Everything inbound from the website, WhatsApp and the office, with owners and a stage board |
+| `/dashboard/academy` | Cohorts, seat fill, booked revenue, learners by mode and instructor |
+| `/dashboard/digitals` | Pipeline by stage and solution, weighted value, next actions |
+| `/dashboard/team` | Roster, utilisation against the 75–85% target band, where the pressure is |
+| `/dashboard/calendar` | Valuations, approvals, tenders and cohort starts in date order |
+
+All of it reads from `data/dashboardData.ts`. Each export is one collection: swap `commissions`, `valuations`, `enquiries`, `cohorts`, `deals`, `team`, `deadlines` and `cashflow` for Firestore collections of the same shape and every screen keeps working. Charts are hand-drawn SVG (`components/dashboard/ui.tsx`) — no charting dependency.
+
+Add authentication before this goes live: the routes are currently open.
+
 
 ## Pages
 

@@ -20,11 +20,11 @@ export function CourseActions({ title }: { title: string }) {
   };
   return (
     <div className="flex gap-2 print:hidden">
-      <button type="button" onClick={() => window.print()} className="inline-flex flex-1 items-center justify-center gap-2 rounded-full px-4 py-2.5 text-sm font-medium ring-1 ring-hairline hover:ring-slate-400">
+      <button type="button" onClick={() => window.print()} className="inline-flex flex-1 items-center justify-center gap-2 rounded-[2px] px-4 py-2.5 text-sm font-medium ring-1 ring-rule hover:ring-ink/40">
         <Printer className="size-4" /> Print outline
       </button>
-      <button type="button" onClick={share} className="inline-flex flex-1 items-center justify-center gap-2 rounded-full px-4 py-2.5 text-sm font-medium ring-1 ring-hairline hover:ring-slate-400">
-        {copied ? <Check className="size-4 text-copper-600" /> : <Share2 className="size-4" />} {copied ? "Link copied" : "Share"}
+      <button type="button" onClick={share} className="inline-flex flex-1 items-center justify-center gap-2 rounded-[2px] px-4 py-2.5 text-sm font-medium ring-1 ring-rule hover:ring-ink/40">
+        {copied ? <Check className="size-4 text-brass" /> : <Share2 className="size-4" />} {copied ? "Link copied" : "Share"}
       </button>
     </div>
   );

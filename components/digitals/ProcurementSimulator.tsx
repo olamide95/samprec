@@ -66,24 +66,24 @@ export function ProcurementSimulator() {
         <ol className="border-b border-white/10 p-5 lg:col-span-4 lg:border-b-0 lg:border-r">
           {stages.map((s, i) => (
             <li key={s.id} className="flex items-center gap-3 py-2">
-              <span className={cn("flex size-7 shrink-0 items-center justify-center rounded-full font-mono text-[11px]", i < stage ? "bg-copper-500 text-ink" : i === stage ? "ring-2 ring-copper-300 text-copper-300" : "ring-1 ring-white/15 text-white/30")}>
+              <span className={cn("flex size-7 shrink-0 items-center justify-center rounded-full font-mono text-[11px]", i < stage ? "bg-brass text-ink" : i === stage ? "ring-2 ring-brass text-brass-bright" : "ring-1 ring-white/15 text-white/30")}>
                 {i < stage ? <Check className="size-3.5" /> : i + 1}
               </span>
               <span className={cn("text-sm", i <= stage ? "text-white" : "text-white/35")}>{s.title}</span>
             </li>
           ))}
           <div className="mt-5 flex gap-2">
-            <button type="button" onClick={advance} disabled={stage === stages.length - 1} className="flex-1 rounded-full bg-copper-500 px-4 py-2.5 text-sm font-semibold text-ink disabled:opacity-40">
+            <button type="button" onClick={advance} disabled={stage === stages.length - 1} className="flex-1 rounded-[2px] bg-brass px-4 py-2.5 text-sm font-semibold text-ink disabled:opacity-40">
               {stage === stages.length - 1 ? "Awarded" : `Advance → ${stages[stage + 1].title}`}
             </button>
-            <button type="button" onClick={reset} aria-label="Reset" className="rounded-full px-3 ring-1 ring-white/20"><RotateCcw className="size-4" /></button>
+            <button type="button" onClick={reset} aria-label="Reset" className="rounded-[2px] px-3 ring-1 ring-white/20"><RotateCcw className="size-4" /></button>
           </div>
         </ol>
 
         <div className="p-5 lg:col-span-8">
           <div className="flex items-center justify-between">
-            <p className="label-mono text-white/50">Bid register</p>
-            <span className="inline-flex items-center gap-1.5 font-mono text-xs text-white/60">{opened ? <Unlock className="size-3.5 text-copper-300" /> : <Lock className="size-3.5" />} {opened ? "Unsealed" : stage >= 3 ? "Sealed" : "Awaiting bids"}</span>
+            <p className="t-label text-white/50">Bid register</p>
+            <span className="inline-flex items-center gap-1.5 font-mono text-xs text-white/60">{opened ? <Unlock className="size-3.5 text-brass-bright" /> : <Lock className="size-3.5" />} {opened ? "Unsealed" : stage >= 3 ? "Sealed" : "Awaiting bids"}</span>
           </div>
           <div className="mt-3 overflow-x-auto">
             <table className="w-full min-w-[480px] text-left text-sm">
@@ -94,8 +94,8 @@ export function ProcurementSimulator() {
                 <AnimatePresence>
                   {stage >= 3 &&
                     (evaluated ? ranked : bidders.map((b) => ({ ...b, fin: 0, passed: true, total: 0 }))).map((b, i) => (
-                      <motion.tr key={b.id} layout initial={{ opacity: 0 }} animate={{ opacity: 1 }} className={cn("border-t border-white/5", evaluated && i === 0 && "bg-copper-500/10")}>
-                        <td className="py-2.5 font-mono">{b.id} {evaluated && i === 0 && stage === 6 && <Trophy className="ml-1 inline size-3.5 text-copper-300" />}</td>
+                      <motion.tr key={b.id} layout initial={{ opacity: 0 }} animate={{ opacity: 1 }} className={cn("border-t border-white/5", evaluated && i === 0 && "bg-brass/10")}>
+                        <td className="py-2.5 font-mono">{b.id} {evaluated && i === 0 && stage === 6 && <Trophy className="ml-1 inline size-3.5 text-brass-bright" />}</td>
                         <td className="font-mono">{opened ? naira(b.price) : "••••••"}</td>
                         <td className="font-mono">{evaluated ? <span className={b.passed ? "" : "text-red-400"}>{b.tech}</span> : "—"}</td>
                         <td className="font-mono">{evaluated ? b.fin.toFixed(1) : "—"}</td>
@@ -109,18 +109,18 @@ export function ProcurementSimulator() {
           </div>
 
           {evaluated && (
-            <label className="mt-4 flex flex-wrap items-center gap-3 rounded-2xl bg-white/5 p-3 text-sm">
+            <label className="mt-4 flex flex-wrap items-center gap-3 rounded-[3px] bg-white/5 p-3 text-sm">
               <span className="text-white/60">Weighting</span>
-              <span className="font-mono text-copper-300">Tech {techWeight}%</span>
+              <span className="font-mono text-brass-bright">Tech {techWeight}%</span>
               <input type="range" min={40} max={90} step={5} value={techWeight} onChange={(e) => setTechWeight(Number(e.target.value))} className="flex-1 accent-[#E29432]" />
               <span className="font-mono text-white/70">Fin {100 - techWeight}%</span>
             </label>
           )}
 
-          <p className="label-mono mt-6 text-white/50">Audit trail</p>
+          <p className="t-label mt-6 text-white/50">Audit trail</p>
           <ul className="mt-2 max-h-36 space-y-1 overflow-y-auto font-mono text-[11px]">
             {log.map((l, i) => (
-              <li key={i} className="flex gap-3 text-white/60"><span className="text-copper-300">{l.t}</span><span className="text-white/40">{l.actor}</span><span>{l.text}</span></li>
+              <li key={i} className="flex gap-3 text-white/60"><span className="text-brass-bright">{l.t}</span><span className="text-white/40">{l.actor}</span><span>{l.text}</span></li>
             ))}
           </ul>
         </div>
