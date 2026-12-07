@@ -35,7 +35,7 @@ const variants: Record<Variant, string> = {
   ink: "bg-ink text-limestone hover:bg-moss",
   outline: "border border-ink/25 text-ink hover:border-ink hover:bg-ink hover:text-limestone",
   "ghost-light": "border border-white/30 text-white hover:border-white hover:bg-white hover:text-ink",
-  brass: "bg-brass text-ink hover:bg-brass-bright",
+  brass: "bg-brass text-white hover:bg-copper",
 };
 
 const sizes = {
@@ -62,7 +62,7 @@ export function MagneticButton({
         aria-hidden
         className="absolute inset-x-0 bottom-0 h-[2px] origin-left scale-x-0 bg-brass-bright transition-transform duration-[420ms] ease-[cubic-bezier(.2,.8,.2,1)] group-hover:scale-x-100 group-focus-visible:scale-x-100"
       />
-      <span className="relative" style={{ fontVariationSettings: '"wdth" 104, "wght" 620' }}>
+      <span className="relative" style={{ fontWeight: 620 }}>
         {children}
       </span>
     </>

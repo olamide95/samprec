@@ -48,13 +48,32 @@ export function Header() {
     return () => window.removeEventListener("keydown", onKey);
   }, []);
 
-  const activeGroup = navigation.find((g) => g.label === open);
+  const activeGroup = navigation.find((g) => g.label === open && g.links.length > 0);
+
+  // On the home page the header floats over the hero until the visitor scrolls.
+  const overlay = pathname === "/";
+  const [scrolled, setScrolled] = useState(false);
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 40);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
+  const clear = overlay && !scrolled && !open && !mobile;
 
   return (
-    <header className="sticky top-0 z-50" onMouseLeave={() => setOpen(null)}>
-      <UtilityBar />
+    <>
+    <header className="fixed inset-x-0 top-0 z-50" onMouseLeave={() => setOpen(null)}>
+      <div className={cn("transition-[margin] duration-500", clear ? "" : "")}>
+        <UtilityBar clear={clear} />
+      </div>
 
-      <div className="border-b border-white/10 bg-ink/95 backdrop-blur-xl">
+      <div
+        className={cn(
+          "border-b transition-colors duration-500",
+          clear ? "border-white/10 bg-transparent" : "border-white/10 bg-ink/95 backdrop-blur-xl",
+        )}
+      >
         <div className="container-grid flex h-[74px] items-center justify-between gap-6">
           <Link href="/" aria-label="Samprec Consultants — home" className="shrink-0">
             <Image
@@ -75,23 +94,25 @@ export function Header() {
                   <li key={g.label}>
                     <Link
                       href={g.href}
-                      onMouseEnter={() => setOpen(g.label)}
-                      onFocus={() => setOpen(g.label)}
-                      aria-expanded={open === g.label}
+                      onMouseEnter={() => setOpen(g.links.length ? g.label : null)}
+                      onFocus={() => setOpen(g.links.length ? g.label : null)}
+                      aria-expanded={g.links.length ? open === g.label : undefined}
                       className={cn(
                         "relative flex items-center gap-1.5 px-3.5 py-[27px] text-[14px] transition-colors xl:px-4",
                         isActive || open === g.label ? "text-white" : "text-white/60 hover:text-white",
                       )}
-                      style={{ fontVariationSettings: '"wdth" 100, "wght" 540' }}
+                      style={{ fontWeight: 540 }}
                     >
                       {g.label}
-                      <ChevronDown
-                        className={cn(
-                          "size-3 opacity-50 transition-transform duration-300",
-                          open === g.label && "rotate-180 opacity-100",
-                        )}
-                        aria-hidden
-                      />
+                      {g.links.length > 0 && (
+                        <ChevronDown
+                          className={cn(
+                            "size-3 opacity-50 transition-transform duration-300",
+                            open === g.label && "rotate-180 opacity-100",
+                          )}
+                          aria-hidden
+                        />
+                      )}
                       {isActive && (
                         <span aria-hidden className="absolute inset-x-3.5 bottom-0 h-[2px] bg-brass-bright" />
                       )}
@@ -104,7 +125,7 @@ export function Header() {
                   href="/contact"
                   onMouseEnter={() => setOpen(null)}
                   className="px-3.5 py-[27px] text-[14px] text-white/60 transition-colors hover:text-white"
-                  style={{ fontVariationSettings: '"wdth" 100, "wght" 540' }}
+                  style={{ fontWeight: 540 }}
                 >
                   Contact
                 </Link>
@@ -168,7 +189,7 @@ export function Header() {
                     <li key={l.href + l.label} className="border-b border-white/[0.07]">
                       <Link href={l.href} className="group block py-4">
                         <span className="block text-[15px] text-white transition-colors group-hover:text-brass-bright"
-                          style={{ fontVariationSettings: '"wdth" 98, "wght" 580' }}>
+                          style={{ fontWeight: 580 }}>
                           {l.label}
                         </span>
                         {l.description && (
@@ -196,7 +217,11 @@ export function Header() {
             className="fixed inset-x-0 bottom-0 top-[114px] z-40 overflow-y-auto bg-ink lg:hidden"
           >
             <nav aria-label="Mobile" className="container-grid pb-16 pt-4">
-              {navigation.map((g) => (
+              {navigation.map((g) => g.links.length === 0 ? (
+                <Link key={g.label} href={g.href} className="t-sub block border-b border-white/10 py-4 text-[22px] text-white">
+                  {g.label}
+                </Link>
+              ) : (
                 <details key={g.label} className="group border-b border-white/10">
                   <summary className="flex cursor-pointer list-none items-center justify-between py-4">
                     <span className="t-sub text-[22px] text-white">{g.label}</span>
@@ -238,5 +263,7 @@ export function Header() {
       </AnimatePresence>
       <CommandPalette />
     </header>
+    {!overlay && <div aria-hidden className="h-[114px]" />}
+    </>
   );
 }

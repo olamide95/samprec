@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { getCourse } from "@/data/samprecData";
+import { getCourseBySlug } from "@/lib/content";
 
 /**
  * Verifies a Paystack transaction server-side (never trust the browser),
@@ -20,7 +20,7 @@ export async function POST(req: Request) {
   if (!reference || !/^[\w-]+$/.test(reference) || !courseSlug) {
     return NextResponse.json({ verified: false, error: "Missing reference" }, { status: 400 });
   }
-  const course = getCourse(courseSlug);
+  const course = await getCourseBySlug(courseSlug);
   if (!course?.feeNaira) return NextResponse.json({ verified: false, error: "Unknown course" }, { status: 400 });
 
   const res = await fetch(`https://api.paystack.co/transaction/verify/${encodeURIComponent(reference)}`, {

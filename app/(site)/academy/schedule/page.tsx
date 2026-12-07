@@ -2,13 +2,17 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { CalendarDays } from "lucide-react";
 import { WaitlistForm } from "@/components/academy/InterestForms";
-import { cohorts, getCourse } from "@/data/samprecData";
+import { getCohorts, getCourses } from "@/lib/content";
 import { Tag } from "@/components/ui/kit";
 import { pageMetadata } from "@/lib/seo";
 
 export const metadata: Metadata = pageMetadata({ title: "Schedule & Intakes — Samprec Academy", description: "Upcoming Samprec Academy cohorts and intake dates. Join the waitlist for the next intake.", path: "/academy/schedule" });
 
-export default function SchedulePage() {
+export const revalidate = 60;
+
+export default async function SchedulePage() {
+  const [cohorts, courses] = await Promise.all([getCohorts(), getCourses()]);
+  const getCourse = (slug: string) => courses.find((c) => c.slug === slug);
   const upcoming = [...cohorts].filter((c) => c.startDate >= new Date().toISOString().slice(0, 10)).sort((a, b) => a.startDate.localeCompare(b.startDate));
   const byMonth = upcoming.reduce<Record<string, typeof upcoming>>((acc, c) => {
     const k = new Date(c.startDate).toLocaleDateString("en-GB", { month: "long", year: "numeric" });

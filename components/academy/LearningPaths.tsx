@@ -1,8 +1,12 @@
+"use client";
+
 import Link from "next/link";
-import { getCourse, learningPaths } from "@/data/samprecData";
+import { learningPaths } from "@/data/samprecData";
+import { useAcademy } from "./AcademyData";
 import { Reveal } from "@/components/ui/Reveal";
 
 export function LearningPaths() {
+  const { getCourse } = useAcademy();
   return (
     <div className="grid gap-6 lg:grid-cols-3">
       {learningPaths.map((p, pi) => (

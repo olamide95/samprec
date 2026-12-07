@@ -8,8 +8,18 @@ export function buildMailto(to: string, subject: string, body: string) {
   return `mailto:${to}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
 }
 
-/** Posts a form payload to /api/inquiry. Returns true only when a webhook accepted it. */
+/**
+ * Delivers a form: saved to the dashboard inbox (Firestore) and, when
+ * FORMS_WEBHOOK_URL is set, also forwarded by /api/inquiry. Returns true when
+ * at least one route accepted it; callers fall back to a pre-filled email.
+ */
 export async function submitForm(payload: Record<string, unknown>): Promise<boolean> {
+  const { saveSubmission } = await import("./submit");
+  const [saved, forwarded] = await Promise.all([saveSubmission(payload), postWebhook(payload)]);
+  return Boolean(saved) || forwarded;
+}
+
+async function postWebhook(payload: Record<string, unknown>): Promise<boolean> {
   try {
     const res = await fetch("/api/inquiry", {
       method: "POST",

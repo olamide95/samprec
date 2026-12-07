@@ -1,0 +1,107 @@
+/* ============================================================================
+ * Content records as stored in Firestore and rendered by the website.
+ * Every publishable record carries `published` and `order`.
+ * ========================================================================== */
+
+import type { Course, Cohort, DigitalSolution, Project as SeedProject } from "@/data/samprecData";
+
+export interface Publishable {
+  id?: string;
+  published?: boolean;
+  order?: number;
+  createdAt?: string;
+  updatedAt?: string;
+}
+
+export interface Slide extends Publishable {
+  kicker: string;
+  title: string;
+  text: string;
+  image?: string;
+  /** Registry key from data/imagery.ts, used when no uploaded image. */
+  imageKey?: string;
+  ctaLabel?: string;
+  ctaHref?: string;
+}
+
+export interface Project extends Omit<SeedProject, "sector" | "city">, Publishable {
+  sector: string;
+  city: string;
+  status?: "Completed" | "Ongoing";
+  year?: string;
+  gallery?: string[];
+}
+
+export interface Article extends Publishable {
+  slug: string;
+  title: string;
+  category: string;
+  excerpt: string;
+  author: string;
+  date: string;
+  readMinutes: number;
+  /** Markdown. */
+  body: string;
+  cover?: string;
+  imageKey?: string;
+}
+
+export interface Testimonial extends Publishable {
+  quote: string;
+  name: string;
+  role?: string;
+  organisation?: string;
+  photo?: string;
+  projectSlug?: string;
+}
+
+export interface Client extends Publishable {
+  name: string;
+  logo?: string;
+  sector?: string;
+  url?: string;
+}
+
+export interface TeamMember extends Publishable {
+  name: string;
+  title: string;
+  group: "Leadership" | "Team" | "Associates";
+  credentials?: string[];
+  bio?: string;
+  photo?: string;
+  linkedin?: string;
+}
+
+export interface Job extends Publishable {
+  slug: string;
+  title: string;
+  type: "Full-time" | "Contract" | "Project-based" | "Internship" | "NYSC";
+  location: string;
+  department?: string;
+  summary: string;
+  /** Markdown. */
+  description: string;
+  closingDate?: string;
+}
+
+export interface Stat {
+  value: string;
+  label: string;
+}
+
+export interface SiteSettings {
+  cmsLive?: boolean;
+  stats: Stat[];
+  announcement?: string;
+  announcementHref?: string;
+  primaryPhone?: string;
+  primaryEmail?: string;
+  whatsapp?: string;
+  linkedin?: string;
+  instagram?: string;
+  x?: string;
+}
+
+export type CmsCourse = Course & Publishable;
+export type CmsCohort = Cohort & Publishable;
+export type CmsSolution = DigitalSolution & Publishable;

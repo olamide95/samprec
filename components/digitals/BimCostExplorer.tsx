@@ -92,7 +92,7 @@ export function BimCostExplorer() {
               Specification
               <div className="mt-1 flex rounded-full bg-white/10 p-0.5">
                 {(["Standard", "Premium"] as Spec[]).map((s) => (
-                  <button key={s} type="button" onClick={() => setSpec(s)} aria-pressed={spec === s} className={cn("flex-1 rounded-[2px] py-1", spec === s ? "bg-brass font-semibold text-ink" : "text-white/70")}>{s}</button>
+                  <button key={s} type="button" onClick={() => setSpec(s)} aria-pressed={spec === s} className={cn("flex-1 rounded-[2px] py-1", spec === s ? "bg-brass font-semibold text-white" : "text-white/70")}>{s}</button>
                 ))}
               </div>
             </div>

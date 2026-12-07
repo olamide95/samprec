@@ -9,7 +9,8 @@ import { Figure } from "@/components/ui/Figure";
 import { Label } from "@/components/ui/kit";
 import { MagneticButton } from "@/components/ui/MagneticButton";
 import { Reveal } from "@/components/ui/Reveal";
-import { company, digitalProcess, digitalSectors, digitalSolutions } from "@/data/samprecData";
+import { company, digitalProcess, digitalSectors } from "@/data/samprecData";
+import { getSolutions } from "@/lib/content";
 import { pageMetadata } from "@/lib/seo";
 
 export const metadata: Metadata = pageMetadata({
@@ -18,7 +19,10 @@ export const metadata: Metadata = pageMetadata({
   path: "/digitals",
 });
 
-export default function DigitalsPage() {
+export const revalidate = 60;
+
+export default async function DigitalsPage() {
+  const digitalSolutions = await getSolutions();
   return (
     <div className="text-white">
       <section className="relative isolate overflow-hidden">
@@ -60,7 +64,7 @@ export default function DigitalsPage() {
               <Reveal key={s.slug} delay={(i % 3) * 0.05}><SolutionCard s={s} /></Reveal>
             ))}
             <Reveal delay={0.1}>
-              <Link href="/digitals/start" className="group flex h-full min-h-[280px] flex-col justify-between rounded-[3px] bg-brass p-7 text-ink">
+              <Link href="/digitals/start" className="group flex h-full min-h-[280px] flex-col justify-between rounded-[3px] bg-brass p-7 text-white transition-colors hover:bg-copper">
                 <span className="t-label">Custom build</span>
                 <div>
                   <p className="font-display text-3xl font-semibold leading-tight tracking-tight">Something else in mind?</p>
@@ -125,7 +129,7 @@ export default function DigitalsPage() {
             <p className="mt-5 text-white/60">We&apos;ll arrange a discovery call, and a live demo if you want one. Prefer to talk? Call {company.primaryPhone}.</p>
             <Link href={company.subdomains.digitals} target="_blank" rel="noopener noreferrer" className="mt-8 inline-block text-sm font-semibold text-brass-bright hover:underline">digitals.samprecconsultants.com ↗</Link>
           </div>
-          <div className="rounded-[3px] border border-white/10 bg-white/[0.03] p-8 lg:col-span-7"><DigitalBrief /></div>
+          <div className="rounded-[3px] border border-white/10 bg-white/[0.03] p-8 lg:col-span-7"><DigitalBrief solutions={digitalSolutions} /></div>
         </div>
       </section>
     </div>

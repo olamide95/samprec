@@ -187,7 +187,7 @@ export function PointCloudViewer({ className, controls = true, initialDensity = 
         <div className="absolute inset-x-3 bottom-3 flex flex-wrap items-center gap-2 rounded-[3px] bg-black/50 p-2 text-xs text-white backdrop-blur">
           <div className="flex rounded-full bg-white/10 p-0.5">
             {(["height", "intensity"] as const).map((m) => (
-              <button key={m} type="button" onClick={() => setMode(m)} aria-pressed={mode === m} className={cn("rounded-[2px] px-3 py-1 capitalize", mode === m ? "bg-brass font-semibold text-ink" : "text-white/70")}>
+              <button key={m} type="button" onClick={() => setMode(m)} aria-pressed={mode === m} className={cn("rounded-[2px] px-3 py-1 capitalize", mode === m ? "bg-brass font-semibold text-white" : "text-white/70")}>
                 {m}
               </button>
             ))}

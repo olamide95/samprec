@@ -6,25 +6,28 @@ import { Accordion } from "@/components/ui/Accordion";
 import { MagneticButton } from "@/components/ui/MagneticButton";
 import { CourseCard } from "@/components/academy/CourseCard";
 import { CourseActions } from "@/components/academy/CourseActions";
-import { cohorts, company, courses, formatNaira, getCourse, learningPaths } from "@/data/samprecData";
+import { company, formatNaira, learningPaths } from "@/data/samprecData";
+import { getCohorts, getCourseBySlug, getCourses } from "@/lib/content";
 import { pageMetadata } from "@/lib/seo";
 
 type Params = { params: Promise<{ slug: string }> };
 
-export function generateStaticParams() {
-  return courses.map((c) => ({ slug: c.slug }));
+export const revalidate = 60;
+
+export async function generateStaticParams() {
+  return (await getCourses()).map((c) => ({ slug: c.slug }));
 }
 
 export async function generateMetadata({ params }: Params): Promise<Metadata> {
   const { slug } = await params;
-  const c = getCourse(slug);
+  const c = await getCourseBySlug(slug);
   if (!c) return { title: "Course not found" };
   return pageMetadata({ title: `${c.title} — Samprec Academy`, description: c.description, path: `/academy/courses/${c.slug}` });
 }
 
 export default async function CoursePage({ params }: Params) {
   const { slug } = await params;
-  const course = getCourse(slug);
+  const [course, courses, cohorts] = await Promise.all([getCourseBySlug(slug), getCourses(), getCohorts()]);
   if (!course) notFound();
 
   const next = cohorts.filter((c) => c.courseSlug === course.slug && c.status !== "Full").sort((a, b) => a.startDate.localeCompare(b.startDate))[0];

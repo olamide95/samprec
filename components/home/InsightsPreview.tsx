@@ -1,53 +1,71 @@
 import Link from "next/link";
-import { SectionHeading } from "@/components/ui/SectionHeading";
-import { MagneticButton } from "@/components/ui/MagneticButton";
 import { Figure } from "@/components/ui/Figure";
 import { Reveal } from "@/components/ui/Reveal";
-import { Label, Meta } from "@/components/ui/kit";
-import { articles, formatDate } from "@/data/samprecData";
-import { articleImage } from "@/data/imagery";
+import { Label } from "@/components/ui/kit";
+import { formatDate } from "@/data/samprecData";
+import { imagery, type ImageKey } from "@/data/imagery";
+import type { Article } from "@/lib/cms/types";
 
-export function InsightsPreview() {
+export function InsightsPreview({ articles }: { articles: Article[] }) {
+  if (!articles.length) return null;
+  const [lead, ...rest] = articles.slice(0, 3);
+  const key = (a: Article) => (a.imageKey && a.imageKey in imagery ? a.imageKey : "boardroom") as ImageKey;
+
   return (
-    <section className="bg-chalk py-20 md:py-28">
+    <section className="bg-chalk py-24 md:py-32">
       <div className="container-grid">
-        <SectionHeading
-          eyebrow="From the cost desk"
-          title="What we are watching in Nigerian construction."
-          action={
-            <MagneticButton href="/insights" variant="outline">
-              All insights
-            </MagneticButton>
-          }
-        />
+        <div className="flex flex-col justify-between gap-6 md:flex-row md:items-end">
+          <div>
+            <Label tone="brass">Insights</Label>
+            <h2 className="t-title mt-5 max-w-[18ch] text-[clamp(34px,4.4vw,64px)] text-ink">
+              Notes from the <em className="text-brass">cost desk.</em>
+            </h2>
+          </div>
+          <Link href="/insights" className="link-rule self-start text-[15px] text-ink md:self-auto">
+            All insights
+          </Link>
+        </div>
 
-        <div className="mt-14 grid gap-x-10 gap-y-12 md:grid-cols-3">
-          {articles.map((a, i) => (
-            <Reveal key={a.slug} delay={i * 0.06}>
-              <article>
-                <Link href={`/insights/${a.slug}`} className="group block">
+        <div className="mt-14 grid gap-10 lg:grid-cols-12">
+          <Reveal className="lg:col-span-7">
+            <Link href={`/insights/${lead.slug}`} className="group block">
+              <Figure
+                slot={key(lead)}
+                src={lead.cover}
+                ratio="aspect-[16/10]"
+                sizes="(min-width:1024px) 55vw, 100vw"
+                className="rounded-[2px]"
+                imgClassName="transition-transform duration-[1200ms] ease-[cubic-bezier(.16,1,.3,1)] group-hover:scale-[1.04]"
+              />
+              <p className="mt-6 text-[13px] text-graphite">
+                <span className="font-[600] text-brass">{lead.category}</span> · {formatDate(lead.date)} · {lead.readMinutes} min read
+              </p>
+              <h3 className="t-title mt-3 text-[clamp(26px,2.6vw,38px)] text-ink transition-colors group-hover:text-brass">{lead.title}</h3>
+              <p className="mt-4 max-w-[60ch] text-[16px] leading-relaxed text-graphite">{lead.excerpt}</p>
+            </Link>
+          </Reveal>
+          <div className="flex flex-col gap-10 lg:col-span-5">
+            {rest.map((a, i) => (
+              <Reveal key={a.slug} delay={0.08 * (i + 1)}>
+                <Link href={`/insights/${a.slug}`} className="group grid grid-cols-[140px_1fr] gap-6 sm:grid-cols-[180px_1fr]">
                   <Figure
-                    slot={articleImage[a.slug] ?? "boardroom"}
-                    ratio="aspect-[16/10]"
-                    muted
-                    sizes="(min-width:768px) 32vw, 100vw"
-                    className="rounded-[3px]"
-                    imgClassName="transition-transform duration-[900ms] ease-[cubic-bezier(.2,.8,.2,1)] group-hover:scale-[1.04]"
+                    slot={key(a)}
+                    src={a.cover}
+                    ratio="aspect-square"
+                    sizes="180px"
+                    className="rounded-[2px]"
+                    imgClassName="transition-transform duration-[1200ms] group-hover:scale-[1.06]"
                   />
-                  <div className="mt-6">
-                    <Label tone="brass">{a.category}</Label>
-                    <h3 className="t-sub mt-3.5 text-[22px] leading-snug text-ink group-hover:text-moss">
-                      {a.title}
-                    </h3>
+                  <div>
+                    <p className="text-[12.5px] text-graphite">
+                      <span className="font-[600] text-brass">{a.category}</span> · {a.readMinutes} min
+                    </p>
+                    <h3 className="t-title mt-2 text-[21px] leading-snug text-ink transition-colors group-hover:text-brass">{a.title}</h3>
                   </div>
                 </Link>
-                <p className="mt-3.5 text-[15.5px] leading-[1.65] text-graphite">{a.excerpt}</p>
-                <div className="mt-5">
-                  <Meta items={[formatDate(a.date), `${a.readMinutes} minute read`]} />
-                </div>
-              </article>
-            </Reveal>
-          ))}
+              </Reveal>
+            ))}
+          </div>
         </div>
       </div>
     </section>

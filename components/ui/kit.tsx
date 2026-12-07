@@ -181,7 +181,7 @@ export function Tag({
             : "border-rule bg-chalk text-graphite",
         className,
       )}
-      style={{ fontVariationSettings: '"wdth" 108, "wght" 560' }}
+      style={{ fontWeight: 560 }}
     >
       {children}
     </span>

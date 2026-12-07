@@ -1,0 +1,179 @@
+"use client";
+
+import { DatabaseZap, Plus, Trash2 } from "lucide-react";
+import { useEffect, useState } from "react";
+import { friendly } from "@/components/dashboard/RecordEditor";
+import { Btn, Card, Empty, PageHeader, Spinner, inputCls, useFeedback } from "@/components/dashboard/ui";
+import { can, useAuth } from "@/lib/dashboard/auth";
+import { batchWrite, logActivity, revalidateSite, saveRecord, useCollection, useDocument } from "@/lib/dashboard/data";
+import * as seed from "@/lib/cms/seed";
+import type { Stat } from "@/lib/cms/types";
+
+const SEEDABLE: { collection: string; label: string; rows: { id?: string }[] }[] = [
+  { collection: "slides", label: "Home carousel slides", rows: seed.slides },
+  { collection: "projects", label: "Projects", rows: seed.projects },
+  { collection: "insights", label: "Insights articles", rows: seed.insights },
+  { collection: "clients", label: "Clients", rows: seed.clients },
+  { collection: "team", label: "Team profiles", rows: seed.team },
+  { collection: "courses", label: "Academy courses", rows: seed.courses },
+  { collection: "cohorts", label: "Academy cohorts", rows: seed.cohorts },
+  { collection: "solutions", label: "Digitals solutions", rows: seed.solutions },
+];
+
+export default function SettingsPage() {
+  const { profile } = useAuth();
+  const { toast, confirm } = useFeedback();
+  const { data, loading } = useDocument("settings/site");
+  const counts = {
+    slides: useCollection("slides").rows.length,
+    projects: useCollection("projects").rows.length,
+    insights: useCollection("insights").rows.length,
+    clients: useCollection("clients").rows.length,
+    team: useCollection("team").rows.length,
+    courses: useCollection("courses").rows.length,
+    cohorts: useCollection("cohorts").rows.length,
+    solutions: useCollection("solutions").rows.length,
+  } as Record<string, number>;
+  const [f, setF] = useState<Record<string, unknown>>({});
+  const [stats, setStats] = useState<Stat[]>(seed.settings.stats);
+  const [saving, setSaving] = useState(false);
+  const [importing, setImporting] = useState(false);
+
+  useEffect(() => {
+    if (loading) return;
+    setF({ ...(data ?? {}) });
+    setStats(((data?.stats as Stat[] | undefined) ?? seed.settings.stats).map((s) => ({ ...s })));
+  }, [data, loading]);
+
+  if (!can(profile?.role, ["editor"])) return <Empty title="Editors only" text="Ask an administrator for the website editor role." />;
+  if (loading) return <Spinner />;
+
+  const save = async () => {
+    setSaving(true);
+    try {
+      await saveRecord("settings", { ...f, stats: stats.filter((s) => s.value && s.label) }, "site");
+      revalidateSite("settings");
+      logActivity("updated", "site settings");
+      toast("Site settings saved.");
+    } catch (e) {
+      toast(friendly(e), "error");
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const importStarter = async () => {
+    const todo = SEEDABLE.filter((s) => !counts[s.collection]);
+    if (!todo.length) {
+      await saveRecord("settings", { cmsLive: true }, "site");
+      return toast("Everything is already in the dashboard.");
+    }
+    if (!(await confirm({ title: "Import starter content?", text: `This copies the website's current ${todo.map((t) => t.label.toLowerCase()).join(", ")} into the dashboard so you can edit them. Lists that already have records are left alone.`, confirmLabel: "Import" }))) return;
+    setImporting(true);
+    try {
+      await batchWrite(todo.flatMap((t) => t.rows.map((r) => ({ collection: t.collection, id: String(r.id), data: r as Record<string, unknown> }))));
+      await saveRecord("settings", { cmsLive: true, stats: data?.stats ?? seed.settings.stats }, "site");
+      todo.forEach((t) => revalidateSite(t.collection));
+      revalidateSite("settings");
+      logActivity("imported", "starter content", todo.map((t) => t.label).join(", "));
+      toast("Starter content imported. The website now reads from the dashboard.");
+    } catch (e) {
+      toast(friendly(e), "error");
+    } finally {
+      setImporting(false);
+    }
+  };
+
+  const text = (k: string, label: string, placeholder?: string) => (
+    <label className="block">
+      <span className="mb-1.5 block text-[12.5px] font-[650] text-ink">{label}</span>
+      <input className={inputCls} value={String(f[k] ?? "")} placeholder={placeholder} onChange={(e) => setF({ ...f, [k]: e.target.value })} />
+    </label>
+  );
+
+  return (
+    <div>
+      <PageHeader
+        crumbs={[{ label: "Settings" }, { label: "Site settings" }]}
+        title="Site settings"
+        description="Figures, contact details and announcements used across the website."
+        actions={
+          <Btn variant="primary" loading={saving} onClick={save}>
+            Save settings
+          </Btn>
+        }
+      />
+
+      <Card className="mb-6" title="Website content source">
+        <div className="flex flex-col gap-4 md:flex-row md:items-center">
+          <div className="flex size-11 shrink-0 items-center justify-center rounded-lg bg-limestone">
+            <DatabaseZap className="size-5 text-brass" />
+          </div>
+          <div className="flex-1 text-[13.5px] text-graphite">
+            {data?.cmsLive ? (
+              <p>
+                <b className="text-ok">Live.</b> The website shows what is published here. Changes appear within a minute.
+              </p>
+            ) : (
+              <p>
+                The website is still showing its built-in starter content. Import it to edit everything from here — projects,
+                insights, courses, clients, the home carousel and more.
+              </p>
+            )}
+            <ul className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-[12.5px]">
+              {SEEDABLE.map((s) => (
+                <li key={s.collection}>
+                  {s.label}: <b className="tabular-nums text-ink">{counts[s.collection]}</b>
+                </li>
+              ))}
+            </ul>
+          </div>
+          <Btn variant={data?.cmsLive ? "secondary" : "copper"} loading={importing} onClick={importStarter}>
+            {data?.cmsLive ? "Import anything missing" : "Import starter content"}
+          </Btn>
+        </div>
+      </Card>
+
+      <div className="grid gap-6 lg:grid-cols-2">
+        <Card title="Home page figures" action={<span className="text-[12px] text-graphite">Shown under the introduction, counted up on scroll</span>}>
+          <ul className="space-y-2">
+            {stats.map((s, i) => (
+              <li key={i} className="flex gap-2">
+                <input className={`${inputCls} w-28`} value={s.value} placeholder="12" onChange={(e) => setStats(stats.map((x, k) => (k === i ? { ...x, value: e.target.value } : x)))} />
+                <input className={inputCls} value={s.label} placeholder="What the figure measures" onChange={(e) => setStats(stats.map((x, k) => (k === i ? { ...x, label: e.target.value } : x)))} />
+                <button type="button" aria-label="Remove" onClick={() => setStats(stats.filter((_, k) => k !== i))} className="rounded-lg p-2 text-graphite hover:text-risk">
+                  <Trash2 className="size-4" />
+                </button>
+              </li>
+            ))}
+          </ul>
+          {stats.length < 4 && (
+            <button type="button" onClick={() => setStats([...stats, { value: "", label: "" }])} className="mt-3 inline-flex items-center gap-1.5 text-[13px] font-[600] text-brass">
+              <Plus className="size-4" /> Add figure
+            </button>
+          )}
+          <p className="mt-3 text-[12px] text-graphite">Use real, defensible numbers — e.g. completed projects, years in practice, professionals trained.</p>
+        </Card>
+
+        <Card title="Contact & social">
+          <div className="grid gap-4 sm:grid-cols-2">
+            {text("primaryPhone", "Main phone", "+234 806 557 7580")}
+            {text("primaryEmail", "Main email", "info@samprecconsultants.com.ng")}
+            {text("whatsapp", "WhatsApp number", "2348065577580")}
+            {text("linkedin", "LinkedIn URL")}
+            {text("instagram", "Instagram URL")}
+            {text("x", "X (Twitter) URL")}
+          </div>
+        </Card>
+
+        <Card title="Announcement bar" className="lg:col-span-2">
+          <div className="grid gap-4 sm:grid-cols-[1fr_280px]">
+            {text("announcement", "Message", "Samprec Academy: PMP cohort opens 12 January — enrol now")}
+            {text("announcementHref", "Link", "/academy/schedule")}
+          </div>
+          <p className="mt-2 text-[12px] text-graphite">Leave the message empty to hide the bar.</p>
+        </Card>
+      </div>
+    </div>
+  );
+}

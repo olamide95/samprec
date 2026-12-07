@@ -66,14 +66,14 @@ export function ProcurementSimulator() {
         <ol className="border-b border-white/10 p-5 lg:col-span-4 lg:border-b-0 lg:border-r">
           {stages.map((s, i) => (
             <li key={s.id} className="flex items-center gap-3 py-2">
-              <span className={cn("flex size-7 shrink-0 items-center justify-center rounded-full font-mono text-[11px]", i < stage ? "bg-brass text-ink" : i === stage ? "ring-2 ring-brass text-brass-bright" : "ring-1 ring-white/15 text-white/30")}>
+              <span className={cn("flex size-7 shrink-0 items-center justify-center rounded-full font-mono text-[11px]", i < stage ? "bg-brass text-white" : i === stage ? "ring-2 ring-brass text-brass-bright" : "ring-1 ring-white/15 text-white/30")}>
                 {i < stage ? <Check className="size-3.5" /> : i + 1}
               </span>
               <span className={cn("text-sm", i <= stage ? "text-white" : "text-white/35")}>{s.title}</span>
             </li>
           ))}
           <div className="mt-5 flex gap-2">
-            <button type="button" onClick={advance} disabled={stage === stages.length - 1} className="flex-1 rounded-[2px] bg-brass px-4 py-2.5 text-sm font-semibold text-ink disabled:opacity-40">
+            <button type="button" onClick={advance} disabled={stage === stages.length - 1} className="flex-1 rounded-[2px] bg-brass px-4 py-2.5 text-sm font-semibold text-white disabled:opacity-40">
               {stage === stages.length - 1 ? "Awarded" : `Advance → ${stages[stage + 1].title}`}
             </button>
             <button type="button" onClick={reset} aria-label="Reset" className="rounded-[2px] px-3 ring-1 ring-white/20"><RotateCcw className="size-4" /></button>

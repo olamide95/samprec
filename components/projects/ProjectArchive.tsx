@@ -3,15 +3,15 @@
 import { AnimatePresence, motion } from "framer-motion";
 import { Search } from "lucide-react";
 import { useMemo, useState } from "react";
-import { projects, type ProjectSector } from "@/data/samprecData";
+import type { Project } from "@/lib/cms/types";
 import { ProjectCard } from "./ProjectCard";
 import { cn } from "@/lib/utils";
 
-const sectors: ("All" | ProjectSector)[] = ["All", ...Array.from(new Set(projects.map((p) => p.sector)))];
-const cities = ["All", ...Array.from(new Set(projects.map((p) => p.city)))] as const;
-
-export function ProjectArchive({ showSearch = true, featuredOnly = false }: { showSearch?: boolean; featuredOnly?: boolean }) {
-  const [sector, setSector] = useState<(typeof sectors)[number]>("All");
+export function ProjectArchive({ projects, showSearch = true, featuredOnly = false }: { projects: Project[]; showSearch?: boolean; featuredOnly?: boolean }) {
+  const sectors = ["All", ...Array.from(new Set(projects.map((p) => p.sector)))];
+  const cities = ["All", ...Array.from(new Set(projects.map((p) => p.city)))];
+  const [status, setStatus] = useState<string>("All");
+  const [sector, setSector] = useState<string>("All");
   const [city, setCity] = useState<string>("All");
   const [q, setQ] = useState("");
 
@@ -21,10 +21,11 @@ export function ProjectArchive({ showSearch = true, featuredOnly = false }: { sh
       (p) =>
         (!featuredOnly || p.featured) &&
         (sector === "All" || p.sector === sector) &&
+        (status === "All" || (p.status ?? "Completed") === status) &&
         (city === "All" || p.city === city) &&
         (!term || [p.title, p.location, p.client, p.summary, ...p.disciplines].join(" ").toLowerCase().includes(term)),
     );
-  }, [sector, city, q, featuredOnly]);
+  }, [projects, sector, status, city, q, featuredOnly]);
 
   return (
     <div>
@@ -37,7 +38,7 @@ export function ProjectArchive({ showSearch = true, featuredOnly = false }: { sh
               onClick={() => setSector(s)}
               aria-pressed={sector === s}
               className={cn(
-                "rounded-[2px] px-4 py-2 text-sm font-medium transition-colors",
+                "rounded-full px-4 py-2 text-sm font-medium transition-colors",
                 sector === s ? "bg-ink text-white" : "bg-white text-graphite ring-1 ring-rule hover:ring-ink/40",
               )}
             >
@@ -46,6 +47,17 @@ export function ProjectArchive({ showSearch = true, featuredOnly = false }: { sh
           ))}
         </div>
         <div className="flex flex-wrap items-center gap-3">
+          <label className="sr-only" htmlFor="status-filter">Status</label>
+          <select
+            id="status-filter"
+            value={status}
+            onChange={(e) => setStatus(e.target.value)}
+            className="rounded-[2px] bg-white px-4 py-2 text-sm ring-1 ring-rule focus:outline-none focus:ring-brass"
+          >
+            {["All", "Completed", "Ongoing"].map((c) => (
+              <option key={c} value={c}>{c === "All" ? "Completed & ongoing" : c}</option>
+            ))}
+          </select>
           <label className="sr-only" htmlFor="city-filter">City</label>
           <select
             id="city-filter"
@@ -74,7 +86,7 @@ export function ProjectArchive({ showSearch = true, featuredOnly = false }: { sh
         </div>
       </div>
 
-      <motion.div layout className="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+      <motion.div layout className="mt-12 grid gap-x-8 gap-y-14 sm:grid-cols-2 lg:grid-cols-3">
         <AnimatePresence mode="popLayout">
           {list.map((p, i) => (
             <motion.div
@@ -85,7 +97,7 @@ export function ProjectArchive({ showSearch = true, featuredOnly = false }: { sh
               exit={{ opacity: 0, scale: 0.97 }}
               transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
             >
-              <ProjectCard project={p} index={i} />
+              <ProjectCard project={p} index={i} priority={i < 3} />
             </motion.div>
           ))}
         </AnimatePresence>
@@ -93,7 +105,7 @@ export function ProjectArchive({ showSearch = true, featuredOnly = false }: { sh
       {list.length === 0 && (
         <p className="py-16 text-center text-graphite-light">
           No projects match these filters.{" "}
-          <button type="button" className="font-semibold text-brass underline" onClick={() => { setSector("All"); setCity("All"); setQ(""); }}>
+          <button type="button" className="font-semibold text-brass underline" onClick={() => { setSector("All"); setStatus("All"); setCity("All"); setQ(""); }}>
             Reset filters
           </button>
         </p>

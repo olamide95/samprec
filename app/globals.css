@@ -10,37 +10,39 @@
  * ========================================================================== */
 
 @theme {
-  /* --- surfaces ------------------------------------------------------- */
-  --color-ink: #07211c;
-  --color-pine: #0f3b31;
-  --color-moss: #1b5446;
-  --color-limestone: #eff1ec;
-  --color-limestone-dim: #e5e8e1;
+  /* --- surfaces: taken from the logo — warm black, copper, paper ------ */
+  --color-ink: #15130f;
+  --color-pine: #1e1c18;
+  --color-moss: #2b2822;
+  --color-limestone: #f6f5f2;
+  --color-limestone-dim: #ecebe6;
   --color-chalk: #ffffff;
 
   /* --- line & text ---------------------------------------------------- */
-  --color-rule: #d4d8d0;
-  --color-rule-dark: rgb(255 255 255 / 0.14);
-  --color-graphite: #4e5b56;
-  --color-graphite-light: #78857f;
+  --color-rule: #e2dfd8;
+  --color-rule-dark: rgb(255 255 255 / 0.13);
+  --color-graphite: #57534b;
+  --color-graphite-light: #8a857b;
 
-  /* --- accent (hairlines, ticks, figures — never a fill) -------------- */
-  --color-brass: #a97b34;
-  --color-brass-bright: #cfa054;
-  --color-brass-pale: #f0e6d5;
+  /* --- accent: the copper of the logo mark --------------------------- */
+  --color-brass: #9e5b24;
+  --color-brass-bright: #d38c4c;
+  --color-brass-pale: #f4e9dd;
+  --color-copper: #b8702f;
 
   /* --- status (dashboard) --------------------------------------------- */
-  --color-ok: #2c6e52;
-  --color-warn: #a97b34;
-  --color-risk: #9c3a2c;
-  --color-info: #2b5a7a;
+  --color-ok: #2f6b4f;
+  --color-warn: #a8741c;
+  --color-risk: #a3372b;
+  --color-info: #2d5d86;
 
   /* --- type ------------------------------------------------------------ */
-  --font-sans: "Archivo Variable", ui-sans-serif, system-ui, sans-serif;
-  --font-display: "Archivo Variable", ui-sans-serif, system-ui, sans-serif;
-  --font-mono: "JetBrains Mono Variable", ui-monospace, SFMono-Regular, monospace;
+  --font-sans: "Hanken Grotesk Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Newsreader Variable", Georgia, "Times New Roman", serif;
+  --font-mono: "Hanken Grotesk Variable", ui-sans-serif, system-ui, sans-serif;
 
   --ease-measure: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 @layer base {
@@ -53,7 +55,6 @@
     background-color: var(--color-limestone);
     color: var(--color-ink);
     font-family: var(--font-sans);
-    font-variation-settings: "wdth" 100;
     font-size: 17px;
     line-height: 1.6;
   }
@@ -73,8 +74,7 @@
   h2,
   h3,
   h4 {
-    font-variation-settings: "wdth" 86;
-    letter-spacing: -0.02em;
+    letter-spacing: -0.015em;
     text-wrap: balance;
   }
   p {
@@ -93,36 +93,53 @@
    * this replaces the all-caps mono eyebrow entirely.
    * ------------------------------------------------------------------- */
   .t-display {
-    font-variation-settings: "wdth" 79, "wght" 700;
-    letter-spacing: -0.03em;
-    line-height: 0.92;
+    font-family: var(--font-display);
+    font-optical-sizing: auto;
+    font-weight: 380;
+    letter-spacing: -0.025em;
+    line-height: 0.98;
+  }
+  .t-display em,
+  .t-title em {
+    font-style: italic;
+    font-weight: 350;
   }
   .t-title {
-    font-variation-settings: "wdth" 86, "wght" 650;
-    letter-spacing: -0.022em;
-    line-height: 1.04;
+    font-family: var(--font-display);
+    font-optical-sizing: auto;
+    font-weight: 420;
+    letter-spacing: -0.018em;
+    line-height: 1.08;
   }
   .t-sub {
-    font-variation-settings: "wdth" 92, "wght" 600;
-    letter-spacing: -0.015em;
-    line-height: 1.2;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    line-height: 1.25;
   }
   .t-label {
-    font-variation-settings: "wdth" 116, "wght" 620;
-    font-size: 11.5px;
-    letter-spacing: 0.055em;
-    line-height: 1;
+    font-weight: 600;
+    font-size: 11px;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    line-height: 1.2;
   }
   .t-lede {
-    font-variation-settings: "wdth" 100, "wght" 400;
-    font-size: clamp(17px, 1.25vw, 20px);
-    line-height: 1.6;
+    font-weight: 400;
+    font-size: clamp(17px, 1.2vw, 19.5px);
+    line-height: 1.62;
   }
   .t-figure {
-    font-family: var(--font-mono);
-    font-variant-numeric: tabular-nums;
-    font-feature-settings: "tnum" 1;
-    letter-spacing: -0.02em;
+    font-variant-numeric: tabular-nums lining-nums;
+    font-feature-settings: "tnum" 1, "lnum" 1;
+    letter-spacing: -0.01em;
+  }
+  .t-num {
+    font-family: var(--font-display);
+    font-optical-sizing: auto;
+    font-weight: 350;
+    font-variant-numeric: lining-nums;
+    letter-spacing: -0.03em;
+    line-height: 0.9;
   }
 
   /* --- the measure: our divider is a ruler ----------------------------- */
@@ -169,14 +186,14 @@
   .plate {
     background-color: var(--color-pine);
     background-image:
-      radial-gradient(120% 90% at 18% 8%, rgb(255 255 255 / 0.1), transparent 60%),
-      linear-gradient(145deg, #0d3129 0%, #07211c 55%, #123b31 100%);
+      radial-gradient(120% 90% at 18% 8%, rgb(255 255 255 / 0.08), transparent 60%),
+      linear-gradient(145deg, #26231e 0%, #15130f 55%, #2a251e 100%);
   }
   .plate-light {
     background-color: var(--color-limestone-dim);
     background-image:
       radial-gradient(110% 80% at 20% 10%, #ffffff, transparent 62%),
-      linear-gradient(150deg, #e7eae3 0%, #dbe0d8 100%);
+      linear-gradient(150deg, #eceae4 0%, #dedad2 100%);
   }
 
   /* --- link with a brass rule that extends, rather than a moving arrow - */
@@ -210,8 +227,9 @@
     color: var(--color-graphite);
   }
   .prose-samprec h2 {
-    font-variation-settings: "wdth" 88, "wght" 650;
-    @apply mt-14 mb-4 text-[26px] leading-tight tracking-tight;
+    font-family: var(--font-display);
+    font-weight: 450;
+    @apply mt-14 mb-4 text-[30px] leading-tight tracking-tight;
     color: var(--color-ink);
   }
   .prose-samprec a {
@@ -223,6 +241,10 @@
 }
 
 @layer utilities {
+  .font-mono {
+    font-variant-numeric: tabular-nums lining-nums;
+    letter-spacing: -0.005em;
+  }
   .grain {
     position: relative;
   }
@@ -297,5 +319,100 @@
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
+  }
+}
+
+/* Client marquee */
+@keyframes marquee {
+  to {
+    transform: translateX(-50%);
+  }
+}
+.marquee {
+  animation: marquee 60s linear infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .marquee {
+    animation: none;
+  }
+}
+
+/* Markdown extras inside article bodies */
+.prose-samprec h3 {
+  font-weight: 650;
+  font-size: 20px;
+  margin: 2.5rem 0 0.75rem;
+  color: var(--color-ink);
+}
+.prose-samprec ul,
+.prose-samprec ol {
+  margin: 0 0 1.75rem;
+  padding-left: 1.25rem;
+  color: var(--color-graphite);
+  font-size: 18px;
+  line-height: 1.7;
+}
+.prose-samprec ul {
+  list-style: disc;
+}
+.prose-samprec ol {
+  list-style: decimal;
+}
+.prose-samprec li {
+  margin-bottom: 0.5rem;
+}
+.prose-samprec li::marker {
+  color: var(--color-brass);
+}
+.prose-samprec blockquote {
+  margin: 2.5rem 0;
+  border-left: 2px solid var(--color-brass);
+  padding-left: 1.5rem;
+  font-family: var(--font-display);
+  font-size: 26px;
+  line-height: 1.35;
+  color: var(--color-ink);
+}
+.prose-samprec figure {
+  margin: 2.5rem 0;
+}
+.prose-samprec figure img {
+  width: 100%;
+  border-radius: 2px;
+}
+.prose-samprec figcaption {
+  margin-top: 0.6rem;
+  font-size: 13px;
+  color: var(--color-graphite-light);
+}
+.prose-samprec strong {
+  color: var(--color-ink);
+  font-weight: 650;
+}
+.prose-samprec hr {
+  margin: 3rem 0;
+  border-color: var(--color-rule);
+}
+.prose-samprec code {
+  background: var(--color-limestone);
+  padding: 0.1em 0.35em;
+  border-radius: 3px;
+  font-size: 0.9em;
+}
+
+/* Full-bleed strips whose first item lines up with the container grid */
+.bleed-pad {
+  --gutter: 1.25rem;
+  padding-inline: calc(max(0px, (100vw - 1480px) / 2) + var(--gutter));
+  scroll-padding-inline: calc(max(0px, (100vw - 1480px) / 2) + var(--gutter));
+}
+@media (min-width: 768px) {
+  .bleed-pad {
+    --gutter: 2rem;
+  }
+}
+@media (min-width: 1024px) {
+  .bleed-pad {
+    --gutter: 3.5rem;
   }
 }

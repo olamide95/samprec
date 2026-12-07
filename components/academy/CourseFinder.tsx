@@ -5,6 +5,7 @@ import { AnimatePresence, motion } from "framer-motion";
 import { ArrowRight, RotateCcw } from "lucide-react";
 import { useState } from "react";
 import { goalOptions, recommendCourses, roleOptions, type Goal, type Role } from "@/data/samprecData";
+import { useAcademy } from "./AcademyData";
 import { cn } from "@/lib/utils";
 
 type Exp = "early" | "mid" | "senior";
@@ -19,10 +20,11 @@ export function CourseFinder() {
   const [goal, setGoal] = useState<Goal | null>(null);
   const [exp, setExp] = useState<Exp | null>(null);
   const step = !role ? 0 : !goal ? 1 : !exp ? 2 : 3;
-  const results = step === 3 ? recommendCourses(role, goal, exp) : [];
+  const { courses } = useAcademy();
+  const results = step === 3 ? recommendCourses(role, goal, exp, courses) : [];
 
   const Opt = ({ on, onClick, children }: { on: boolean; onClick: () => void; children: React.ReactNode }) => (
-    <button type="button" onClick={onClick} aria-pressed={on} className={cn("rounded-[3px] px-5 py-4 text-left text-[15px] font-medium ring-1 transition-all", on ? "bg-brass text-ink ring-brass" : "bg-white/5 text-white ring-white/15 hover:ring-white/40")}>
+    <button type="button" onClick={onClick} aria-pressed={on} className={cn("rounded-[3px] px-5 py-4 text-left text-[15px] font-medium ring-1 transition-all", on ? "bg-brass text-white ring-brass" : "bg-white/5 text-white ring-white/15 hover:ring-white/40")}>
       {children}
     </button>
   );
@@ -36,7 +38,7 @@ export function CourseFinder() {
         <ol className="mt-8 space-y-2">
           {["Your role", "Your goal", "Your experience"].map((l, i) => (
             <li key={l} className="flex items-center gap-3 text-sm">
-              <span className={cn("flex size-7 items-center justify-center rounded-full font-mono text-xs", i < step ? "bg-brass text-ink" : i === step ? "ring-1 ring-brass text-brass-bright" : "ring-1 ring-white/20 text-white/40")}>{i + 1}</span>
+              <span className={cn("flex size-7 items-center justify-center rounded-full font-mono text-xs", i < step ? "bg-brass text-white" : i === step ? "ring-1 ring-brass text-brass-bright" : "ring-1 ring-white/20 text-white/40")}>{i + 1}</span>
               <span className={i <= step ? "text-white" : "text-white/40"}>{l}</span>
             </li>
           ))}

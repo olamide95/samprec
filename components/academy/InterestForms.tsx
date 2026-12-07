@@ -1,13 +1,14 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
-import { courses } from "@/data/samprecData";
+import { useAcademy } from "./AcademyData";
 import { Field, SuccessPanel, inputCls, isEmail, isPhone } from "@/components/forms/fields";
 import { MagneticButton } from "@/components/ui/MagneticButton";
 import { useSubmit } from "@/lib/useSubmit";
 import { cn } from "@/lib/utils";
 
 function CourseMulti({ value, onChange }: { value: string[]; onChange: (v: string[]) => void }) {
+  const { courses } = useAcademy();
   return (
     <div className="flex flex-wrap gap-2">
       {courses.map((c) => {
@@ -22,12 +23,16 @@ function CourseMulti({ value, onChange }: { value: string[]; onChange: (v: strin
   );
 }
 
-const titles = (slugs: string[]) => slugs.map((s) => courses.find((c) => c.slug === s)?.title ?? s).join(", ");
+function useTitles() {
+  const { courses } = useAcademy();
+  return (slugs: string[]) => slugs.map((s) => courses.find((c) => c.slug === s)?.title ?? s).join(", ");
+}
 
 export function WaitlistForm() {
   const [sel, setSel] = useState<string[]>([]);
   const [error, setError] = useState<string | null>(null);
   const { status, submit, reset } = useSubmit();
+  const titles = useTitles();
 
   const onSubmit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -71,6 +76,7 @@ export function CorporateForm() {
   const [sel, setSel] = useState<string[]>([]);
   const [error, setError] = useState<string | null>(null);
   const { status, submit, reset } = useSubmit();
+  const titles = useTitles();
 
   const onSubmit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();

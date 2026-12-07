@@ -1,11 +1,14 @@
 import type { Metadata } from "next";
 import { SolutionCard } from "@/components/digitals/SolutionCard";
-import { digitalSolutions } from "@/data/samprecData";
+import { getSolutions } from "@/lib/content";
 import { pageMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = pageMetadata({ title: "Solutions — Samprec Digitals", description: digitalSolutions.map((s) => s.title).join(", "), path: "/digitals/solutions" });
+export const metadata: Metadata = pageMetadata({ title: "Solutions — Samprec Digitals", description: "Bespoke ERP, MDA e-procurement, BIM workflows, point-cloud surveying and digital transformation for the Nigerian built environment.", path: "/digitals/solutions" });
 
-export default function SolutionsPage() {
+export const revalidate = 60;
+
+export default async function SolutionsPage() {
+  const digitalSolutions = await getSolutions();
   return (
     <div className="text-white">
       <section className="container-grid py-16 md:py-24">

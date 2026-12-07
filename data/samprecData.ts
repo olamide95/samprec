@@ -543,7 +543,9 @@ export const navigation: NavGroup[] = [
     links: [
       { label: "Our Firm", href: "/about", description: "Philosophy, vision and who we serve" },
       { label: "Project Lifecycle", href: "/about#lifecycle", description: "Six stages, feasibility to handover" },
-      { label: "Leadership", href: "/about#leadership", description: "Ayodele Faleye, Lead Consultant" },
+      { label: "Leadership", href: "/about#leadership", description: "The people accountable for your project" },
+      { label: "Clients & testimonials", href: "/about#clients", description: "Who we have worked for, in their words" },
+      { label: "Careers", href: "/careers", description: "Open roles and project-based engagements" },
     ],
   },
   {
@@ -556,7 +558,7 @@ export const navigation: NavGroup[] = [
     label: "Projects",
     href: "/projects",
     intro: "Selected engagements across healthcare, hospitality and public infrastructure.",
-    links: projects.map((p) => ({ label: p.title, href: `/projects/${p.slug}`, description: p.location })),
+    links: [],
   },
   {
     label: "Digitals",
@@ -573,7 +575,7 @@ export const navigation: NavGroup[] = [
     href: "/academy",
     intro: "Samprec Academy — professional certification, software and digital construction training.",
     links: [
-      { label: "All courses", href: "/academy/courses", description: `${courses.length} programmes across 4 tracks` },
+      { label: "All courses", href: "/academy/courses", description: "Certification, software and digital programmes" },
       { label: "Course finder", href: "/academy#finder", description: "Get a recommendation in 3 questions" },
       ...learningPaths.map((p) => ({ label: p.title, href: `/academy#paths`, description: p.outcome })),
       { label: "Schedule & intakes", href: "/academy/schedule", description: "Upcoming cohorts and waitlist" },
@@ -584,7 +586,7 @@ export const navigation: NavGroup[] = [
     label: "Insights",
     href: "/insights",
     intro: "Perspectives on construction economics, PPPs and approvals in Nigeria.",
-    links: articles.map((a) => ({ label: a.title, href: `/insights/${a.slug}`, description: a.category })),
+    links: [],
   },
 ];
 

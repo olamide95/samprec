@@ -3,192 +3,154 @@
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useState } from "react";
-import {
-  ArrowUpRight,
-  Banknote,
-  Building2,
-  CalendarDays,
-  GraduationCap,
-  Inbox,
-  LayoutGrid,
-  Menu,
-  MonitorSmartphone,
-  Users,
-  X,
-} from "lucide-react";
+import { ChevronDown, ExternalLink, LogOut, Menu, X } from "lucide-react";
+import { useEffect, useMemo, useState, type ReactNode } from "react";
+import { can, roleLabels, useAuth, type Role } from "@/lib/dashboard/auth";
+import { useCollection } from "@/lib/dashboard/data";
+import { registry } from "@/lib/dashboard/registry";
 import { cn } from "@/lib/utils";
-import { company } from "@/data/samprecData";
-import { portfolio } from "@/data/dashboardData";
+import { Icon } from "./icons";
+import { Avatar } from "./ui";
 
-const groups: {
-  title: string;
-  items: { href: string; label: string; icon: typeof LayoutGrid; badge?: string }[];
-}[] = [
-  {
-    title: "Practice",
-    items: [
-      { href: "/dashboard", label: "Overview", icon: LayoutGrid },
-      { href: "/dashboard/commissions", label: "Commissions", icon: Building2 },
-      { href: "/dashboard/valuations", label: "Valuations", icon: Banknote },
-      { href: "/dashboard/enquiries", label: "Enquiries", icon: Inbox },
-    ],
-  },
-  {
-    title: "Business lines",
-    items: [
-      { href: "/dashboard/academy", label: "Academy", icon: GraduationCap },
-      { href: "/dashboard/digitals", label: "Digitals", icon: MonitorSmartphone },
-    ],
-  },
-  {
-    title: "Organisation",
-    items: [
-      { href: "/dashboard/team", label: "Team", icon: Users },
-      { href: "/dashboard/calendar", label: "Calendar", icon: CalendarDays },
-    ],
-  },
-];
+interface NavItem {
+  label: string;
+  href: string;
+  icon: string;
+  read: Role[];
+  count?: string;
+}
 
-export function DashboardShell({
-  title,
-  lede,
-  actions,
-  children,
-}: {
-  title: string;
-  lede?: string;
-  actions?: React.ReactNode;
-  children: React.ReactNode;
-}) {
+const custom: Record<string, NavItem[]> = {
+  Overview: [
+    { label: "Dashboard", href: "/dashboard", icon: "LayoutDashboard", read: ["editor", "operations", "academy", "viewer"] },
+    { label: "Calendar", href: "/dashboard/calendar", icon: "CalendarDays", read: ["editor", "operations", "academy", "viewer"] },
+  ],
+  Operations: [
+    { label: "Staffing board", href: "/dashboard/staffing", icon: "ChartGantt", read: ["operations", "viewer", "editor", "academy"] },
+    { label: "Task board", href: "/dashboard/tasks", icon: "SquareKanban", read: ["operations", "viewer", "editor", "academy"] },
+  ],
+  Settings: [
+    { label: "Site settings", href: "/dashboard/settings", icon: "Settings", read: ["editor"] },
+    { label: "Users & roles", href: "/dashboard/users", icon: "UserCog", read: [] },
+  ],
+};
+
+const order = ["Overview", "Inbox", "Operations", "Website", "Academy", "Digitals", "Settings"] as const;
+
+function useNav(role: Role | undefined) {
+  return useMemo(
+    () =>
+      order
+        .map((section) => {
+          const fromRegistry: NavItem[] = registry
+            .filter((d) => d.section === section && d.id !== "tasks")
+            .map((d) => ({ label: d.title, href: `/dashboard/${d.id}`, icon: d.icon, read: d.read, count: d.section === "Inbox" ? d.collection : undefined }));
+          const items = section === "Operations" ? [fromRegistry[0], ...custom.Operations, ...fromRegistry.slice(1)] : [...(custom[section] ?? []), ...fromRegistry];
+          return { section, items: items.filter((i) => i && can(role, i.read)) };
+        })
+        .filter((g) => g.items.length),
+    [role],
+  );
+}
+
+function NewCount({ collection }: { collection: string }) {
+  const { rows } = useCollection(collection);
+  const n = rows.filter((r) => r.status === "New").length;
+  if (!n) return null;
+  return <span className="ml-auto rounded-full bg-brass px-1.5 py-0.5 text-[10.5px] font-[700] leading-none text-white tabular-nums">{n}</span>;
+}
+
+export function Shell({ children }: { children: ReactNode }) {
   const pathname = usePathname();
-  const [open, setOpen] = useState(false);
+  const { profile, signOut } = useAuth();
+  const nav = useNav(profile?.role);
+  const [mobile, setMobile] = useState(false);
+  const [collapsed, setCollapsed] = useState<Record<string, boolean>>({});
+  useEffect(() => setMobile(false), [pathname]);
 
-  const nav = (
-    <nav className="flex-1 overflow-y-auto px-3 py-5">
-      {groups.map((g) => (
-        <div key={g.title} className="mb-7">
-          <p className="t-label px-3 pb-3 text-white/35">{g.title}</p>
-          <ul className="space-y-0.5">
-            {g.items.map((item) => {
-              const on =
-                item.href === "/dashboard"
-                  ? pathname === "/dashboard"
-                  : pathname.startsWith(item.href);
-              const Icon = item.icon;
-              return (
-                <li key={item.href}>
-                  <Link
-                    href={item.href}
-                    onClick={() => setOpen(false)}
-                    aria-current={on ? "page" : undefined}
-                    className={cn(
-                      "relative flex items-center gap-3 rounded-[3px] px-3 py-2.5 text-[14px] transition-colors",
-                      on ? "bg-white/[0.07] text-white" : "text-white/55 hover:bg-white/[0.04] hover:text-white",
-                    )}
-                    style={{ fontVariationSettings: '"wdth" 100, "wght" 540' }}
-                  >
-                    {on && (
-                      <span aria-hidden className="absolute inset-y-1.5 left-0 w-[2px] bg-brass-bright" />
-                    )}
-                    <Icon className={cn("size-[17px]", on ? "text-brass-bright" : "text-white/40")} aria-hidden />
-                    {item.label}
-                  </Link>
-                </li>
-              );
-            })}
-          </ul>
+  const isActive = (href: string) => (href === "/dashboard" ? pathname === "/dashboard" : pathname === href || pathname.startsWith(`${href}/`) || (href === "/dashboard/engagements" && pathname.startsWith("/dashboard/engagement")));
+
+  const sidebar = (
+    <div className="flex h-full flex-col">
+      <div className="flex h-16 items-center justify-between px-5">
+        <Link href="/dashboard" className="flex items-center gap-3">
+          <Image src="/brand/samprec-logo-light.png" alt="Samprec" width={238} height={102} className="h-8 w-auto" />
+        </Link>
+        <button type="button" className="text-white/60 lg:hidden" onClick={() => setMobile(false)} aria-label="Close menu">
+          <X className="size-5" />
+        </button>
+      </div>
+      <nav className="flex-1 overflow-y-auto px-3 pb-6" aria-label="Dashboard">
+        {nav.map((g) => (
+          <div key={g.section} className="mt-4 first:mt-1">
+            <button
+              type="button"
+              onClick={() => setCollapsed((c) => ({ ...c, [g.section]: !c[g.section] }))}
+              className="flex w-full items-center justify-between px-2 pb-1.5 text-[10.5px] font-[700] uppercase tracking-[0.14em] text-white/35 hover:text-white/60"
+            >
+              {g.section}
+              <ChevronDown className={cn("size-3 transition", collapsed[g.section] && "-rotate-90")} />
+            </button>
+            {!collapsed[g.section] && (
+              <ul className="space-y-0.5">
+                {g.items.map((i) => {
+                  const on = isActive(i.href);
+                  return (
+                    <li key={i.href}>
+                      <Link
+                        href={i.href}
+                        className={cn(
+                          "flex items-center gap-2.5 rounded-lg px-2.5 py-[7px] text-[13.5px] transition",
+                          on ? "bg-white/10 font-[600] text-white" : "text-white/60 hover:bg-white/5 hover:text-white",
+                        )}
+                      >
+                        <Icon name={i.icon} className={cn("size-4 shrink-0", on ? "text-brass-bright" : "")} />
+                        <span className="truncate">{i.label}</span>
+                        {i.count && <NewCount collection={i.count} />}
+                      </Link>
+                    </li>
+                  );
+                })}
+              </ul>
+            )}
+          </div>
+        ))}
+      </nav>
+      <div className="border-t border-white/10 p-3">
+        <div className="flex items-center gap-3 rounded-lg p-2">
+          <Avatar name={profile?.name} src={profile?.photo} size={34} />
+          <div className="min-w-0 flex-1">
+            <p className="truncate text-[13px] font-[600] text-white">{profile?.name}</p>
+            <p className="truncate text-[11.5px] text-white/45">{profile ? roleLabels[profile.role] : ""}</p>
+          </div>
+          <button type="button" onClick={() => signOut()} aria-label="Sign out" title="Sign out" className="rounded-md p-1.5 text-white/50 hover:bg-white/10 hover:text-white">
+            <LogOut className="size-4" />
+          </button>
         </div>
-      ))}
-    </nav>
+        <Link href="/" target="_blank" className="mt-1 flex items-center gap-2 px-2 py-1.5 text-[12.5px] text-white/45 hover:text-white">
+          <ExternalLink className="size-3.5" /> View website
+        </Link>
+      </div>
+    </div>
   );
 
   return (
-    <div className="min-h-screen bg-limestone lg:flex">
-      {/* sidebar */}
-      <aside className="hidden w-[252px] shrink-0 flex-col border-r border-white/10 bg-ink lg:sticky lg:top-0 lg:flex lg:h-screen">
-        <div className="border-b border-white/10 px-5 py-5">
-          <Link href="/dashboard" className="block">
-            <Image
-              src="/brand/samprec-logo-light.png"
-              alt={company.name}
-              width={238}
-              height={102}
-              className="h-9 w-auto"
-            />
-          </Link>
-          <p className="t-label mt-3.5 text-white/40">Practice console</p>
+    <div className="min-h-screen bg-limestone">
+      <aside className="fixed inset-y-0 left-0 z-40 hidden w-[248px] bg-ink lg:block">{sidebar}</aside>
+      {mobile && (
+        <div className="fixed inset-0 z-50 lg:hidden">
+          <div className="absolute inset-0 bg-ink/50" onClick={() => setMobile(false)} />
+          <aside className="absolute inset-y-0 left-0 w-[272px] bg-ink">{sidebar}</aside>
         </div>
-        {nav}
-        <div className="border-t border-white/10 p-4">
-          <div className="flex items-center gap-3 rounded-[3px] bg-white/[0.05] p-3">
-            <span className="t-figure flex size-9 shrink-0 items-center justify-center rounded-full bg-brass text-[13px] text-ink">
-              AF
-            </span>
-            <span className="min-w-0">
-              <span className="block truncate text-[13.5px] text-white">Ayodele Faleye</span>
-              <span className="block truncate text-[12px] text-white/45">Lead Consultant</span>
-            </span>
-          </div>
-          <Link
-            href="/"
-            className="mt-3 flex items-center gap-1.5 px-3 text-[12.5px] text-white/45 hover:text-white"
-          >
-            Back to the website <ArrowUpRight className="size-3.5" />
-          </Link>
-        </div>
-      </aside>
-
-      {/* mobile bar */}
-      <div className="sticky top-0 z-40 flex items-center justify-between gap-3 border-b border-white/10 bg-ink px-5 py-3 lg:hidden">
-        <Link href="/dashboard">
-          <Image
-            src="/brand/samprec-logo-light.png"
-            alt={company.name}
-            width={238}
-            height={102}
-            className="h-8 w-auto"
-          />
-        </Link>
-        <button
-          type="button"
-          onClick={() => setOpen((v) => !v)}
-          aria-label={open ? "Close menu" : "Open menu"}
-          className="inline-flex size-10 items-center justify-center rounded-[3px] border border-white/20 text-white"
-        >
-          {open ? <X className="size-5" /> : <Menu className="size-5" />}
-        </button>
-      </div>
-      {open && (
-        <div className="fixed inset-x-0 bottom-0 top-[61px] z-40 flex flex-col bg-ink lg:hidden">{nav}</div>
       )}
-
-      {/* main */}
-      <div className="min-w-0 flex-1">
-        <header className="border-b border-rule bg-chalk">
-          <div className="flex flex-wrap items-end justify-between gap-x-8 gap-y-4 px-5 py-6 md:px-9 md:py-8">
-            <div>
-              <h1 className="t-title text-[clamp(23px,2.6vw,32px)] text-ink">{title}</h1>
-              {lede && <p className="mt-2 max-w-[62ch] text-[14.5px] text-graphite">{lede}</p>}
-            </div>
-            <div className="flex flex-wrap items-center gap-3">{actions}</div>
-          </div>
-          <div className="flex flex-wrap gap-x-8 gap-y-2 border-t border-rule px-5 py-2.5 md:px-9">
-            {[
-              ["Portfolio", `${portfolio.active} active commissions`],
-              ["Overdue", `${portfolio.overdueValue > 0 ? "₦" + (portfolio.overdueValue / 1_000_000).toFixed(0) + "m" : "none"} past due`],
-              ["Enquiries", `${portfolio.newEnquiries} awaiting action`],
-              ["Utilisation", `${portfolio.avgUtilisation}% average`],
-            ].map(([k, v]) => (
-              <span key={k} className="flex items-baseline gap-2 text-[12.5px]">
-                <span className="text-graphite-light">{k}</span>
-                <span className="t-figure text-ink">{v}</span>
-              </span>
-            ))}
-          </div>
+      <div className="lg:pl-[248px]">
+        <header className="sticky top-0 z-30 flex h-14 items-center gap-3 border-b border-rule bg-white/90 px-4 backdrop-blur lg:hidden">
+          <button type="button" onClick={() => setMobile(true)} aria-label="Open menu" className="rounded-lg p-2 hover:bg-limestone">
+            <Menu className="size-5" />
+          </button>
+          <Image src="/brand/samprec-logo.png" alt="Samprec" width={238} height={102} className="h-7 w-auto" />
         </header>
-
-        <main className="px-5 py-7 md:px-9 md:py-9">{children}</main>
+        <main className="mx-auto max-w-[1400px] px-4 py-6 md:px-8 md:py-8">{children}</main>
       </div>
     </div>
   );

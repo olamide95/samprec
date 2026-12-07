@@ -21,13 +21,15 @@ type Tone = "none" | "spruce" | "shade" | "deep";
 const toneClass: Record<Tone, string> = {
   none: "",
   // graded so white type always clears WCAG AA over the lower third
-  shade: "bg-[linear-gradient(to_top,rgba(7,33,28,0.92)_0%,rgba(7,33,28,0.52)_38%,rgba(7,33,28,0.06)_78%)]",
-  deep: "bg-[linear-gradient(to_top,rgba(7,33,28,0.93)_0%,rgba(7,33,28,0.62)_42%,rgba(7,33,28,0.2)_100%)]",
-  spruce: "bg-[linear-gradient(145deg,rgba(7,33,28,0.80),rgba(27,84,70,0.42))] mix-blend-multiply",
+  shade: "bg-[linear-gradient(to_top,rgba(21,19,15,0.9)_0%,rgba(21,19,15,0.5)_38%,rgba(21,19,15,0.04)_78%)]",
+  deep: "bg-[linear-gradient(to_top,rgba(21,19,15,0.92)_0%,rgba(21,19,15,0.6)_42%,rgba(21,19,15,0.18)_100%)]",
+  spruce: "bg-[linear-gradient(145deg,rgba(21,19,15,0.78),rgba(60,45,30,0.38))] mix-blend-multiply",
 };
 
 interface Props {
   slot: ImageKey | ImageSlot;
+  /** An uploaded image (Firebase Storage or any URL). Wins over the slot. */
+  src?: string;
   /** Tailwind aspect utility, e.g. "aspect-[4/5]". Omit when the parent sizes it. */
   ratio?: string;
   tone?: Tone;
@@ -44,6 +46,7 @@ interface Props {
 
 export function Figure({
   slot,
+  src: uploaded,
   ratio,
   tone = "none",
   muted = false,
@@ -56,11 +59,22 @@ export function Figure({
 }: Props) {
   const s: ImageSlot = typeof slot === "string" ? imagery[slot] : slot;
 
-  const chain = [preferLocal ? s.local : null, s.remote, preferLocal ? null : s.local].filter(
-    Boolean,
-  ) as string[];
+  // Local files that ship with the site (e.g. /team/*.jpg) are always real
+  // photographs; /images/* are optional overrides switched on by env.
+  const shipped = s.local && !s.local.startsWith("/images/");
+  const chain = [
+    uploaded,
+    shipped || preferLocal ? s.local : null,
+    s.remote,
+  ].filter(Boolean) as string[];
 
   const [step, setStep] = useState(0);
+  const key = chain.join("|");
+  const [lastKey, setLastKey] = useState(key);
+  if (key !== lastKey) {
+    setLastKey(key);
+    setStep(0);
+  }
   const src = chain[step];
 
   return (

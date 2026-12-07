@@ -7,25 +7,28 @@ import { DigitalBrief } from "@/components/digitals/DigitalBrief";
 import { SolutionCard } from "@/components/digitals/SolutionCard";
 import { Accordion } from "@/components/ui/Accordion";
 import { MagneticButton } from "@/components/ui/MagneticButton";
-import { digitalProcess, digitalSolutions, getSolution } from "@/data/samprecData";
+import { digitalProcess } from "@/data/samprecData";
+import { getSolutionBySlug, getSolutions } from "@/lib/content";
 import { pageMetadata } from "@/lib/seo";
 
 type Params = { params: Promise<{ slug: string }> };
 
-export function generateStaticParams() {
-  return digitalSolutions.map((s) => ({ slug: s.slug }));
+export const revalidate = 60;
+
+export async function generateStaticParams() {
+  return (await getSolutions()).map((s) => ({ slug: s.slug }));
 }
 
 export async function generateMetadata({ params }: Params): Promise<Metadata> {
   const { slug } = await params;
-  const s = getSolution(slug);
+  const s = await getSolutionBySlug(slug);
   if (!s) return { title: "Solution not found" };
   return pageMetadata({ title: `${s.title} — Samprec Digitals`, description: s.summary, path: `/digitals/solutions/${s.slug}` });
 }
 
 export default async function SolutionPage({ params }: Params) {
   const { slug } = await params;
-  const s = getSolution(slug);
+  const [s, digitalSolutions] = await Promise.all([getSolutionBySlug(slug), getSolutions()]);
   if (!s) notFound();
   const others = digitalSolutions.filter((x) => x.slug !== s.slug).slice(0, 3);
 
@@ -109,7 +112,7 @@ export default async function SolutionPage({ params }: Params) {
           <div className="rounded-[3px] border border-white/10 bg-white/[0.03] p-8 lg:col-span-7">
             <p className="t-label text-brass-bright">Start a project</p>
             <h2 className="font-display mt-3 text-2xl font-semibold">Tell us about your requirement</h2>
-            <div className="mt-6"><DigitalBrief preselect={s.slug} /></div>
+            <div className="mt-6"><DigitalBrief preselect={s.slug} solutions={digitalSolutions} /></div>
           </div>
         </div>
       </section>

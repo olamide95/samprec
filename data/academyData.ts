@@ -361,8 +361,13 @@ export const getCourse = (slug: string) => courses.find((c) => c.slug === slug);
 export const formatNaira = (n: number) => `₦${n.toLocaleString("en-NG")}`;
 
 /** Ranks courses for the course finder. */
-export function recommendCourses(role: Role | null, goal: Goal | null, experience: "early" | "mid" | "senior" | null) {
-  return courses
+export function recommendCourses(
+  role: Role | null,
+  goal: Goal | null,
+  experience: "early" | "mid" | "senior" | null,
+  list: Course[] = courses,
+) {
+  return list
     .map((c) => {
       let score = 0;
       if (role && c.roles.includes(role)) score += 3;

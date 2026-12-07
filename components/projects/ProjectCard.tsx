@@ -1,43 +1,35 @@
-import Image from "next/image";
 import Link from "next/link";
-import { ArrowUpRight, MapPin } from "lucide-react";
-import { Blueprint, type BlueprintVariant } from "@/components/ui/Blueprint";
-import type { Project, ProjectSector } from "@/data/samprecData";
+import { ArrowUpRight } from "lucide-react";
+import { Figure } from "@/components/ui/Figure";
+import { projectImage } from "@/data/imagery";
+import type { Project } from "@/lib/cms/types";
 
-export const sectorArt: Record<ProjectSector, BlueprintVariant> = {
-  Healthcare: "tower",
-  Hospitality: "hotel",
-  "Public Infrastructure": "reactor",
-};
-
-export function ProjectVisual({ project, className }: { project: Project; className?: string }) {
-  if (project.image) {
-    return (
-      <div className={`relative overflow-hidden ${className ?? ""}`}>
-        <Image src={project.image} alt={project.title} fill sizes="(min-width: 1024px) 33vw, 100vw" className="object-cover" />
-      </div>
-    );
-  }
-  return <Blueprint variant={sectorArt[project.sector]} className={className} label={project.sector} />;
-}
-
-export function ProjectCard({ project, index }: { project: Project; index: number }) {
+export function ProjectCard({ project, priority }: { project: Project; index?: number; priority?: boolean }) {
   return (
-    <Link href={`/projects/${project.slug}`} className="group block overflow-hidden rounded-[3px] border border-rule bg-white transition-shadow">
-      <div className="relative">
-        <ProjectVisual project={project} className="aspect-[4/3] w-full transition-transform duration-700 group-hover:scale-[1.03]" />
-        <span className="t-label absolute left-4 top-4 rounded-[2px] bg-white px-3 py-1 text-ink">{String(index + 1).padStart(2, "0")}</span>
+    <Link href={`/projects/${project.slug}`} className="group block">
+      <div className="relative overflow-hidden rounded-[2px]">
+        <Figure
+          slot={projectImage[project.slug] ?? "heroSecondary"}
+          src={project.image}
+          ratio="aspect-[4/3]"
+          priority={priority}
+          sizes="(min-width:1024px) 33vw, (min-width:640px) 50vw, 100vw"
+          imgClassName="transition-transform duration-[1200ms] ease-[cubic-bezier(.16,1,.3,1)] group-hover:scale-[1.05]"
+        />
+        <span className="absolute left-4 top-4 rounded-full bg-white/90 px-3 py-1 text-[12px] font-[600] text-ink backdrop-blur">
+          {project.sector}
+        </span>
+        <span className="absolute right-4 top-4 flex size-10 items-center justify-center rounded-full bg-ink/60 text-white opacity-0 backdrop-blur transition-all duration-500 group-hover:opacity-100">
+          <ArrowUpRight className="size-4" />
+        </span>
       </div>
-      <div className="p-6">
-        <div className="flex items-center justify-between">
-          <span className="t-label text-brass">{project.sector}</span>
-          <ArrowUpRight className="size-5 text-graphite-light transition-all group-hover:rotate-45 group-hover:text-brass" />
-        </div>
-        <h3 className="font-display mt-4 text-xl font-semibold leading-snug tracking-tight">{project.title}</h3>
-        <p className="mt-2 flex items-center gap-1.5 text-sm text-graphite-light">
-          <MapPin className="size-3.5" aria-hidden /> {project.location}
+      <div className="pt-5">
+        <p className="text-[13px] text-graphite">
+          {project.location}
+          {project.year ? ` · ${project.year}` : ""}
         </p>
-        <p className="mt-4 line-clamp-3 text-sm leading-relaxed text-graphite">{project.summary}</p>
+        <h3 className="t-title mt-2 text-[24px] text-ink transition-colors group-hover:text-brass">{project.title}</h3>
+        <p className="mt-3 line-clamp-2 text-[15px] leading-relaxed text-graphite">{project.summary}</p>
       </div>
     </Link>
   );

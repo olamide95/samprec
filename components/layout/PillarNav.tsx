@@ -33,7 +33,7 @@ export function PillarNav({ theme, brand, links, cta }: Props) {
             "shrink-0 text-[14px]",
             dark ? "text-white" : "text-ink",
           )}
-          style={{ fontVariationSettings: '"wdth" 96, "wght" 650' }}
+          style={{ fontWeight: 650 }}
         >
           {brand}
         </Link>
@@ -60,7 +60,7 @@ export function PillarNav({ theme, brand, links, cta }: Props) {
                       ? "text-white/50 hover:text-white"
                       : "text-graphite hover:text-ink",
                 )}
-                style={{ fontVariationSettings: '"wdth" 100, "wght" 540' }}
+                style={{ fontWeight: 540 }}
               >
                 {l.label}
                 {active && (
@@ -76,10 +76,10 @@ export function PillarNav({ theme, brand, links, cta }: Props) {
           className={cn(
             "hidden shrink-0 rounded-[3px] px-4 py-2 text-[13px] transition-colors sm:inline-flex",
             dark
-              ? "bg-brass text-ink hover:bg-brass-bright"
+              ? "bg-brass text-white hover:bg-brass-bright"
               : "bg-ink text-limestone hover:bg-moss",
           )}
-          style={{ fontVariationSettings: '"wdth" 104, "wght" 620' }}
+          style={{ fontWeight: 620 }}
         >
           {cta.label}
         </Link>

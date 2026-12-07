@@ -1,154 +1,123 @@
 # Samprec Consultants — samprecconsultants.com
 
-Corporate flagship for **Samprec Consultants Limited**, unifying the consultancy, **Samprec Digitals** and **Samprec Academy**.
+The firm's website and its **practice console** (staff dashboard), one Next.js app on Firebase.
 
-**Stack:** Next.js 15 (App Router) · React 19 · TypeScript 5 (strict) · Tailwind CSS 4 · Framer Motion · lucide-react · self-hosted fonts (Archivo Variable and JetBrains Mono via Fontsource, so no Google Fonts call at build time).
+- **Website** — consultancy, Samprec Digitals and Samprec Academy. Every project, insight, testimonial, client, team profile, job opening, course, cohort, solution and home-page slide is published from the dashboard.
+- **Dashboard** (`/dashboard`) — engagements, people (permanent, temporary, contract, NYSC), project staffing, tasks, calendar, the website inbox (enquiries, enrolments, Digitals leads, job applications, subscribers), and publishing for the whole site.
 
-## Run
+**Stack:** Next.js 15 (App Router, server rendering + 60-second cache) · React 19 · TypeScript · Tailwind CSS 4 · Framer Motion · Firebase (Auth, Firestore, Storage, Analytics) · self-hosted Newsreader + Hanken Grotesk.
+
+---
+
+## 1. Run it
 
 ```bash
 npm install
-npm run dev        # http://localhost:3000
-npm run typecheck  # tsc --noEmit
+npm run dev          # http://localhost:3000
 npm run build && npm start
 ```
 
-Copy `.env.example` to `.env.local` and set:
+The Firebase project `edumentor-401e3` is already wired in (`lib/firebase/config.ts`). Override with `NEXT_PUBLIC_FIREBASE_*` variables (see `.env.example`) to use another project.
 
-| Variable | Purpose |
+## 2. One-time Firebase setup (10 minutes)
+
+In the [Firebase console](https://console.firebase.google.com/project/edumentor-401e3):
+
+1. **Authentication → Sign-in method →** enable **Email/Password**.
+2. **Firestore Database →** create the database (production mode).
+3. **Storage →** get started.
+4. Deploy the security rules from this folder:
+   ```bash
+   npm i -g firebase-tools
+   firebase login
+   firebase deploy --only firestore:rules,firestore:indexes,storage
+   ```
+5. **Authentication → Settings → Authorised domains →** add `samprecconsultants.com` (and your preview domain).
+
+### Create the administrator
+
+Open `/dashboard/login` → **Request access**. **The very first account ever created becomes the administrator** (enforced in `firestore.rules` via `system/bootstrap`). Do this straight after deploying the rules. Everyone after that signs up the same way and waits as *pending* until the admin gives them a role in **Settings → Users & roles**.
+
+| Role | Can do |
 |---|---|
-| `NEXT_PUBLIC_SITE_URL` | Canonical URL for metadata, sitemap and robots. |
-| `NEXT_PUBLIC_PAYSTACK_PUBLIC_KEY` / `PAYSTACK_SECRET_KEY` | Optional. Enables online payment in the Academy enrolment wizard for any course with `feeNaira` set. Payments are verified server-side (`/api/paystack/verify`) against the course fee × seats before confirmation. |
-| `FORMS_WEBHOOK_URL` | Optional. Proposal-wizard and enrolment submissions are POSTed here as JSON (Zapier, Make, Formspree, your own API). If unset, forms open the visitor's email client pre-filled to info@samprecconsultants.com.ng, and a WhatsApp hand-off is offered. |
+| Administrator | Everything, including roles |
+| Website editor | Publish projects, insights, testimonials, clients, team, careers, home carousel, solutions, courses |
+| Operations manager | Engagements, people, temporary staff, assignments, tasks, inbox |
+| Academy coordinator | Courses, cohorts, enrolments |
+| Viewer | Read everything, change nothing |
 
-> Keep TypeScript on 5.x. Next 15 cannot load its config with TypeScript 7.
+### Put the website on the dashboard
 
-## Design system
+**Dashboard → Settings → Site settings → Import starter content.** This copies the site's current projects, insights, courses, cohorts, solutions, clients, team profile and carousel slides into Firestore. From then on the website shows only what is published in the dashboard. Until you do it, the site shows the built-in starter content so it is never empty.
 
-The interface is deliberately quiet so the photography carries the colour.
+## 3. Deploy
 
-| Token | Value | Used for |
-|---|---|---|
-| `ink` | `#07211c` | Deep spruce. Header, dark bands, body type. |
-| `pine` / `moss` | `#0f3b31` / `#1b5446` | Raised dark surfaces, hover states. |
-| `limestone` | `#eff1ec` | Page background. A cool mineral grey — deliberately not cream. |
-| `chalk` | `#ffffff` | Paper panels. |
-| `brass` / `brass-bright` | `#a97b34` / `#cfa054` | Hairlines, ticks, figures and small marks only — never a gradient or a large fill. Picked up from the logo mark. |
-| `rule` / `graphite` | `#d4d8d0` / `#4e5b56` | Lines and secondary text. |
+**Firebase App Hosting** (recommended — same project):
+```bash
+firebase init apphosting      # connect this GitHub repo, root directory "/"
+```
+`apphosting.yaml` holds runtime settings. Every push to the main branch deploys.
 
-**Type is one family.** Archivo Variable is used across its width axis: condensed and heavy for display (`.t-display`, `.t-title`), normal for text, and *expanded* for structural labels (`.t-label`) — which replaces the all-caps monospace eyebrow entirely. JetBrains Mono is reserved strictly for measured figures (`.t-figure`): naira, areas, counts, dates in tables.
+**Or Vercel:** import the repo, framework Next.js, no settings needed. Add `NEXT_PUBLIC_SITE_URL`.
 
-**Structural devices measure things.** The divider (`.measure`) is a ruler: a hairline with ticks every 112px. Numbering appears only where content is genuinely a sequence — the six lifecycle stages, the enrolment wizard, the readiness assessment. Surfaces use a 3px radius and rules rather than drop shadows.
+Publishing from the dashboard calls `/api/revalidate`, so changes appear on the live site immediately; otherwise pages refresh every 60 seconds.
 
-**Motion.** One orchestrated page-load moment on the home hero: the headline rises line by line while a brass dimension line draws itself down the right edge and takes a reading off the building. Everything else is a short settle on scroll (`<Reveal>`) or a 300–400ms response to a pointer. `prefers-reduced-motion` disables all of it.
+---
+
+## The dashboard
+
+| Area | What it does |
+|---|---|
+| **Dashboard** | Active engagements and portfolio value, fee income and unpaid invoices, temporary staff on site, contracts ending, team utilisation, next three weeks, inbox trend, latest submissions, setup checklist |
+| **Calendar** | Milestones, valuations, task due dates, cohort starts, contract ends, staff roll-offs, job closing dates and Digitals follow-ups — gathered automatically |
+| **Inbox** | Enquiries, enrolments, Digitals leads, applications (with CV download), subscribers. Status tabs, owners, notes, email/call/WhatsApp buttons. *Convert to engagement* (enquiries, leads) and *Add to people* (applications → temporary or permanent staff) |
+| **Engagements** | The commission register. Each opens a **workspace**: lifecycle stepper, contract/certified/fee/outstanding figures, progress, **project team** (add permanent or temporary people with dates, % time and project rate; release them; see who rolls off), tasks, milestones. *Publish as project* turns an engagement into a draft website project |
+| **Staffing board** | Twelve-week timeline of every person's assignments, utilisation, who is available now, who rolls off within 14 days, temporary contracts ending |
+| **People** | One register for permanent, temporary, contract, consultant, NYSC and intern staff — rates, capacity, certifications, skills, contract-end warnings |
+| **Assignments / Task board** | Bookings list; drag-and-drop kanban |
+| **Website** | Home carousel, projects (photo + gallery uploads), testimonials, clients served (logos), insights (Markdown editor with preview and image upload), team profiles, careers |
+| **Academy / Digitals** | Courses (a fee enables Paystack), cohorts, solutions |
+| **Settings** | Home-page figures, contact & social links, announcement, starter-content import, users & roles, activity log |
+
+Every list has search, filters, sorting, bulk publish/unpublish/delete and CSV export. All data is realtime — a change appears on every open screen.
+
+**Adding a field** is one line in `lib/dashboard/registry.ts`; the form, table, permissions and sidebar follow.
+
+## Website forms
+
+Contact wizard, Academy enrolment/waitlist/corporate, Digitals brief and readiness assessment, newsletter and careers applications all write straight into the dashboard inbox (`lib/submit.ts`). CVs upload to Storage (`applications/`, staff-only). If Firestore is unreachable the visitor's email app opens pre-filled, so nothing is lost. Set `FORMS_WEBHOOK_URL` to also forward submissions elsewhere.
 
 ## Photography
 
-Every image on the site goes through `<Figure slot="…">`, which resolves in this order:
+Every image resolves in this order: **image uploaded in the dashboard** → your own file in `/public/images` (with `NEXT_PUBLIC_USE_LOCAL_IMAGES=true`) → the stock photograph in `data/imagery.ts`. Replace stock with Samprec's own photographs as soon as possible — real sites, real team. Ayodele Faleye's portrait is at `public/team/ayodele-faleye.jpg`; professional-body logos (RICS, NIQS, QSRBN, PMI, USGBC) are in `public/brand/affiliations/`.
 
-1. **Your own file** in `/public/images/` (when local images are switched on) —
-2. **the stock fallback** URL in `data/imagery.ts` —
-3. **a painted plate**, so a page never shows a broken or empty box.
+## Design
 
-`data/imagery.ts` is the single registry: every slot has a `local` path, a `remote` fallback, and alt text. To put Samprec's own photography in:
-
-```bash
-# drop files into /public/images using the exact names in data/imagery.ts
-# e.g. public/images/project-limi-hospital.jpg
-echo "NEXT_PUBLIC_USE_LOCAL_IMAGES=true" >> .env.local
-```
-
-Recommended: 2400px on the long edge, ~80% quality, sRGB. The JPEGs currently in `/public/images/` are generated stand-ins in the site palette — replace them with real photographs of the Utako and Jabi offices, the team, and the Limi Hospital, Address Hotel and Ikoyi biogas projects.
-
-## Staff dashboard
-
-`/dashboard` is the practice console, outside the public site shell and marked `noindex`.
-
-| Route | Contents |
-|---|---|
-| `/dashboard` | Portfolio value, certified to date, fee income, overdue receivables, certification trend, stage distribution, flagged commissions, deadlines, latest enquiries |
-| `/dashboard/commissions` | The live register — stage, contract sum, certified, variations, progress, next valuation |
-| `/dashboard/valuations` | Interim certificate register, retention held, payment discipline |
-| `/dashboard/enquiries` | Everything inbound from the website, WhatsApp and the office, with owners and a stage board |
-| `/dashboard/academy` | Cohorts, seat fill, booked revenue, learners by mode and instructor |
-| `/dashboard/digitals` | Pipeline by stage and solution, weighted value, next actions |
-| `/dashboard/team` | Roster, utilisation against the 75–85% target band, where the pressure is |
-| `/dashboard/calendar` | Valuations, approvals, tenders and cohort starts in date order |
-
-All of it reads from `data/dashboardData.ts`. Each export is one collection: swap `commissions`, `valuations`, `enquiries`, `cohorts`, `deals`, `team`, `deadlines` and `cashflow` for Firestore collections of the same shape and every screen keeps working. Charts are hand-drawn SVG (`components/dashboard/ui.tsx`) — no charting dependency.
-
-Add authentication before this goes live: the routes are currently open.
-
-
-## Pages
-
-### Consultancy
-| Route | Contents |
-|---|---|
-| `/` | Hero, three-pillar ecosystem, services grid, filterable projects, credentials, insights |
-| `/about` | Philosophy, vision, interactive 6-stage lifecycle, leadership |
-| `/services` | Six tabbed deep-dives (`?tab=<id>`) |
-| `/projects`, `/projects/[slug]` | Filterable archive and case studies |
-| `/insights`, `/insights/[slug]` | Searchable articles, newsletter signup |
-| `/contact` | 5-step proposal wizard with live scope estimator, office cards with maps |
-
-### Samprec Academy (own sub-navigation, warm theme)
-| Route | Contents |
-|---|---|
-| `/academy` | Hero with course search, 4 tracks, **course finder** (3-question recommender), **learning paths**, popular courses, corporate band, FAQ (FAQPage JSON-LD) |
-| `/academy/courses` | Catalogue with search, track and level filters (URL-synced, shareable) |
-| `/academy/courses/[slug]` | Full course page: outcomes, curriculum accordion, audience, prerequisites, certification, learning-path context, sticky enrol card, print outline, share, related courses (Course JSON-LD) |
-| `/academy/enrol` | 3-step enrolment wizard (`?course=`): cohort or preferred month, participant & sponsor details, review, then **Paystack payment** or invoice request |
-| `/academy/schedule` | Published cohorts grouped by month, or waitlist mode when none are set |
-| `/academy/corporate` | Process, delivery formats, corporate training request form |
-
-### Samprec Digitals (own sub-navigation, dark theme)
-| Route | Contents |
-|---|---|
-| `/digitals` | Live point-cloud hero, solutions, tabbed live demos, delivery process, readiness CTA, project brief form |
-| `/digitals/solutions`, `/digitals/solutions/[slug]` | Solution pages: problem, features, embedded live demo, modules, deliverables, FAQ, pre-filled brief form |
-| `/digitals/demos` | All four working demos: **e-procurement tender simulator** (sealed bids, opening, weighted evaluation, audit trail), **BIM 5D cost explorer**, **ERP cost-control dashboard** (approvals queue), **3D point-cloud viewer** (orbit, zoom, colouring, density) |
-| `/digitals/assessment` | 10-question **digital readiness assessment**: radar chart, dimension scores, priority actions, "send my results" |
-| `/digitals/start` | Project brief / demo booking |
-
-### Site-wide
-- **⌘K / Ctrl K search** across pages, services, projects, courses, solutions and articles (also the search button in the header).
-- WhatsApp button with a context-aware message (Consultants / Academy / Digitals).
-- Newsletter signup (footer and Insights).
-- Every form posts to `FORMS_WEBHOOK_URL`; if that's unset, it falls back to a pre-filled email, so no enquiry is lost.
-
-Demos use clearly labelled sample data and don't represent client information.
-
-## Editing content
-
-All copy lives in **`data/samprecData.ts`** (company, services, projects, insights, navigation), **`data/academyData.ts`** (courses, modules, learning paths, cohorts, FAQs) and **`data/digitalsData.ts`** (solutions, process, readiness questions). `samprecData.ts` re-exports everything. Add a project, course or article there and pages, filters, navigation mega-menus and the sitemap update automatically.
-
-## Drop-in assets
-
-| Asset | Where | How |
+| Token | Value | Use |
 |---|---|---|
-| Logo | `public/brand/samprec-logo.png` | Replace the file. Use a larger/SVG version for sharper rendering. |
-| Project photos | `public/projects/*.jpg` | Set `image: "/projects/limi-hospital.jpg"` on the project. It replaces the line-drawing visual with an optimised `next/image`. |
-| Leader portrait | `public/team/ayodele-faleye.jpg` | Set `leader.image`. |
+| `ink` | `#15130f` | Warm black from the logo — header, dark bands, text |
+| `brass` / `copper` | `#9e5b24` / `#b8702f` | The logo mark's copper — accents, buttons, italics |
+| `limestone` / `chalk` | `#f6f5f2` / `#fff` | Page and paper |
 
-Until photos are supplied, every project uses a bespoke architectural line drawing (`components/ui/Blueprint.tsx`), so no page shows a broken image or grey box.
-
-## Content to confirm before launch
-
-- **Academy:** add `duration`, `mode` and `feeNaira` to each course when confirmed (shown automatically; `feeNaira` also enables online payment). Publish intakes in the `cohorts` array to switch the schedule out of waitlist mode. **PMBP** and **LSYP** need their full names and outlines.
-- **Insights:** the three articles are original starter pieces published under "Samprec Insights". Review or replace them, and adjust the dates.
-- **Projects:** the `disciplines` and `role` fields for The Address Hotel are general. Refine them to the actual scope delivered.
-- **Academy email:** enrolments currently go to info@samprecconsultants.com.ng. Change `offices[1].email` / the modal if the Academy has its own inbox.
+Display type is **Newsreader** (optical sizes, italic for emphasis — in carousel headlines wrap words in `*asterisks*` to italicise them); text is **Hanken Grotesk**. Motion: full-screen photographic carousel with word-by-word headline rises and a slow push-in on each image, client marquee, figures that count up, a services list that swaps photographs, a draggable projects strip, testimonial carousel, reading progress on articles. `prefers-reduced-motion` turns it all off.
 
 ## Structure
 
 ```
-app/                 routes, metadata, sitemap, robots, /api/inquiry
-components/
-  layout/            UtilityBar (ecosystem switcher), Header (mega-menus), Footer
-  ui/                MagneticButton, Reveal, SectionHeading, PageHero, Blueprint
-  home/ about/ services/ projects/ academy/ insights/ contact/
-data/samprecData.ts  typed content layer
-lib/                 utils (form submit, mailto), seo helper
+app/(site)/            public pages
+app/dashboard/         console: overview, [collection] lists, engagement workspace, staffing, tasks, calendar, users, settings, login
+app/api/               revalidate (publish → live), inquiry (webhook), paystack/verify
+components/home/       HeroCarousel, StatsIntro, TrustStrip, ServicesShowcase, ProjectsCarousel, Practices, Testimonials, LeaderSpotlight
+components/dashboard/  Shell, Gate, CollectionView, RecordEditor, FormFields, charts, ui kit
+lib/content.ts         server reads of published content (Firestore REST + cache, starter-content fallback)
+lib/cms/               content types and starter content
+lib/dashboard/         auth & roles, realtime data hooks, registry, ops helpers
+firestore.rules · storage.rules · firebase.json · apphosting.yaml
 ```
-# samprec
+
+## Before launch
+
+- Create the admin account, import starter content, then replace stock photographs with your own.
+- Publish testimonials only with the client's approval — the section stays hidden until one is published.
+- Check the Academy cohort dates and set course fees.
+- Review the three starter insights and the home-page figures.

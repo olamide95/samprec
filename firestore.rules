@@ -1,0 +1,123 @@
+rules_version = '2';
+
+// =============================================================================
+// Samprec Consultants — Firestore security rules
+// -----------------------------------------------------------------------------
+// Roles live in users/{uid}.role:
+//   admin       everything, including roles
+//   editor      website content (projects, insights, testimonials, clients,
+//               team, careers, carousel, solutions, courses) + inbox
+//   operations  engagements, people, assignments, tasks + inbox
+//   academy     courses, cohorts, enrolments
+//   viewer      read-only
+//   pending     no access (new sign-ups wait here for approval)
+// The very first account created claims admin via system/bootstrap.
+// =============================================================================
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() { return request.auth != null; }
+    function userPath() { return /databases/$(database)/documents/users/$(request.auth.uid); }
+    function role() {
+      return signedIn() && exists(userPath()) ? get(userPath()).data.role : 'none';
+    }
+    function hasRole(roles) { return role() == 'admin' || role() in roles; }
+    function isStaff() { return role() in ['admin', 'editor', 'operations', 'academy', 'viewer']; }
+    function bootstrapPath() { return /databases/$(database)/documents/system/bootstrap; }
+
+    // ---------------------------------------------------------------- users --
+    match /users/{uid} {
+      allow read: if request.auth.uid == uid || role() == 'admin';
+      allow create: if request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['email', 'name', 'role', 'createdAt', 'photo'])
+        && (
+          request.resource.data.role == 'pending'
+          || (request.resource.data.role == 'admin'
+              && !exists(bootstrapPath())
+              && existsAfter(bootstrapPath()))
+        );
+      allow update: if role() == 'admin'
+        || (request.auth.uid == uid
+            && !request.resource.data.diff(resource.data).affectedKeys().hasAny(['role']));
+      allow delete: if role() == 'admin';
+    }
+
+    match /system/bootstrap {
+      allow read: if false;
+      allow create: if signedIn()
+        && !exists(bootstrapPath())
+        && getAfter(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'admin';
+      allow update, delete: if false;
+    }
+
+    // ------------------------------------------------- public website content --
+    function readContent() { return resource.data.published == true || isStaff(); }
+
+    match /slides/{id}       { allow read: if readContent(); allow write: if hasRole(['editor']); }
+    match /projects/{id}     { allow read: if readContent(); allow write: if hasRole(['editor']); }
+    match /testimonials/{id} { allow read: if readContent(); allow write: if hasRole(['editor']); }
+    match /clients/{id}      { allow read: if readContent(); allow write: if hasRole(['editor']); }
+    match /insights/{id}     { allow read: if readContent(); allow write: if hasRole(['editor']); }
+    match /team/{id}         { allow read: if readContent(); allow write: if hasRole(['editor']); }
+    match /solutions/{id}    { allow read: if readContent(); allow write: if hasRole(['editor']); }
+    match /jobs/{id}         { allow read: if readContent(); allow write: if hasRole(['editor', 'operations']); }
+    match /courses/{id}      { allow read: if readContent(); allow write: if hasRole(['editor', 'academy']); }
+    match /cohorts/{id}      { allow read: if readContent(); allow write: if hasRole(['editor', 'academy']); }
+
+    match /settings/{doc} {
+      allow read: if true;
+      allow write: if hasRole(['editor']);
+    }
+
+    // ------------------------------------------------ inbox (website forms) --
+    // Visitors may only create a new, modest-sized record marked "New".
+    function publicSubmission() {
+      return request.resource.data.status == 'New'
+        && request.resource.data.keys().size() <= 60
+        && (!('email' in request.resource.data) || (request.resource.data.email is string && request.resource.data.email.size() <= 200))
+        && (!('message' in request.resource.data) || (request.resource.data.message is string && request.resource.data.message.size() <= 8000))
+        && (!('description' in request.resource.data) || (request.resource.data.description is string && request.resource.data.description.size() <= 8000));
+    }
+
+    match /enquiries/{id} {
+      allow create: if publicSubmission() || hasRole(['editor', 'operations']);
+      allow read: if isStaff();
+      allow update: if hasRole(['editor', 'operations']);
+      allow delete: if hasRole(['editor', 'operations']);
+    }
+    match /enrolments/{id} {
+      allow create: if publicSubmission() || hasRole(['editor', 'academy']);
+      allow read: if isStaff();
+      allow update: if hasRole(['editor', 'academy']);
+      allow delete: if hasRole(['editor', 'academy']);
+    }
+    match /briefs/{id} {
+      allow create: if publicSubmission() || hasRole(['editor', 'operations']);
+      allow read: if isStaff();
+      allow update: if hasRole(['editor', 'operations']);
+      allow delete: if hasRole(['editor', 'operations']);
+    }
+    match /applications/{id} {
+      allow create: if publicSubmission();
+      allow read: if isStaff();
+      allow update, delete: if hasRole(['operations']);
+    }
+    match /subscribers/{id} {
+      allow create: if publicSubmission() || hasRole(['editor']);
+      allow read: if isStaff();
+      allow update, delete: if hasRole(['editor']);
+    }
+
+    // ----------------------------------------------------- internal operations --
+    match /staff/{id}       { allow read: if isStaff(); allow write: if hasRole(['operations']); }
+    match /engagements/{id} { allow read: if isStaff(); allow write: if hasRole(['operations']); }
+    match /assignments/{id} { allow read: if isStaff(); allow write: if hasRole(['operations']); }
+    match /tasks/{id}       { allow read: if isStaff(); allow write: if hasRole(['operations', 'editor', 'academy']); }
+
+    match /activity/{id} {
+      allow read, create: if isStaff();
+      allow update, delete: if false;
+    }
+  }
+}

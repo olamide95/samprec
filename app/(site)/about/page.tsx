@@ -1,13 +1,19 @@
 import type { Metadata } from "next";
+import Image from "next/image";
 import { PageHero } from "@/components/ui/PageHero";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 import { Reveal } from "@/components/ui/Reveal";
-import { Blueprint } from "@/components/ui/Blueprint";
+import { Figure } from "@/components/ui/Figure";
+import { Markdown } from "@/components/ui/Markdown";
 import { MagneticButton } from "@/components/ui/MagneticButton";
 import { LifecycleTimeline } from "@/components/about/LifecycleTimeline";
-import { clientTypes, company, differentiators, leader } from "@/data/samprecData";
+import { Testimonials } from "@/components/home/Testimonials";
+import { affiliations } from "@/components/home/TrustStrip";
+import { clientTypes, company, differentiators } from "@/data/samprecData";
 import { pageMetadata } from "@/lib/seo";
-import Image from "next/image";
+import { getClients, getTeam, getTestimonials } from "@/lib/content";
+
+export const revalidate = 60;
 
 export const metadata: Metadata = pageMetadata({
   title: "About Us — Indigenous Consultancy & Project Lifecycle",
@@ -15,111 +21,149 @@ export const metadata: Metadata = pageMetadata({
   path: "/about",
 });
 
-export default function AboutPage() {
+export default async function AboutPage() {
+  const [team, clients, testimonials] = await Promise.all([getTeam(), getClients(), getTestimonials()]);
+  const leaders = team.filter((m) => m.group === "Leadership");
+  const others = team.filter((m) => m.group !== "Leadership");
+
   return (
     <>
       <PageHero
         image="aboutHero"
-        index="01"
         eyebrow="About Samprec"
-        title="An indigenous firm, built for the whole lifecycle."
+        title={<>Indigenous, independent, <em>accountable end to end.</em></>}
         intro={company.intro}
-        aside={
-          <div className="rounded-[3px] border border-rule bg-limestone p-6">
-            <p className="t-label text-graphite-light">Registration</p>
-            <p className="mt-3 text-sm leading-relaxed text-graphite">{company.ownership}</p>
-          </div>
-        }
       />
 
-      <section className="bg-white py-20 md:py-28">
+      <section className="bg-chalk py-24 md:py-32">
         <div className="container-grid">
-          <SectionHeading index="01" eyebrow="Philosophy" title="Environmentally responsive. Economic. Professionally accountable." intro={company.about} />
-          <div className="mt-14 grid gap-6 md:grid-cols-12">
+          <div className="grid gap-14 md:grid-cols-12">
             <Reveal className="md:col-span-7">
-              <div className="h-full rounded-[3px] bg-ink p-10 text-white">
-                <p className="t-label text-brass-bright">Our vision</p>
-                <p className="font-display mt-6 text-3xl font-medium leading-snug tracking-tight md:text-4xl">“{company.vision}”</p>
-              </div>
+              <p className="t-label text-brass">Our vision</p>
+              <p className="t-title mt-6 text-[clamp(28px,3.2vw,46px)] text-ink">“{company.vision}”</p>
             </Reveal>
-            <Reveal delay={0.08} className="md:col-span-5">
-              <div className="h-full rounded-[3px] border border-rule p-10">
-                <p className="t-label text-brass">Who we serve</p>
-                <ol className="mt-6 divide-y divide-rule">
-                  {clientTypes.map((c, i) => (
-                    <li key={c} className="flex items-baseline gap-4 py-3">
-                      <span className="font-mono text-xs text-graphite-light">{String(i + 1).padStart(2, "0")}</span>
-                      <span className="font-display text-lg font-medium">{c}</span>
-                    </li>
-                  ))}
-                </ol>
-              </div>
+            <Reveal delay={0.08} className="md:col-span-4 md:col-start-9">
+              <p className="text-[16px] leading-relaxed text-graphite">{company.about}</p>
+              <p className="mt-6 border-t border-rule pt-6 text-[14px] leading-relaxed text-graphite-light">{company.ownership}</p>
             </Reveal>
           </div>
 
-          <div className="mt-6 grid border-l border-t border-rule sm:grid-cols-2 lg:grid-cols-3">
+          <div className="mt-20 grid border-l border-t border-rule sm:grid-cols-2 lg:grid-cols-3">
             {differentiators.map((d, i) => (
-              <Reveal key={d.title} delay={(i % 3) * 0.05} className="border-b border-r border-rule p-8">
-                <p className="font-mono text-xs text-brass">{String(i + 1).padStart(2, "0")} /</p>
-                <p className="font-display mt-6 text-xl font-semibold tracking-tight">{d.title}</p>
-                <p className="mt-2 text-[15px] leading-relaxed text-graphite-light">{d.text}</p>
+              <Reveal key={d.title} delay={(i % 3) * 0.05} className="border-b border-r border-rule p-8 md:p-10">
+                <p className="t-title text-[24px] text-ink">{d.title}</p>
+                <p className="mt-3 text-[15px] leading-relaxed text-graphite">{d.text}</p>
               </Reveal>
             ))}
+          </div>
+
+          <div className="mt-16 flex flex-col gap-5 md:flex-row md:items-center">
+            <p className="t-label shrink-0 text-graphite-light">Who we serve</p>
+            <ul className="flex flex-wrap gap-2">
+              {clientTypes.map((c) => (
+                <li key={c} className="rounded-full border border-rule px-4 py-2 text-[14px] text-ink">
+                  {c}
+                </li>
+              ))}
+            </ul>
           </div>
         </div>
       </section>
 
-      <section id="lifecycle" className="relative overflow-hidden bg-ink py-20 md:py-28">
-        <div className="pointer-events-none absolute inset-0" aria-hidden />
-        <div className="container-grid relative">
-          <SectionHeading dark index="02" eyebrow="Project lifecycle" title="Six stages. One accountable consultant." intro="Samprec can lead or support any stage — or carry a project end-to-end from feasibility to handover." />
+      <section id="lifecycle" className="bg-ink py-24 md:py-32">
+        <div className="container-grid">
+          <SectionHeading dark eyebrow="Project lifecycle" title="Six stages. One accountable consultant." intro="We can lead or support any stage — or carry a project from feasibility to handover." />
           <div className="mt-16">
             <LifecycleTimeline />
           </div>
         </div>
       </section>
 
-      <section id="leadership" className="bg-white py-20 md:py-28">
+      <section id="leadership" className="bg-chalk py-24 md:py-32">
         <div className="container-grid">
-          <SectionHeading index="03" eyebrow="Leadership" title="Led by a chartered, certified practitioner." />
-          <div className="mt-14 grid gap-10 md:grid-cols-12">
-            <Reveal className="md:col-span-5">
-              <div className="relative overflow-hidden rounded-[3px] border border-rule">
-                {leader.image ? (
-                  <div className="relative aspect-[4/5]">
-                    <Image src={leader.image} alt={leader.name} fill sizes="(min-width: 768px) 40vw, 100vw" className="object-cover" />
-                  </div>
-                ) : (
-                  <div className="relative">
-                    <Blueprint variant="section" className="aspect-[4/5]" />
-                    <div className="absolute inset-0 flex items-center justify-center">
-                      <span className="font-display text-8xl font-semibold text-white/90">AF</span>
-                    </div>
-                  </div>
+          <SectionHeading eyebrow="Leadership" title="Chartered, certified, and on your project." />
+          {leaders.map((m, i) => (
+            <div key={m.id ?? m.name} className="mt-16 grid gap-12 md:grid-cols-12">
+              <Reveal className={i % 2 ? "md:order-2 md:col-span-5 md:col-start-8" : "md:col-span-5"}>
+                <Figure slot="leadConsultant" src={m.photo} ratio="aspect-[4/5]" light sizes="(min-width:768px) 40vw, 100vw" className="rounded-[2px]" />
+              </Reveal>
+              <Reveal delay={0.08} className={i % 2 ? "md:col-span-6" : "md:col-span-6 md:col-start-7"}>
+                <p className="t-label text-brass">{m.title}</p>
+                <h3 className="t-display mt-4 text-[clamp(38px,4.6vw,64px)] text-ink">{m.name}</h3>
+                {m.bio && <Markdown source={m.bio} className="mt-8 space-y-5 text-[17px] leading-relaxed text-graphite" />}
+                {m.credentials && m.credentials.length > 0 && (
+                  <ul className="mt-9 flex flex-wrap gap-2">
+                    {m.credentials.map((c) => (
+                      <li key={c} className="rounded-full bg-limestone px-4 py-2 text-[13.5px] font-[600] text-ink">
+                        {c}
+                      </li>
+                    ))}
+                  </ul>
                 )}
-              </div>
-            </Reveal>
-            <Reveal delay={0.08} className="md:col-span-7">
-              <p className="t-label text-brass">{leader.title}</p>
-              <h3 className="font-display mt-3 text-4xl font-semibold tracking-tight md:text-5xl">{leader.name}</h3>
-              <div className="mt-8 space-y-5 text-lg leading-relaxed text-graphite">
-                {leader.bio.map((p) => (
-                  <p key={p}>{p}</p>
-                ))}
-              </div>
-              <ul className="mt-10 grid gap-px overflow-hidden rounded-[3px] border border-rule bg-rule sm:grid-cols-2">
-                {leader.credentials.map((c) => (
-                  <li key={c.code} className="bg-white p-5">
-                    <p className="font-mono text-lg font-semibold text-brass">{c.code}</p>
-                    <p className="mt-1 text-sm text-graphite-light">{c.label}</p>
-                  </li>
-                ))}
-              </ul>
-              <div className="mt-10">
-                <MagneticButton href="/contact#proposal">Book a consultation</MagneticButton>
-              </div>
-            </Reveal>
+              </Reveal>
+            </div>
+          ))}
+
+          {others.length > 0 && (
+            <div className="mt-24 grid gap-x-8 gap-y-12 sm:grid-cols-2 lg:grid-cols-4">
+              {others.map((m, i) => (
+                <Reveal key={m.id ?? m.name} delay={(i % 4) * 0.05}>
+                  <Figure slot="team" src={m.photo} ratio="aspect-[4/5]" light sizes="25vw" className="rounded-[2px]" />
+                  <p className="t-title mt-5 text-[22px] text-ink">{m.name}</p>
+                  <p className="mt-1 text-[14px] text-graphite">{m.title}</p>
+                  {m.credentials && m.credentials.length > 0 && <p className="mt-2 text-[12.5px] font-[600] text-brass">{m.credentials.join(" · ")}</p>}
+                </Reveal>
+              ))}
+            </div>
+          )}
+        </div>
+      </section>
+
+      <section className="border-y border-rule bg-limestone py-20">
+        <div className="container-grid">
+          <p className="t-label text-graphite-light">Professional bodies</p>
+          <ul className="mt-8 grid gap-px overflow-hidden rounded-[2px] border border-rule bg-rule sm:grid-cols-2 lg:grid-cols-5">
+            {affiliations.map((a) => (
+              <li key={a.code} className="flex flex-col gap-4 bg-chalk p-7">
+                <Image src={a.logo} alt="" width={56} height={56} className="size-14 object-contain" />
+                <div>
+                  <p className="text-[15px] font-[650] text-ink">{a.code}</p>
+                  <p className="mt-1 text-[13px] leading-snug text-graphite">{a.name}</p>
+                </div>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
+
+      <section id="clients" className="bg-chalk py-24 md:py-32">
+        <div className="container-grid">
+          <SectionHeading eyebrow="Clients" title="Organisations that have trusted us with their capital." />
+          <ul className="mt-14 grid grid-cols-2 border-l border-t border-rule md:grid-cols-4">
+            {clients.map((c) => (
+              <li key={c.id ?? c.name} className="flex min-h-[150px] flex-col items-center justify-center gap-3 border-b border-r border-rule p-6 text-center">
+                {c.logo ? (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img src={c.logo} alt={c.name} className="h-12 w-auto max-w-[150px] object-contain" />
+                ) : (
+                  <span className="t-title text-[20px] leading-tight text-ink">{c.name}</span>
+                )}
+                {c.sector && <span className="text-[12px] text-graphite-light">{c.sector}</span>}
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
+
+      <Testimonials items={testimonials} />
+
+      <section className="bg-limestone py-20">
+        <div className="container-grid flex flex-col items-start justify-between gap-8 md:flex-row md:items-center">
+          <div>
+            <p className="t-label text-brass">Careers</p>
+            <p className="t-title mt-4 max-w-[24ch] text-[clamp(28px,3vw,42px)] text-ink">Surveyors, engineers and project people — permanent or by project.</p>
           </div>
+          <MagneticButton href="/careers">See open roles</MagneticButton>
         </div>
       </section>
     </>

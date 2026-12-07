@@ -3,28 +3,28 @@
 import Link from "next/link";
 import { Search } from "lucide-react";
 import { useMemo, useState } from "react";
-import { articles, formatDate, type Article } from "@/data/samprecData";
+import { formatDate } from "@/data/samprecData";
+import type { Article } from "@/lib/cms/types";
 import { cn } from "@/lib/utils";
 
-const categories: ("All" | Article["category"])[] = ["All", ...Array.from(new Set(articles.map((a) => a.category)))];
-
-export function InsightsList() {
-  const [cat, setCat] = useState<(typeof categories)[number]>("All");
+export function InsightsList({ articles }: { articles: Article[] }) {
+  const categories = ["All", ...Array.from(new Set(articles.map((a) => a.category)))];
+  const [cat, setCat] = useState<string>("All");
   const [q, setQ] = useState("");
 
   const list = useMemo(() => {
     const t = q.trim().toLowerCase();
     return [...articles]
       .sort((a, b) => b.date.localeCompare(a.date))
-      .filter((a) => (cat === "All" || a.category === cat) && (!t || `${a.title} ${a.excerpt} ${a.body.flatMap((b) => b.paragraphs).join(" ")}`.toLowerCase().includes(t)));
-  }, [cat, q]);
+      .filter((a) => (cat === "All" || a.category === cat) && (!t || `${a.title} ${a.excerpt} ${a.body}`.toLowerCase().includes(t)));
+  }, [articles, cat, q]);
 
   return (
     <div>
       <div className="flex flex-col gap-4 border-y border-rule py-4 md:flex-row md:items-center md:justify-between">
         <div className="flex flex-wrap gap-2">
           {categories.map((c) => (
-            <button key={c} type="button" onClick={() => setCat(c)} aria-pressed={cat === c} className={cn("rounded-[2px] px-4 py-2 text-sm font-medium", cat === c ? "bg-ink text-white" : "bg-white text-graphite ring-1 ring-rule hover:ring-ink/40")}>
+            <button key={c} type="button" onClick={() => setCat(c)} aria-pressed={cat === c} className={cn("rounded-full px-4 py-2 text-sm font-medium", cat === c ? "bg-ink text-white" : "bg-white text-graphite ring-1 ring-rule hover:ring-ink/40")}>
               {c}
             </button>
           ))}
@@ -39,9 +39,9 @@ export function InsightsList() {
         {list.map((a, i) => (
           <li key={a.slug} className="border-b border-rule">
             <Link href={`/insights/${a.slug}`} className="group grid gap-4 py-10 md:grid-cols-12 md:items-baseline">
-              <span className="font-mono text-sm text-graphite-light md:col-span-1">{String(i + 1).padStart(2, "0")}</span>
+              <span className="t-figure text-sm text-graphite-light md:col-span-1">{String(i + 1).padStart(2, "0")}</span>
               <div className="md:col-span-7">
-                <h2 className="font-display text-2xl font-semibold leading-snug tracking-tight transition-colors group-hover:text-brass md:text-3xl">{a.title}</h2>
+                <h2 className="t-title text-[26px] leading-snug transition-colors group-hover:text-brass md:text-[34px]">{a.title}</h2>
                 <p className="mt-3 max-w-2xl text-[15px] leading-relaxed text-graphite-light">{a.excerpt}</p>
               </div>
               <div className="flex gap-6 md:col-span-4 md:flex-col md:items-end md:gap-2">

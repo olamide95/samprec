@@ -10,12 +10,13 @@ import { Accordion } from "@/components/ui/Accordion";
 import { Reveal } from "@/components/ui/Reveal";
 import { Figure } from "@/components/ui/Figure";
 import { Label } from "@/components/ui/kit";
-import { academyFaqs, cohorts, company, courseCategories, courses, leader, learningPaths, offices, telHref } from "@/data/samprecData";
+import { academyFaqs, company, courseCategories, leader, learningPaths, offices, telHref } from "@/data/samprecData";
+import { getCohorts, getCourses } from "@/lib/content";
 import { pageMetadata } from "@/lib/seo";
 
 export const metadata: Metadata = pageMetadata({
   title: "Samprec Academy — PMP, RICS APC, Primavera P6, BIM & AI Training in Abuja",
-  description: `Professional training for the built environment in Abuja: ${courses.map((c) => c.title).join(", ")}. Individual and corporate programmes.`,
+  description: "Professional training for the built environment in Abuja: PMP, RICS APC, Primavera P6, BIM, AutoCAD & Navisworks and AI for construction. Individual and corporate programmes.",
   path: "/academy",
 });
 
@@ -26,7 +27,12 @@ const trackBlurb: Record<string, string> = {
   "Career & Workplace": "Core skills for professional practice",
 };
 
-export default function AcademyPage() {
+export const revalidate = 60;
+
+export default async function AcademyPage() {
+  const [courses, allCohorts] = await Promise.all([getCourses(), getCohorts()]);
+  const today = new Date().toISOString().slice(0, 10);
+  const cohorts = allCohorts.filter((c) => c.startDate >= today);
   const office = offices.find((o) => o.id === "jabi");
   const featured = ["pmp-exam-preparation", "rics-apc-coaching", "oracle-primavera-p6", "bim-essentials", "ai-for-construction", "autocad-navisworks"]
     .map((s) => courses.find((c) => c.slug === s))
@@ -72,8 +78,8 @@ export default function AcademyPage() {
               />
               <button
                 type="submit"
-                className="rounded-[2px] bg-brass px-5 py-2.5 text-[14px] text-ink transition-colors hover:bg-brass-bright"
-                style={{ fontVariationSettings: '"wdth" 104, "wght" 620' }}
+                className="rounded-[2px] bg-brass px-5 py-2.5 text-[14px] text-white transition-colors hover:bg-copper"
+                style={{ fontWeight: 620 }}
               >
                 Search
               </button>
@@ -117,7 +123,7 @@ export default function AcademyPage() {
               </dl>
               <div className="mt-7 border-t border-white/12 pt-5">
                 <p className="text-[12.5px] text-white/50">Led by</p>
-                <p className="mt-1.5 text-[16px] text-white" style={{ fontVariationSettings: '"wdth" 98, "wght" 600' }}>
+                <p className="mt-1.5 text-[16px] text-white" style={{ fontWeight: 600 }}>
                   {leader.name}
                 </p>
                 <p className="t-figure mt-1 text-[12px] text-brass-bright">

@@ -5,7 +5,8 @@ import { AnimatePresence, motion } from "framer-motion";
 import { ArrowLeft, CreditCard, Lock } from "lucide-react";
 import { useSearchParams } from "next/navigation";
 import { useMemo, useState } from "react";
-import { cohorts, company, courses, formatNaira, getCourse, offices } from "@/data/samprecData";
+import { company, formatNaira, offices } from "@/data/samprecData";
+import { useAcademy } from "./AcademyData";
 import { Field, SuccessPanel, inputCls, isEmail, isPhone } from "@/components/forms/fields";
 import { MagneticButton } from "@/components/ui/MagneticButton";
 import { useSubmit } from "@/lib/useSubmit";
@@ -26,6 +27,7 @@ function nextMonths(n: number) {
 }
 
 export function EnrolmentWizard() {
+  const { courses, cohorts, getCourse } = useAcademy();
   const params = useSearchParams();
   const initialSlug = getCourse(params.get("course") ?? "")?.slug ?? courses[0].slug;
 
@@ -51,7 +53,7 @@ export function EnrolmentWizard() {
   const set = <K extends keyof typeof f>(k: K, v: (typeof f)[K]) => setF((s) => ({ ...s, [k]: v }));
 
   const course = getCourse(f.course) ?? courses[0];
-  const courseCohorts = useMemo(() => cohorts.filter((c) => c.courseSlug === course.slug && c.status !== "Full"), [course.slug]);
+  const courseCohorts = useMemo(() => cohorts.filter((c) => c.courseSlug === course.slug && c.status !== "Full"), [cohorts, course.slug]);
   const months = useMemo(() => nextMonths(6), []);
   const canPay = paystackEnabled && Boolean(course.feeNaira);
   const total = (course.feeNaira ?? 0) * f.seats;
@@ -105,7 +107,11 @@ export function EnrolmentWizard() {
       }
       const res = await fetch("/api/paystack/verify", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ reference: ref, courseSlug: course.slug, enrolment }) });
       const data = (await res.json()) as { verified?: boolean };
-      if (data.verified) setPaidRef(ref);
+      if (data.verified) {
+        setPaidRef(ref);
+        const { saveSubmission } = await import("@/lib/submit");
+        await saveSubmission({ type: "academy-enrolment", ...enrolment, paid: true, paymentRef: ref, amountNaira: total });
+      }
       else setError(`We couldn't verify payment reference ${ref}. Please contact the Academy with this reference.`);
     } catch {
       setError("Payment could not start. Please try again or submit an enrolment request instead.");

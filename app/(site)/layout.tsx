@@ -1,8 +1,13 @@
 import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
 import { WhatsAppFab } from "@/components/layout/WhatsAppFab";
+import { Announcement } from "@/components/layout/Announcement";
+import { getSettings } from "@/lib/content";
 
-export default function SiteLayout({ children }: { children: React.ReactNode }) {
+export const revalidate = 60;
+
+export default async function SiteLayout({ children }: { children: React.ReactNode }) {
+  const settings = await getSettings();
   return (
     <>
       <a
@@ -13,8 +18,9 @@ export default function SiteLayout({ children }: { children: React.ReactNode }) 
       </a>
       <Header />
       <main id="main">{children}</main>
-      <Footer />
+      <Footer settings={settings} />
       <WhatsAppFab />
+      <Announcement text={settings.announcement} href={settings.announcementHref} />
     </>
   );
 }

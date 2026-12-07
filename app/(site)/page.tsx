@@ -1,15 +1,19 @@
 import type { Metadata } from "next";
-import { Hero } from "@/components/home/Hero";
-import { Positioning } from "@/components/home/Positioning";
-import { EcosystemShowcase } from "@/components/home/EcosystemShowcase";
-import { LifecycleRail } from "@/components/home/LifecycleRail";
-import { ServicesGrid } from "@/components/home/ServicesGrid";
-import { FeaturedProjects } from "@/components/home/FeaturedProjects";
-import { CredentialsBar } from "@/components/home/CredentialsBar";
+import { HeroCarousel } from "@/components/home/HeroCarousel";
+import { StatsIntro } from "@/components/home/StatsIntro";
+import { TrustStrip } from "@/components/home/TrustStrip";
+import { ServicesShowcase } from "@/components/home/ServicesShowcase";
+import { ProjectsCarousel } from "@/components/home/ProjectsCarousel";
+import { Practices } from "@/components/home/Practices";
+import { Testimonials } from "@/components/home/Testimonials";
+import { LeaderSpotlight } from "@/components/home/LeaderSpotlight";
 import { InsightsPreview } from "@/components/home/InsightsPreview";
 import { EngageCta } from "@/components/home/EngageCta";
 import { company } from "@/data/samprecData";
 import { pageMetadata } from "@/lib/seo";
+import { getClients, getInsights, getLeadership, getProjects, getSettings, getSlides, getTestimonials } from "@/lib/content";
+
+export const revalidate = 60;
 
 export const metadata: Metadata = {
   ...pageMetadata({
@@ -20,17 +24,28 @@ export const metadata: Metadata = {
   title: { absolute: `${company.name} — Quantity Surveying, Project Management & PPP Advisory` },
 };
 
-export default function HomePage() {
+export default async function HomePage() {
+  const [slides, settings, clients, projects, testimonials, leaders, insights] = await Promise.all([
+    getSlides(),
+    getSettings(),
+    getClients(),
+    getProjects(),
+    getTestimonials(),
+    getLeadership(),
+    getInsights(),
+  ]);
+
   return (
     <>
-      <Hero />
-      <Positioning />
-      <EcosystemShowcase />
-      <LifecycleRail />
-      <ServicesGrid />
-      <FeaturedProjects />
-      <CredentialsBar />
-      <InsightsPreview />
+      <HeroCarousel slides={slides} />
+      <StatsIntro stats={settings.stats} />
+      <TrustStrip clients={clients} />
+      <ServicesShowcase />
+      <ProjectsCarousel projects={projects} />
+      <Practices />
+      <Testimonials items={testimonials} />
+      <LeaderSpotlight leader={leaders[0]} />
+      <InsightsPreview articles={insights} />
       <EngageCta />
     </>
   );

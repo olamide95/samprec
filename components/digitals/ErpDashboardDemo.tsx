@@ -134,7 +134,7 @@ export function ErpDashboardDemo() {
                 <span className="font-mono">₦{a.amount}m</span>
                 {a.state === "pending" ? (
                   <span className="flex gap-1">
-                    <button type="button" aria-label={`Approve ${a.id}`} onClick={() => setApprovals((l) => l.map((x) => (x.id === a.id ? { ...x, state: "approved" } : x)))} className="rounded-full bg-brass p-1 text-ink"><Check className="size-3" /></button>
+                    <button type="button" aria-label={`Approve ${a.id}`} onClick={() => setApprovals((l) => l.map((x) => (x.id === a.id ? { ...x, state: "approved" } : x)))} className="rounded-full bg-brass p-1 text-white"><Check className="size-3" /></button>
                     <button type="button" aria-label={`Reject ${a.id}`} onClick={() => setApprovals((l) => l.map((x) => (x.id === a.id ? { ...x, state: "rejected" } : x)))} className="rounded-full p-1 ring-1 ring-white/20"><X className="size-3" /></button>
                   </span>
                 ) : (

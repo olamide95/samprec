@@ -248,7 +248,7 @@ export function InquiryWizard() {
                     <legend className="t-label text-graphite-light">You are a…</legend>
                     <div className="mt-3 flex flex-wrap gap-2">
                       {clientKinds.map((c) => (
-                        <button key={c} type="button" onClick={() => set("clientKind", c)} aria-pressed={f.clientKind === c} className={cn("rounded-[2px] px-4 py-2 text-sm ring-1", f.clientKind === c ? "bg-brass font-semibold text-ink ring-brass" : "bg-white ring-rule hover:ring-ink/40")}>
+                        <button key={c} type="button" onClick={() => set("clientKind", c)} aria-pressed={f.clientKind === c} className={cn("rounded-[2px] px-4 py-2 text-sm ring-1", f.clientKind === c ? "bg-brass font-semibold text-white ring-brass" : "bg-white ring-rule hover:ring-ink/40")}>
                           {c}
                         </button>
                       ))}
@@ -395,7 +395,7 @@ export function InquiryWizard() {
           <p className="t-label mt-8 text-white/40">Lifecycle coverage</p>
           <div className="mt-3 grid grid-cols-6 gap-1">
             {lifecycle.map((st, i) => (
-              <div key={st.index} title={st.title} className={cn("rounded py-2 text-center font-mono text-[10px]", est.stagesCovered.includes(i) ? "bg-brass text-ink" : i < f.stage ? "bg-white/5 text-white/20" : "bg-white/10 text-white/50")}>
+              <div key={st.index} title={st.title} className={cn("rounded py-2 text-center font-mono text-[10px]", est.stagesCovered.includes(i) ? "bg-brass text-white" : i < f.stage ? "bg-white/5 text-white/20" : "bg-white/10 text-white/50")}>
                 {st.index}
               </div>
             ))}

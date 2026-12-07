@@ -15,12 +15,12 @@ export function activePillar(pathname: string): Pillar {
  * The practice switcher. Three parts of one firm, always visible — the active
  * one marked with a brass rule beneath rather than a pill.
  */
-export function UtilityBar() {
+export function UtilityBar({ clear = false }: { clear?: boolean }) {
   const pathname = usePathname();
   const active = activePillar(pathname);
 
   return (
-    <div className="border-b border-white/10 bg-ink">
+    <div className={cn("border-b border-white/10 transition-colors duration-500", clear ? "bg-transparent" : "bg-ink")}>
       <div className="container-grid flex h-10 items-center justify-between gap-6">
         <nav aria-label="Samprec practices" className="flex items-center">
           {pillars.map((p) => {
@@ -34,7 +34,7 @@ export function UtilityBar() {
                   "relative px-3 py-2.5 text-[12.5px] transition-colors first:pl-0",
                   on ? "text-white" : "text-white/45 hover:text-white/80",
                 )}
-                style={{ fontVariationSettings: '"wdth" 112, "wght" 580' }}
+                style={{ fontWeight: 580 }}
               >
                 {p.label}
                 {on && (

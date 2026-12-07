@@ -1,0 +1,17 @@
+# Firebase App Hosting (Next.js server rendering).
+# https://firebase.google.com/docs/app-hosting
+runConfig:
+  minInstances: 0
+  maxInstances: 4
+  cpu: 1
+  memoryMiB: 512
+
+env:
+  - variable: NEXT_PUBLIC_SITE_URL
+    value: https://samprecconsultants.com
+  # Optional — Academy online payment (store the secret with:
+  #   firebase apphosting:secrets:set paystack-secret-key)
+  # - variable: NEXT_PUBLIC_PAYSTACK_PUBLIC_KEY
+  #   value: pk_live_xxx
+  # - variable: PAYSTACK_SECRET_KEY
+  #   secret: paystack-secret-key

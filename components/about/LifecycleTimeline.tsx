@@ -30,7 +30,7 @@ export function LifecycleTimeline() {
                 <span
                   className={cn(
                     "flex size-11 items-center justify-center rounded-full border font-mono text-xs transition-all",
-                    i <= active ? "border-brass bg-brass text-ink" : "border-white/25 bg-ink text-white/60 group-hover:border-white/60",
+                    i <= active ? "border-brass bg-brass text-white" : "border-white/25 bg-ink text-white/60 group-hover:border-white/60",
                   )}
                 >
                   {s.index}

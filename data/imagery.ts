@@ -163,9 +163,9 @@ export const imagery = {
     alt: "A completed building in Abuja photographed from below.",
   },
   leadConsultant: {
-    local: "/images/leader-ayodele-faleye.jpg",
-    remote: unsplash("1507003211169-0a1dd7228f2d", 1200),
+    local: "/team/ayodele-faleye.jpg",
     alt: "Ayodele Faleye, Lead Consultant, Samprec Consultants Limited.",
+    focal: "50% 30%",
   },
   abuja: {
     local: "/images/abuja.jpg",

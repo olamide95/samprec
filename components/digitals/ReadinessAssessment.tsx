@@ -92,7 +92,7 @@ export function ReadinessAssessment() {
             <h3 className="font-display mt-10 text-2xl font-semibold tracking-tight md:text-3xl">{q.question}</h3>
             <div className="mt-8 grid gap-3 sm:grid-cols-2">
               {q.options.map((o) => (
-                <button key={o.label} type="button" onClick={() => answer(q.id, o.score)} className={cn("rounded-[3px] px-5 py-4 text-left ring-1 transition-all", answers[q.id] === o.score ? "bg-brass font-semibold text-ink ring-brass" : "bg-white/5 ring-white/15 hover:ring-white/40")}>
+                <button key={o.label} type="button" onClick={() => answer(q.id, o.score)} className={cn("rounded-[3px] px-5 py-4 text-left ring-1 transition-all", answers[q.id] === o.score ? "bg-brass font-semibold text-white ring-brass" : "bg-white/5 ring-white/15 hover:ring-white/40")}>
                   {o.label}
                 </button>
               ))}

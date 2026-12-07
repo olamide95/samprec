@@ -2,7 +2,7 @@
 
 import { useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useState, type FormEvent } from "react";
-import { digitalSolutions } from "@/data/samprecData";
+import { digitalSolutions as defaultSolutions } from "@/data/samprecData";
 import { Field, SuccessPanel, darkInputCls, isEmail, isPhone } from "@/components/forms/fields";
 import { MagneticButton } from "@/components/ui/MagneticButton";
 import { useSubmit } from "@/lib/useSubmit";
@@ -16,7 +16,8 @@ function Prefill({ onPick }: { onPick: (s: string) => void }) {
   return null;
 }
 
-export function DigitalBrief({ preselect }: { preselect?: string }) {
+export function DigitalBrief({ preselect, solutions }: { preselect?: string; solutions?: { slug: string; title: string }[] }) {
+  const digitalSolutions = solutions ?? defaultSolutions;
   const [sel, setSel] = useState<string[]>(preselect ? [preselect] : []);
   const [error, setError] = useState<string | null>(null);
   const { status, submit, reset } = useSubmit();
@@ -53,7 +54,7 @@ export function DigitalBrief({ preselect }: { preselect?: string }) {
           {digitalSolutions.map((s) => {
             const on = sel.includes(s.slug);
             return (
-              <button key={s.slug} type="button" aria-pressed={on} onClick={() => setSel(on ? sel.filter((x) => x !== s.slug) : [...sel, s.slug])} className={cn("rounded-[2px] px-3.5 py-2 text-sm ring-1", on ? "bg-brass font-semibold text-ink ring-brass" : "text-white/80 ring-white/15 hover:ring-white/40")}>
+              <button key={s.slug} type="button" aria-pressed={on} onClick={() => setSel(on ? sel.filter((x) => x !== s.slug) : [...sel, s.slug])} className={cn("rounded-[2px] px-3.5 py-2 text-sm ring-1", on ? "bg-brass font-semibold text-white ring-brass" : "text-white/80 ring-white/15 hover:ring-white/40")}>
                 {s.title}
               </button>
             );

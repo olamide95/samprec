@@ -1,387 +1,348 @@
-import type { ReactNode } from "react";
+"use client";
+
+import { AnimatePresence, motion } from "framer-motion";
+import { AlertTriangle, CheckCircle2, Info, Loader2, X } from "lucide-react";
+import Link from "next/link";
+import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from "react";
+import { initials } from "@/lib/dashboard/format";
 import { cn } from "@/lib/utils";
 
 /* ============================================================================
- * Dashboard primitives. Same palette and type system as the public site, set
- * denser: figures in mono, rules instead of shadows, no card drop-shadows.
+ * Dashboard UI kit — one set of controls used on every screen.
  * ========================================================================== */
 
-export function Panel({
-  title,
-  action,
+export const inputCls =
+  "w-full rounded-lg border border-rule bg-white px-3 py-2 text-[14px] text-ink placeholder:text-graphite-light/70 transition focus:border-brass focus:outline-none focus:ring-2 focus:ring-brass/15 disabled:bg-limestone disabled:text-graphite";
+
+type BtnVariant = "primary" | "secondary" | "ghost" | "danger" | "copper";
+const btnVariants: Record<BtnVariant, string> = {
+  primary: "bg-ink text-white hover:bg-moss",
+  copper: "bg-brass text-white hover:bg-copper",
+  secondary: "border border-rule bg-white text-ink hover:border-ink/30 hover:bg-limestone",
+  ghost: "text-graphite hover:bg-limestone hover:text-ink",
+  danger: "bg-risk text-white hover:bg-risk/90",
+};
+
+export function Btn({
   children,
+  variant = "secondary",
+  size = "md",
+  href,
   className,
-  flush,
+  loading,
+  ...rest
 }: {
-  title?: string;
-  action?: ReactNode;
   children: ReactNode;
-  className?: string;
-  flush?: boolean;
-}) {
+  variant?: BtnVariant;
+  size?: "sm" | "md";
+  href?: string;
+  loading?: boolean;
+} & React.ButtonHTMLAttributes<HTMLButtonElement>) {
+  const cls = cn(
+    "inline-flex items-center justify-center gap-2 rounded-lg font-[600] transition disabled:cursor-not-allowed disabled:opacity-50 whitespace-nowrap",
+    size === "sm" ? "h-8 px-3 text-[13px]" : "h-10 px-4 text-[14px]",
+    btnVariants[variant],
+    className,
+  );
+  if (href)
+    return (
+      <Link href={href} className={cls}>
+        {children}
+      </Link>
+    );
   return (
-    <section className={cn("rounded-[3px] border border-rule bg-chalk", className)}>
+    <button type="button" className={cls} disabled={loading || rest.disabled} {...rest}>
+      {loading && <Loader2 className="size-4 animate-spin" />}
+      {children}
+    </button>
+  );
+}
+
+/** Status words map to theme colours, so the same word looks the same everywhere. */
+const toneOf = (v: string): "ok" | "warn" | "risk" | "info" | "muted" | "brass" => {
+  const s = v.toLowerCase();
+  if (/(won|hired|paid|done|completed|active|confirmed|open|live|published|attended|low|available|approved|shortlisted)/.test(s)) return "ok";
+  if (/(lost|declined|cancel|spam|full|high|urgent|risk|ended|overdue|released)/.test(s)) return "risk";
+  if (/(new|prospect|planned|to do|draft|pending)/.test(s)) return "info";
+  if (/(review|proposal|few|medium|on hold|on leave|interview|offer|qualif|discovery|demo|in progress|contacted|temporary|contract)/.test(s)) return "warn";
+  if (/(permanent|leadership)/.test(s)) return "brass";
+  return "muted";
+};
+const toneCls = {
+  ok: "bg-ok/10 text-ok ring-ok/20",
+  warn: "bg-warn/10 text-warn ring-warn/25",
+  risk: "bg-risk/10 text-risk ring-risk/20",
+  info: "bg-info/10 text-info ring-info/20",
+  brass: "bg-brass/10 text-brass ring-brass/20",
+  muted: "bg-limestone text-graphite ring-rule",
+};
+
+export function Badge({ children, tone }: { children: ReactNode; tone?: keyof typeof toneCls }) {
+  const t = tone ?? toneOf(String(children ?? ""));
+  if (children === undefined || children === null || children === "") return <span className="text-graphite-light">—</span>;
+  return <span className={cn("inline-flex items-center whitespace-nowrap rounded-full px-2.5 py-0.5 text-[12px] font-[600] ring-1 ring-inset", toneCls[t])}>{children}</span>;
+}
+
+export function Card({ children, className, title, action, pad = true }: { children: ReactNode; className?: string; title?: ReactNode; action?: ReactNode; pad?: boolean }) {
+  return (
+    <section className={cn("rounded-xl border border-rule bg-white", className)}>
       {title && (
-        <header className="flex items-center justify-between gap-4 border-b border-rule px-5 py-3.5">
-          <h2
-            className="text-[14.5px] text-ink"
-            style={{ fontVariationSettings: '"wdth" 100, "wght" 620' }}
-          >
-            {title}
-          </h2>
+        <header className="flex items-center justify-between gap-3 border-b border-rule px-5 py-3.5">
+          <h2 className="text-[14px] font-[650] text-ink">{title}</h2>
           {action}
         </header>
       )}
-      <div className={flush ? "" : "p-5"}>{children}</div>
+      <div className={pad ? "p-5" : ""}>{children}</div>
     </section>
   );
 }
 
-export function Stat({
-  label,
-  value,
-  sub,
-  trend,
-  accent,
-}: {
-  label: string;
-  value: string;
-  sub?: string;
-  trend?: { dir: "up" | "down" | "flat"; text: string };
-  accent?: "ok" | "warn" | "risk" | "info";
-}) {
-  const accents = {
-    ok: "text-ok",
-    warn: "text-warn",
-    risk: "text-risk",
-    info: "text-info",
-  };
+export function Stat({ label, value, hint, tone, href }: { label: string; value: ReactNode; hint?: ReactNode; tone?: "risk" | "ok" | "warn"; href?: string }) {
+  const body = (
+    <>
+      <p className="text-[12.5px] font-[600] text-graphite">{label}</p>
+      <p className={cn("mt-2 text-[28px] font-[650] leading-none tracking-tight tabular-nums", tone === "risk" ? "text-risk" : tone === "warn" ? "text-warn" : "text-ink")}>{value}</p>
+      {hint && <p className="mt-2 text-[12.5px] text-graphite">{hint}</p>}
+    </>
+  );
+  const cls = "block rounded-xl border border-rule bg-white p-5 transition";
+  return href ? (
+    <Link href={href} className={cn(cls, "hover:border-ink/25 hover:shadow-[0_8px_24px_-16px_rgba(0,0,0,.25)]")}>
+      {body}
+    </Link>
+  ) : (
+    <div className={cls}>{body}</div>
+  );
+}
+
+export function PageHeader({ title, description, actions, crumbs }: { title: ReactNode; description?: ReactNode; actions?: ReactNode; crumbs?: { label: string; href?: string }[] }) {
   return (
-    <div className="rounded-[3px] border border-rule bg-chalk p-5">
-      <p className="text-[12.5px] text-graphite-light">{label}</p>
-      <p
-        className={cn(
-          "t-figure mt-3 text-[26px] leading-none",
-          accent ? accents[accent] : "text-ink",
+    <div className="mb-6 flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
+      <div className="min-w-0">
+        {crumbs && (
+          <nav className="mb-2 flex items-center gap-1.5 text-[12.5px] text-graphite">
+            {crumbs.map((c, i) => (
+              <span key={i} className="flex items-center gap-1.5">
+                {i > 0 && <span className="text-graphite-light">/</span>}
+                {c.href ? (
+                  <Link href={c.href} className="hover:text-ink">
+                    {c.label}
+                  </Link>
+                ) : (
+                  c.label
+                )}
+              </span>
+            ))}
+          </nav>
         )}
-      >
-        {value}
-      </p>
-      <div className="mt-3 flex items-baseline justify-between gap-3">
-        {sub && <p className="text-[12.5px] leading-snug text-graphite-light">{sub}</p>}
-        {trend && (
-          <span
-            className={cn(
-              "t-figure shrink-0 text-[12px]",
-              trend.dir === "up" ? "text-ok" : trend.dir === "down" ? "text-risk" : "text-graphite-light",
-            )}
-          >
-            {trend.dir === "up" ? "▲" : trend.dir === "down" ? "▼" : "—"} {trend.text}
-          </span>
-        )}
+        <h1 className="text-[24px] font-[700] tracking-tight text-ink md:text-[26px]">{title}</h1>
+        {description && <p className="mt-1 max-w-[70ch] text-[14px] text-graphite">{description}</p>}
       </div>
+      {actions && <div className="flex flex-wrap items-center gap-2">{actions}</div>}
     </div>
   );
 }
 
-const pillTones: Record<string, string> = {
-  "On track": "border-ok/30 bg-ok/10 text-ok",
-  Complete: "border-ok/30 bg-ok/10 text-ok",
-  Paid: "border-ok/30 bg-ok/10 text-ok",
-  Won: "border-ok/30 bg-ok/10 text-ok",
-  Certified: "border-ok/30 bg-ok/10 text-ok",
-  Full: "border-ok/30 bg-ok/10 text-ok",
-  Running: "border-info/30 bg-info/10 text-info",
-  Issued: "border-info/30 bg-info/10 text-info",
-  Delivery: "border-info/30 bg-info/10 text-info",
-  New: "border-info/30 bg-info/10 text-info",
-  Open: "border-rule bg-limestone text-graphite",
-  Draft: "border-rule bg-limestone text-graphite",
-  Closed: "border-rule bg-limestone text-graphite-light",
-  Watch: "border-warn/35 bg-warn/10 text-warn",
-  "Few seats": "border-warn/35 bg-warn/10 text-warn",
-  Qualifying: "border-warn/35 bg-warn/10 text-warn",
-  "Proposal sent": "border-warn/35 bg-warn/10 text-warn",
-  "At risk": "border-risk/30 bg-risk/10 text-risk",
-  Overdue: "border-risk/30 bg-risk/10 text-risk",
-};
-
-export function Pill({ children }: { children: string }) {
-  return (
-    <span
-      className={cn(
-        "inline-flex items-center whitespace-nowrap rounded-[2px] border px-2 py-[3px] text-[11.5px] leading-none",
-        pillTones[children] ?? "border-rule bg-limestone text-graphite",
-      )}
-      style={{ fontVariationSettings: '"wdth" 108, "wght" 580' }}
-    >
-      {children}
+export function Avatar({ name, src, size = 32 }: { name?: unknown; src?: unknown; size?: number }) {
+  return typeof src === "string" && src ? (
+    // eslint-disable-next-line @next/next/no-img-element
+    <img src={src} alt="" className="shrink-0 rounded-full object-cover" style={{ width: size, height: size }} />
+  ) : (
+    <span className="flex shrink-0 items-center justify-center rounded-full bg-ink text-white" style={{ width: size, height: size, fontSize: size * 0.38, fontWeight: 650 }}>
+      {initials(name)}
     </span>
   );
 }
 
-/** A horizontal progress rule — a measuring bar, not a rounded pill. */
-export function Bar({
-  value,
-  max = 100,
-  tone = "ink",
-  height = 4,
-}: {
-  value: number;
-  max?: number;
-  tone?: "ink" | "ok" | "warn" | "risk" | "brass";
-  height?: number;
-}) {
-  const pct = Math.max(0, Math.min(100, (value / max) * 100));
-  const tones = {
-    ink: "bg-ink",
-    ok: "bg-ok",
-    warn: "bg-warn",
-    risk: "bg-risk",
-    brass: "bg-brass",
-  };
+export function Empty({ title, text, action, icon }: { title: string; text?: string; action?: ReactNode; icon?: ReactNode }) {
   return (
-    <div className="w-full bg-limestone-dim" style={{ height }}>
-      <div className={cn("h-full", tones[tone])} style={{ width: `${pct}%` }} />
+    <div className="flex flex-col items-center justify-center px-6 py-16 text-center">
+      {icon && <div className="mb-4 flex size-12 items-center justify-center rounded-full bg-limestone text-graphite">{icon}</div>}
+      <p className="text-[15px] font-[650] text-ink">{title}</p>
+      {text && <p className="mt-1 max-w-sm text-[13.5px] text-graphite">{text}</p>}
+      {action && <div className="mt-5">{action}</div>}
     </div>
   );
 }
 
-/* ------------------------------------------------------------- tables --- */
-
-export function Table({ children, minWidth = 860 }: { children: ReactNode; minWidth?: number }) {
+export function Spinner({ label = "Loading…" }: { label?: string }) {
   return (
-    <div className="overflow-x-auto">
-      <table className="w-full border-collapse text-left" style={{ minWidth }}>
-        {children}
-      </table>
+    <div className="flex items-center justify-center gap-2 py-16 text-[14px] text-graphite">
+      <Loader2 className="size-4 animate-spin" /> {label}
     </div>
   );
 }
 
-export function Th({
-  children,
-  align = "left",
-  className,
-}: {
-  children?: ReactNode;
-  align?: "left" | "right";
-  className?: string;
-}) {
+export function Tabs<T extends string>({ tabs, value, onChange, counts }: { tabs: readonly T[]; value: T; onChange: (t: T) => void; counts?: Partial<Record<T, number>> }) {
   return (
-    <th
-      scope="col"
-      className={cn(
-        "whitespace-nowrap border-b border-rule px-5 py-3 text-[11.5px] text-graphite-light",
-        align === "right" && "text-right",
-        className,
-      )}
-      style={{ fontVariationSettings: '"wdth" 112, "wght" 600' }}
-    >
-      {children}
-    </th>
-  );
-}
-
-export function Td({
-  children,
-  align = "left",
-  mono,
-  strong,
-  className,
-}: {
-  children?: ReactNode;
-  align?: "left" | "right";
-  mono?: boolean;
-  strong?: boolean;
-  className?: string;
-}) {
-  return (
-    <td
-      className={cn(
-        "border-b border-rule px-5 py-3.5 text-[13.5px] align-middle",
-        align === "right" && "text-right",
-        mono && "t-figure",
-        strong ? "text-ink" : "text-graphite",
-        className,
-      )}
-      style={strong && !mono ? { fontVariationSettings: '"wdth" 98, "wght" 580' } : undefined}
-    >
-      {children}
-    </td>
-  );
-}
-
-/* ------------------------------------------------------------- charts --- */
-
-/** Stacked-free area + line chart, drawn by hand so it matches the palette. */
-export function AreaChart({
-  data,
-  height = 190,
-  valueKey = "certified",
-  compareKey,
-  format = (n: number) => String(n),
-}: {
-  data: { month: string; [k: string]: number | string }[];
-  height?: number;
-  valueKey?: string;
-  compareKey?: string;
-  format?: (n: number) => string;
-}) {
-  const w = 760;
-  const h = height;
-  const padB = 26;
-  const padT = 12;
-  const vals = data.map((d) => Number(d[valueKey]));
-  const cmp = compareKey ? data.map((d) => Number(d[compareKey])) : [];
-  const max = Math.max(...vals) * 1.12 || 1;
-  // the comparison series is an order of magnitude smaller, so it is plotted
-  // against its own axis and labelled on the right rather than flattened
-  const maxCmp = cmp.length ? Math.max(...cmp) * 1.12 : 1;
-  const x = (i: number) => (i / (data.length - 1)) * w;
-  const y = (v: number) => padT + (1 - v / max) * (h - padT - padB);
-  const yc = (v: number) => padT + (1 - v / maxCmp) * (h - padT - padB);
-
-  const line = (series: number[], scale: (v: number) => number = y) =>
-    series.map((v, i) => `${i === 0 ? "M" : "L"}${x(i).toFixed(1)},${scale(v).toFixed(1)}`).join(" ");
-  const area = `${line(vals)} L${w},${h - padB} L0,${h - padB} Z`;
-
-  return (
-    <svg viewBox={`0 0 ${w} ${h}`} className="w-full" role="img" aria-label="Certified value by month">
-      <defs>
-        <linearGradient id="areaFill" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stopColor="#1b5446" stopOpacity="0.26" />
-          <stop offset="100%" stopColor="#1b5446" stopOpacity="0.02" />
-        </linearGradient>
-      </defs>
-      {[0, 0.5, 1].map((t) => (
-        <line
+    <div className="no-scrollbar -mb-px flex gap-1 overflow-x-auto border-b border-rule">
+      {tabs.map((t) => (
+        <button
           key={t}
-          x1="0"
-          x2={w}
-          y1={padT + t * (h - padT - padB)}
-          y2={padT + t * (h - padT - padB)}
-          stroke="#d4d8d0"
-          strokeWidth="1"
-        />
-      ))}
-      <path d={area} fill="url(#areaFill)" />
-      {compareKey && (
-        <path d={line(cmp, yc)} fill="none" stroke="#a97b34" strokeWidth="1.5" strokeDasharray="4 3" />
-      )}
-      <path d={line(vals)} fill="none" stroke="#0f3b31" strokeWidth="2" />
-      {vals.map((v, i) => (
-        <circle key={i} cx={x(i)} cy={y(v)} r={i === vals.length - 1 ? 3.5 : 0} fill="#0f3b31" />
-      ))}
-      {data.map((d, i) => (
-        <text
-          key={d.month as string}
-          x={x(i)}
-          y={h - 8}
-          textAnchor={i === 0 ? "start" : i === data.length - 1 ? "end" : "middle"}
-          fontSize="10"
-          fill="#78857f"
-          fontFamily="JetBrains Mono Variable, monospace"
+          type="button"
+          onClick={() => onChange(t)}
+          className={cn(
+            "relative whitespace-nowrap px-3.5 py-2.5 text-[13.5px] font-[600] transition-colors",
+            value === t ? "text-ink" : "text-graphite hover:text-ink",
+          )}
         >
-          {d.month}
-        </text>
+          {t}
+          {counts?.[t] !== undefined && <span className="ml-1.5 rounded-full bg-limestone px-1.5 py-0.5 text-[11px] text-graphite">{counts[t]}</span>}
+          {value === t && <motion.span layoutId={`tab-${tabs.join("")}`} className="absolute inset-x-2 -bottom-px h-[2px] rounded-full bg-brass" />}
+        </button>
       ))}
-      <text x="0" y="10" fontSize="10" fill="#78857f" fontFamily="JetBrains Mono Variable, monospace">
-        {format(Math.round(max))}
-      </text>
-      {compareKey && (
-        <text
-          x={w}
-          y="10"
-          textAnchor="end"
-          fontSize="10"
-          fill="#a97b34"
-          fontFamily="JetBrains Mono Variable, monospace"
-        >
-          {format(Math.round(maxCmp))}
-        </text>
-      )}
-    </svg>
+    </div>
   );
 }
 
-/** Horizontal bars — used for stage distribution and utilisation. */
-export function BarRows({
-  rows,
-  format = (n: number) => String(n),
-  tone = "ink",
-}: {
-  rows: { label: string; value: number; note?: string }[];
-  format?: (n: number) => string;
-  tone?: "ink" | "brass" | "ok";
-}) {
-  const max = Math.max(...rows.map((r) => r.value)) || 1;
+/* ------------------------------------------------------------ overlays -- */
+
+export function Drawer({ open, onClose, title, subtitle, children, footer, width = "max-w-3xl" }: { open: boolean; onClose: () => void; title: ReactNode; subtitle?: ReactNode; children: ReactNode; footer?: ReactNode; width?: string }) {
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && onClose();
+    window.addEventListener("keydown", onKey);
+    document.body.style.overflow = "hidden";
+    return () => {
+      window.removeEventListener("keydown", onKey);
+      document.body.style.overflow = "";
+    };
+  }, [open, onClose]);
   return (
-    <ul className="space-y-3.5">
-      {rows.map((r) => (
-        <li key={r.label}>
-          <div className="flex items-baseline justify-between gap-4">
-            <span className="text-[13.5px] text-ink">{r.label}</span>
-            <span className="t-figure text-[12.5px] text-graphite">
-              {r.note ?? format(r.value)}
-            </span>
-          </div>
-          <div className="mt-2">
-            <Bar value={r.value} max={max} tone={tone} height={5} />
-          </div>
-        </li>
-      ))}
-    </ul>
+    <AnimatePresence>
+      {open && (
+        <div className="fixed inset-0 z-[80]">
+          <motion.div className="absolute inset-0 bg-ink/40 backdrop-blur-[2px]" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={onClose} />
+          <motion.aside
+            role="dialog"
+            aria-modal
+            className={cn("absolute inset-y-0 right-0 flex w-full flex-col bg-limestone shadow-2xl", width)}
+            initial={{ x: "100%" }}
+            animate={{ x: 0 }}
+            exit={{ x: "100%" }}
+            transition={{ type: "tween", duration: 0.32, ease: [0.16, 1, 0.3, 1] }}
+          >
+            <header className="flex items-start justify-between gap-4 border-b border-rule bg-white px-6 py-4">
+              <div className="min-w-0">
+                <h2 className="truncate text-[17px] font-[700] text-ink">{title}</h2>
+                {subtitle && <div className="mt-0.5 text-[13px] text-graphite">{subtitle}</div>}
+              </div>
+              <button type="button" onClick={onClose} aria-label="Close" className="rounded-lg p-1.5 text-graphite hover:bg-limestone hover:text-ink">
+                <X className="size-5" />
+              </button>
+            </header>
+            <div className="flex-1 overflow-y-auto">{children}</div>
+            {footer && <footer className="flex flex-wrap items-center justify-between gap-3 border-t border-rule bg-white px-6 py-3.5">{footer}</footer>}
+          </motion.aside>
+        </div>
+      )}
+    </AnimatePresence>
   );
 }
 
-/** Ring chart for a single proportion (seats filled, pipeline weighting). */
-export function Ring({
-  pct,
-  label,
-  caption,
-  size = 132,
-}: {
-  pct: number;
-  label: string;
-  caption?: string;
-  size?: number;
-}) {
-  const r = size / 2 - 9;
-  const c = 2 * Math.PI * r;
+export function Modal({ open, onClose, title, children, footer }: { open: boolean; onClose: () => void; title: ReactNode; children: ReactNode; footer?: ReactNode }) {
   return (
-    <div className="flex items-center gap-5">
-      <svg width={size} height={size} role="img" aria-label={`${label}: ${pct}%`}>
-        <circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke="#e5e8e1" strokeWidth="9" />
-        <circle
-          cx={size / 2}
-          cy={size / 2}
-          r={r}
-          fill="none"
-          stroke="#0f3b31"
-          strokeWidth="9"
-          strokeDasharray={`${(c * pct) / 100} ${c}`}
-          strokeLinecap="butt"
-          transform={`rotate(-90 ${size / 2} ${size / 2})`}
-        />
-        <text
-          x="50%"
-          y="50%"
-          textAnchor="middle"
-          dominantBaseline="central"
-          fontSize="22"
-          fill="#07211c"
-          fontFamily="JetBrains Mono Variable, monospace"
-        >
-          {pct}%
-        </text>
-      </svg>
-      <div>
-        <p className="text-[14px] text-ink" style={{ fontVariationSettings: '"wdth" 100, "wght" 600' }}>
-          {label}
-        </p>
-        {caption && <p className="mt-1.5 max-w-[24ch] text-[13px] leading-snug text-graphite-light">{caption}</p>}
+    <AnimatePresence>
+      {open && (
+        <div className="fixed inset-0 z-[90] flex items-center justify-center p-4">
+          <motion.div className="absolute inset-0 bg-ink/45" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={onClose} />
+          <motion.div
+            role="dialog"
+            aria-modal
+            className="relative w-full max-w-md rounded-2xl bg-white shadow-2xl"
+            initial={{ opacity: 0, scale: 0.96, y: 8 }}
+            animate={{ opacity: 1, scale: 1, y: 0 }}
+            exit={{ opacity: 0, scale: 0.96 }}
+            transition={{ duration: 0.18 }}
+          >
+            <div className="px-6 pb-2 pt-5">
+              <h2 className="text-[17px] font-[700] text-ink">{title}</h2>
+            </div>
+            <div className="px-6 pb-5 text-[14px] text-graphite">{children}</div>
+            {footer && <div className="flex justify-end gap-2 rounded-b-2xl border-t border-rule bg-limestone/60 px-6 py-3.5">{footer}</div>}
+          </motion.div>
+        </div>
+      )}
+    </AnimatePresence>
+  );
+}
+
+/* --------------------------------------------------- toasts & confirms -- */
+
+type Toast = { id: number; kind: "success" | "error" | "info"; text: string };
+type Confirm = { title: string; text: string; danger?: boolean; confirmLabel?: string; resolve: (ok: boolean) => void };
+
+const FeedbackCtx = createContext<{
+  toast: (text: string, kind?: Toast["kind"]) => void;
+  confirm: (o: Omit<Confirm, "resolve">) => Promise<boolean>;
+}>({ toast: () => {}, confirm: async () => false });
+
+export function FeedbackProvider({ children }: { children: ReactNode }) {
+  const [toasts, setToasts] = useState<Toast[]>([]);
+  const [pending, setPending] = useState<Confirm | null>(null);
+
+  const toast = useCallback((text: string, kind: Toast["kind"] = "success") => {
+    const id = Date.now() + Math.random();
+    setToasts((t) => [...t, { id, kind, text }]);
+    setTimeout(() => setToasts((t) => t.filter((x) => x.id !== id)), kind === "error" ? 7000 : 3500);
+  }, []);
+  const confirm = useCallback((o: Omit<Confirm, "resolve">) => new Promise<boolean>((resolve) => setPending({ ...o, resolve })), []);
+  const close = (ok: boolean) => {
+    pending?.resolve(ok);
+    setPending(null);
+  };
+
+  return (
+    <FeedbackCtx.Provider value={{ toast, confirm }}>
+      {children}
+      <div className="pointer-events-none fixed bottom-5 left-1/2 z-[100] flex w-full max-w-md -translate-x-1/2 flex-col gap-2 px-4">
+        <AnimatePresence>
+          {toasts.map((t) => (
+            <motion.div
+              key={t.id}
+              initial={{ opacity: 0, y: 12 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: 8 }}
+              className="pointer-events-auto flex items-start gap-3 rounded-xl bg-ink px-4 py-3 text-[14px] text-white shadow-xl"
+            >
+              {t.kind === "success" ? <CheckCircle2 className="mt-0.5 size-4 shrink-0 text-brass-bright" /> : t.kind === "error" ? <AlertTriangle className="mt-0.5 size-4 shrink-0 text-[#f0a093]" /> : <Info className="mt-0.5 size-4 shrink-0 text-white/70" />}
+              <span>{t.text}</span>
+            </motion.div>
+          ))}
+        </AnimatePresence>
       </div>
+      <Modal
+        open={Boolean(pending)}
+        onClose={() => close(false)}
+        title={pending?.title}
+        footer={
+          <>
+            <Btn variant="secondary" onClick={() => close(false)}>
+              Cancel
+            </Btn>
+            <Btn variant={pending?.danger ? "danger" : "primary"} onClick={() => close(true)}>
+              {pending?.confirmLabel ?? "Confirm"}
+            </Btn>
+          </>
+        }
+      >
+        {pending?.text}
+      </Modal>
+    </FeedbackCtx.Provider>
+  );
+}
+
+export const useFeedback = () => useContext(FeedbackCtx);
+
+/** Small horizontal progress bar. */
+export function Progress({ value, tone }: { value: number; tone?: "ok" | "warn" | "risk" }) {
+  const v = Math.max(0, Math.min(100, value || 0));
+  return (
+    <div className="flex items-center gap-2">
+      <div className="h-1.5 w-20 overflow-hidden rounded-full bg-limestone-dim">
+        <div className={cn("h-full rounded-full", tone === "risk" ? "bg-risk" : tone === "warn" ? "bg-warn" : "bg-ink")} style={{ width: `${v}%` }} />
+      </div>
+      <span className="text-[12.5px] tabular-nums text-graphite">{Math.round(v)}%</span>
     </div>
   );
 }

@@ -4,13 +4,15 @@ import { AnimatePresence, motion } from "framer-motion";
 import { Search, X } from "lucide-react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useMemo } from "react";
-import { courseCategories, courses, type CourseCategory, type Level } from "@/data/samprecData";
+import { courseCategories, type CourseCategory, type Level } from "@/data/samprecData";
+import { useAcademy } from "./AcademyData";
 import { CourseCard } from "./CourseCard";
 import { cn } from "@/lib/utils";
 
 const levels: Level[] = ["Foundation", "Intermediate", "Advanced"];
 
 export function CourseCatalog() {
+  const { courses } = useAcademy();
   const router = useRouter();
   const params = useSearchParams();
   const q = params.get("q") ?? "";
@@ -32,7 +34,7 @@ export function CourseCatalog() {
         (!level || c.level === level) &&
         (!t || [c.code, c.title, c.summary, c.description, c.audience, ...c.modules.flatMap((m) => [m.title, ...m.points])].join(" ").toLowerCase().includes(t)),
     );
-  }, [q, cat, level]);
+  }, [courses, q, cat, level]);
 
   const active = Boolean(q || cat || level);
 
@@ -68,7 +70,7 @@ export function CourseCatalog() {
             <legend className="t-label text-graphite-light">Level</legend>
             <div className="mt-3 flex flex-wrap gap-2">
               {levels.map((l) => (
-                <button key={l} type="button" onClick={() => update("level", level === l ? null : l)} aria-pressed={level === l} className={cn("rounded-[2px] px-3 py-1.5 text-sm ring-1", level === l ? "bg-brass font-semibold text-ink ring-brass" : "bg-white ring-rule hover:ring-ink/40")}>
+                <button key={l} type="button" onClick={() => update("level", level === l ? null : l)} aria-pressed={level === l} className={cn("rounded-[2px] px-3 py-1.5 text-sm ring-1", level === l ? "bg-brass font-semibold text-white ring-brass" : "bg-white ring-rule hover:ring-ink/40")}>
                   {l}
                 </button>
               ))}

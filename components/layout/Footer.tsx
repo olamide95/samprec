@@ -3,6 +3,8 @@ import Link from "next/link";
 import { company, offices, services, telHref } from "@/data/samprecData";
 import { Newsletter } from "@/components/forms/Newsletter";
 import { Label, Measure } from "@/components/ui/kit";
+import { affiliations } from "@/components/home/TrustStrip";
+import type { SiteSettings } from "@/lib/cms/types";
 
 const columns: { title: string; links: [string, string][] }[] = [
   {
@@ -13,6 +15,7 @@ const columns: { title: string; links: [string, string][] }[] = [
       ["Leadership", "/about#leadership"],
       ["Projects", "/projects"],
       ["Insights", "/insights"],
+      ["Careers", "/careers"],
       ["Contact", "/contact"],
     ],
   },
@@ -38,7 +41,12 @@ const columns: { title: string; links: [string, string][] }[] = [
   },
 ];
 
-export function Footer() {
+export function Footer({ settings }: { settings?: SiteSettings }) {
+  const socials = [
+    ["LinkedIn", settings?.linkedin],
+    ["Instagram", settings?.instagram],
+    ["X", settings?.x],
+  ].filter(([, u]) => u) as [string, string][];
   const year = new Date().getFullYear();
 
   return (
@@ -103,7 +111,7 @@ export function Footer() {
         <div className="grid gap-x-12 gap-y-9 py-12 md:grid-cols-12">
           {offices.map((o) => (
             <div key={o.id} className="md:col-span-4">
-              <p className="text-[15px] text-white" style={{ fontVariationSettings: '"wdth" 98, "wght" 580' }}>
+              <p className="text-[15px] text-white" style={{ fontWeight: 580 }}>
                 {o.name}
               </p>
               <p className="mt-2 max-w-[34ch] text-[14px] leading-snug">{o.address}</p>
@@ -117,7 +125,7 @@ export function Footer() {
             </div>
           ))}
           <div className="md:col-span-4">
-            <p className="text-[15px] text-white" style={{ fontVariationSettings: '"wdth" 98, "wght" 580' }}>
+            <p className="text-[15px] text-white" style={{ fontWeight: 580 }}>
               General enquiries
             </p>
             <a
@@ -132,14 +140,32 @@ export function Footer() {
 
         <Measure dark />
 
+        <ul className="flex flex-wrap items-center gap-x-8 gap-y-4 py-8" aria-label="Professional bodies">
+          {affiliations.map((a) => (
+            <li key={a.code} className="flex items-center gap-3" title={a.name}>
+              <span className="flex size-10 items-center justify-center rounded-full bg-white p-1">
+                <Image src={a.logo} alt={a.name} width={36} height={36} className="size-8 object-contain" />
+              </span>
+              <span className="text-[12.5px] text-white/60">{a.code}</span>
+            </li>
+          ))}
+        </ul>
+
+        <Measure dark />
+
         <div className="flex flex-col gap-3 py-7 text-[13px] md:flex-row md:items-center md:justify-between">
           <p>
             © {year} {company.name}. All rights reserved.
           </p>
           <div className="flex flex-wrap items-center gap-x-6 gap-y-2">
             <Link href="/dashboard" className="transition-colors hover:text-white">
-              Staff dashboard
+              Staff sign-in
             </Link>
+            {socials.map(([label, url]) => (
+              <a key={label} href={url} target="_blank" rel="noopener noreferrer" className="transition-colors hover:text-white">
+                {label}
+              </a>
+            ))}
             <Link href="/sitemap.xml" className="transition-colors hover:text-white">
               Sitemap
             </Link>
