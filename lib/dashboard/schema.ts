@@ -13,6 +13,7 @@ export type FieldType =
   | "tags"
   | "boolean"
   | "image"
+  | "video"
   | "gallery"
   | "slug"
   | "email"
@@ -45,7 +46,7 @@ export interface FieldDef {
   when?: (v: Record<string, unknown>) => boolean;
 }
 
-export type ColumnType = "text" | "badge" | "date" | "money" | "image" | "bool" | "ref" | "percent" | "tags" | "ago";
+export type ColumnType = "text" | "badge" | "date" | "money" | "image" | "bool" | "ref" | "percent" | "tags" | "ago" | "video";
 
 export interface ColumnDef {
   key: string;

@@ -427,6 +427,7 @@ export const registry: CollectionDef[] = [
     imageField: "image",
     fields: [
       { key: "image", label: "Background photograph", type: "image", help: "Landscape, at least 2400px wide." },
+      { key: "video", label: "Background video (optional)", type: "video", help: "A short, silent loop (10–20 seconds, MP4 under 20 MB) that plays behind the headline. The photograph shows while it loads, and to visitors who prefer less motion. YouTube links can’t play in the background — upload the file." },
       { key: "kicker", label: "Small heading", type: "text", required: true, placeholder: "Samprec Digitals" },
       { key: "title", label: "Headline", type: "text", required: true, placeholder: "Software for the way *construction actually runs.*" },
       { key: "text", label: "Supporting line", type: "textarea", rows: 2 },
@@ -474,6 +475,7 @@ export const registry: CollectionDef[] = [
       { key: "narrative", label: "Story", type: "paragraphs", help: "Each box is one paragraph on the project page.", tab: "Story" },
       { key: "image", label: "Cover photograph", type: "image", tab: "Media" },
       { key: "gallery", label: "Gallery", type: "gallery", tab: "Media" },
+      { key: "video", label: "Project video", type: "video", tab: "Media", help: "Upload a video, or paste a YouTube or Vimeo link. Shown on the project page under the story." },
       { key: "client", label: "Client", type: "text", half: true, tab: "Facts" },
       { key: "role", label: "Our role", type: "text", half: true, tab: "Facts" },
       { key: "location", label: "Location", type: "text", half: true, tab: "Facts" },
@@ -526,7 +528,8 @@ export const registry: CollectionDef[] = [
     subtitleField: "organisation",
     imageField: "photo",
     fields: [
-      { key: "quote", label: "Quote", type: "textarea", rows: 4, required: true },
+      { key: "quote", label: "Quote", type: "textarea", rows: 4, help: "Add a written quote, a video, or both." },
+      { key: "video", label: "Video testimonial (optional)", type: "video", help: "Upload the client’s video, or paste a YouTube or Vimeo link. Only publish videos the client has approved." },
       { key: "name", label: "Name", type: "text", required: true, half: true },
       { key: "role", label: "Role", type: "text", half: true },
       { key: "organisation", label: "Organisation", type: "text", half: true },
@@ -538,6 +541,7 @@ export const registry: CollectionDef[] = [
       { key: "name", label: "Name" },
       { key: "organisation", label: "Organisation" },
       { key: "quote", label: "Quote" },
+      { key: "video", label: "Video", type: "video" },
       { key: "published", label: "Live", type: "bool" },
     ],
     sort: { key: "order", dir: "asc" },

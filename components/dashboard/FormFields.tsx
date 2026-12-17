@@ -1,6 +1,8 @@
 "use client";
 
-import { ArrowDown, ArrowUp, Bold, Eye, FileText, Heading2, ImagePlus, Italic, Link2, List, Loader2, Pencil, Plus, Trash2, Upload, X } from "lucide-react";
+import { ArrowDown, ArrowUp, Bold, Eye, FileText, Film, Heading2, ImagePlus, Italic, Link2, List, Loader2, Pencil, Plus, Trash2, Upload, X } from "lucide-react";
+import { VideoPlayer } from "@/components/ui/VideoPlayer";
+import { VIDEO_MAX_MB, VIDEO_TYPES, videoSource } from "@/lib/video";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Markdown } from "@/components/ui/Markdown";
 import { privateFileUrl, uploadPublic, useCollection } from "@/lib/dashboard/data";
@@ -118,6 +120,8 @@ export function FieldInput({ field, value, onChange, all, folder, readOnly }: { 
       );
     case "image":
       return <ImageInput value={str} onChange={onChange} folder={folder} />;
+    case "video":
+      return <VideoInput value={str} onChange={onChange} folder={folder} />;
     case "gallery":
       return <GalleryInput value={Array.isArray(value) ? (value as string[]) : []} onChange={onChange} folder={folder} />;
     case "slug":
@@ -305,6 +309,68 @@ function ImageInput({ value, onChange, folder }: { value: string; onChange: (v: 
         <input className={cn(inputCls, "h-8 text-[12.5px]")} placeholder="…or paste an image URL" value={value} onChange={(e) => onChange(e.target.value)} />
         <input ref={input} type="file" accept="image/*" className="hidden" onChange={(e) => upload(e.target.files?.[0])} />
       </div>
+    </div>
+  );
+}
+
+/** Upload a video (MP4, WebM or MOV) to the website's storage, or paste a YouTube / Vimeo link. */
+function VideoInput({ value, onChange, folder }: { value: string; onChange: (v: unknown) => void; folder: string }) {
+  const { toast } = useFeedback();
+  const [pct, setPct] = useState<number | null>(null);
+  const input = useRef<HTMLInputElement>(null);
+  const upload = async (file?: File) => {
+    if (!file) return;
+    if (!VIDEO_TYPES.includes(file.type)) return toast("Use an MP4, WebM or MOV video.", "error");
+    if (file.size > VIDEO_MAX_MB * 1024 * 1024) return toast(`Videos must be under ${VIDEO_MAX_MB} MB. Upload a longer one to YouTube and paste its link instead.`, "error");
+    try {
+      setPct(0);
+      onChange(await uploadPublic(`${folder}/videos`, file, setPct));
+    } catch (e) {
+      toast(`Upload failed: ${(e as Error).message}`, "error");
+    } finally {
+      setPct(null);
+    }
+  };
+  const bad = value && !videoSource(value);
+  return (
+    <div
+      className="space-y-2"
+      onDragOver={(e) => e.preventDefault()}
+      onDrop={(e) => {
+        e.preventDefault();
+        upload(e.dataTransfer.files?.[0]);
+      }}
+    >
+      {value && !bad ? (
+        <VideoPlayer url={value} className="max-w-md" />
+      ) : (
+        <div className="flex h-24 max-w-md items-center justify-center rounded-lg border border-dashed border-rule bg-white text-[13px] text-graphite">
+          <Film className="mr-2 size-5 text-graphite-light" /> Drop a video here
+        </div>
+      )}
+      {pct !== null && (
+        <div className="max-w-md">
+          <div className="h-1.5 overflow-hidden rounded-full bg-limestone">
+            <div className="h-full bg-brass transition-all" style={{ width: `${pct}%` }} />
+          </div>
+          <p className="mt-1 flex items-center text-[12px] text-graphite">
+            <Loader2 className="mr-1 size-3.5 animate-spin" /> Uploading… {pct}% — keep this window open
+          </p>
+        </div>
+      )}
+      <div className="flex flex-wrap gap-2">
+        <button type="button" disabled={pct !== null} onClick={() => input.current?.click()} className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-rule bg-white px-3 text-[13px] font-[600] hover:bg-limestone disabled:opacity-50">
+          <Upload className="size-3.5" /> {value ? "Replace video" : "Upload video"}
+        </button>
+        {value && (
+          <button type="button" onClick={() => onChange(null)} className="inline-flex h-8 items-center gap-1.5 rounded-lg px-3 text-[13px] font-[600] text-risk hover:bg-risk/5">
+            <Trash2 className="size-3.5" /> Remove
+          </button>
+        )}
+      </div>
+      <input className={cn(inputCls, "h-8 max-w-md text-[12.5px]")} placeholder="…or paste a YouTube or Vimeo link" value={value} onChange={(e) => onChange(e.target.value.trim())} />
+      {bad ? <p className="text-[12px] text-risk">That doesn’t look like a video link. Paste a YouTube, Vimeo or video file link.</p> : null}
+      <input ref={input} type="file" accept="video/mp4,video/webm,video/quicktime,.mp4,.webm,.mov" className="hidden" onChange={(e) => upload(e.target.files?.[0])} />
     </div>
   );
 }

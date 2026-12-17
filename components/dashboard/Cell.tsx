@@ -1,6 +1,6 @@
 "use client";
 
-import { Check, Minus } from "lucide-react";
+import { Check, Film, Minus } from "lucide-react";
 import type { Row } from "@/lib/dashboard/data";
 import { ago, daysUntil, naira, shortDate } from "@/lib/dashboard/format";
 import type { ColumnDef } from "@/lib/dashboard/schema";
@@ -43,6 +43,8 @@ export function Cell({ col, row, lookup, titleKey }: { col: ColumnDef; row: Row;
       ) : (
         <Avatar name={row[titleKey ?? "name"] ?? row.title} size={36} />
       );
+    case "video":
+      return typeof v === "string" && v ? <Film className="size-4 text-ok" aria-label="Has video" /> : <Minus className="size-4 text-graphite-light" />;
     case "ref":
       return <span className="truncate">{refLabel(lookup, col.ref!.collection, v, col.ref!.label, col.ref!.value) || <span className="text-graphite-light">—</span>}</span>;
     case "tags":

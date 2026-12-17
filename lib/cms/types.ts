@@ -18,6 +18,8 @@ export interface Slide extends Publishable {
   title: string;
   text: string;
   image?: string;
+  /** Uploaded video file; plays silently behind the slide instead of the photograph. */
+  video?: string;
   /** Registry key from data/imagery.ts, used when no uploaded image. */
   imageKey?: string;
   ctaLabel?: string;
@@ -30,6 +32,8 @@ export interface Project extends Omit<SeedProject, "sector" | "city">, Publishab
   status?: "Completed" | "Ongoing";
   year?: string;
   gallery?: string[];
+  /** Uploaded video or YouTube / Vimeo link, shown on the project page. */
+  video?: string;
 }
 
 export interface Article extends Publishable {
@@ -47,7 +51,10 @@ export interface Article extends Publishable {
 }
 
 export interface Testimonial extends Publishable {
+  /** Written quote; may be blank when the testimonial is a video. */
   quote: string;
+  /** Uploaded video or YouTube / Vimeo link. */
+  video?: string;
   name: string;
   role?: string;
   organisation?: string;

@@ -7,6 +7,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { Figure } from "@/components/ui/Figure";
 import { richSegments } from "@/components/ui/Rich";
 import { imagery, type ImageKey } from "@/data/imagery";
+import { isVideoFile } from "@/lib/video";
 import type { Slide } from "@/lib/cms/types";
 import { cn } from "@/lib/utils";
 
@@ -103,6 +104,10 @@ export function HeroCarousel({ slides }: { slides: Slide[] }) {
               transition={{ duration: (DURATION + 2000) / 1000, ease: "linear" }}
             >
               <Figure slot={key} src={s.image} className="size-full" priority={i === 0} sizes="100vw" />
+              {/* Background video: only the slide on screen loads it; the photograph shows until it can play. */}
+              {on && !reduce && isVideoFile(s.video) ? (
+                <BackgroundVideo key={s.video} src={s.video!} />
+              ) : null}
             </motion.div>
           </motion.div>
         );
@@ -238,5 +243,29 @@ export function HeroCarousel({ slides }: { slides: Slide[] }) {
         </div>
       </div>
     </section>
+  );
+}
+
+/** Silent looping hero video. Fades in once it is actually playing — also when it started before the page finished loading. */
+function BackgroundVideo({ src }: { src: string }) {
+  const ref = useRef<HTMLVideoElement>(null);
+  const [shown, setShown] = useState(false);
+  useEffect(() => {
+    const v = ref.current;
+    if (v && !v.paused && v.readyState >= 2) setShown(true);
+  }, []);
+  return (
+    <video
+      ref={ref}
+      src={src}
+      autoPlay
+      muted
+      loop
+      playsInline
+      preload="auto"
+      aria-hidden
+      onPlaying={() => setShown(true)}
+      className={`absolute inset-0 size-full object-cover transition-opacity duration-1000 ${shown ? "opacity-100" : "opacity-0"}`}
+    />
   );
 }

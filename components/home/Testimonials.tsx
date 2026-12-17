@@ -4,6 +4,7 @@ import { AnimatePresence, motion } from "framer-motion";
 import { ArrowLeft, ArrowRight } from "lucide-react";
 import { useEffect, useState } from "react";
 import { Label } from "@/components/ui/kit";
+import { VideoPlayer } from "@/components/ui/VideoPlayer";
 import type { Testimonial } from "@/lib/cms/types";
 import { cn } from "@/lib/utils";
 
@@ -12,11 +13,13 @@ export function Testimonials({ items, dark = true }: { items: Testimonial[]; dar
   const [paused, setPaused] = useState(false);
   const n = items.length;
 
+  // A video testimonial stays on screen until the visitor moves on — it never rotates away mid-play.
+  const hasVideo = Boolean(items[i]?.video);
   useEffect(() => {
-    if (n < 2 || paused) return;
+    if (n < 2 || paused || hasVideo) return;
     const t = setTimeout(() => setI((x) => (x + 1) % n), 9000);
     return () => clearTimeout(t);
-  }, [i, n, paused]);
+  }, [i, n, paused, hasVideo]);
 
   if (!n) return null;
   const t = items[i];
@@ -68,8 +71,13 @@ export function Testimonials({ items, dark = true }: { items: Testimonial[]; dar
               exit={{ opacity: 0, y: -16 }}
               transition={{ duration: 0.7, ease: [0.16, 1, 0.3, 1] }}
             >
-              <span aria-hidden className="t-display block h-10 text-[96px] leading-none text-brass-bright">“</span>
-              <blockquote className="t-title mt-4 text-[clamp(24px,2.9vw,42px)] leading-[1.25]">{t.quote}</blockquote>
+              {t.video ? <VideoPlayer url={t.video} title={`${t.name}${t.organisation ? `, ${t.organisation}` : ""}`} className="mb-10 max-w-3xl" /> : null}
+              {t.quote?.trim() ? (
+                <>
+                  <span aria-hidden className="t-display block h-10 text-[96px] leading-none text-brass-bright">“</span>
+                  <blockquote className={cn("t-title mt-4 leading-[1.25]", t.video ? "text-[clamp(20px,2vw,28px)]" : "text-[clamp(24px,2.9vw,42px)]")}>{t.quote}</blockquote>
+                </>
+              ) : null}
               <figcaption className="mt-10 flex items-center gap-4">
                 {t.photo ? (
                   // eslint-disable-next-line @next/next/no-img-element
