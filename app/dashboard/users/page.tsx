@@ -7,13 +7,13 @@ import { can, roleHelp, roleLabels, useAuth, type Role } from "@/lib/dashboard/a
 import { logActivity, patchRecord, useCollection } from "@/lib/dashboard/data";
 import { ago } from "@/lib/dashboard/format";
 
-const ROLES: Role[] = ["admin", "editor", "operations", "academy", "viewer", "pending"];
+const ROLES: Role[] = ["admin", "editor", "operations", "academy", "hr", "viewer", "staff", "pending"];
 
 export default function UsersPage() {
   const { profile } = useAuth();
   const { toast, confirm } = useFeedback();
   const { rows, loading, error } = useCollection(profile?.role === "admin" ? "users" : null);
-  const { rows: activity } = useCollection(can(profile?.role, ["editor", "operations", "academy", "viewer"]) ? "activity" : null);
+  const { rows: activity } = useCollection(can(profile?.role, ["editor", "operations", "academy", "hr", "viewer"]) ? "activity" : null);
 
   if (profile?.role !== "admin") return <Empty icon={<ShieldCheck className="size-5" />} title="Administrators only" text="Ask an administrator to change roles." />;
 
@@ -36,10 +36,10 @@ export default function UsersPage() {
       <PageHeader
         crumbs={[{ label: "Settings" }, { label: "Users & roles" }]}
         title="Users & roles"
-        description="Colleagues create their own account at /dashboard/login → Request access. Approve them here by giving them a role."
+        description="Colleagues create their own account at /dashboard/login → Request access. Approve them here by giving them a role. Use “Staff member” for employees who only need their own workspace — their sign-in email must match their email in People."
       />
 
-      <div className="mb-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
+      <div className="mb-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
         {ROLES.filter((r) => r !== "pending").map((r) => (
           <div key={r} className="rounded-xl border border-rule bg-white p-4">
             <p className="text-[13px] font-[650] text-ink">{roleLabels[r]}</p>

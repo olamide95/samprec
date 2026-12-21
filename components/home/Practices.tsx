@@ -7,8 +7,8 @@ import type { ImageKey } from "@/data/imagery";
 
 const practices: { name: string; line: string; points: string[]; href: string; image: ImageKey }[] = [
   {
-    name: "Consultants",
-    line: "Cost, programme and finance advice for capital projects.",
+    name: "Advisory",
+    line: "Quantity surveying, cost and project advisory for capital projects.",
     points: ["Quantity surveying", "Project management", "PPP advisory"],
     href: "/services",
     image: "measuring",

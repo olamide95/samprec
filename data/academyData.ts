@@ -40,6 +40,8 @@ export interface Course {
   duration?: string;
   mode?: string;
   feeNaira?: number;
+  /** Prices for other countries, set in the dashboard (Courses › Pricing). */
+  prices?: { country: string; currency: string; amount: number }[];
   /** True when the outline is still being finalised. */
   outlinePending?: boolean;
 }

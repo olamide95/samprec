@@ -10,7 +10,7 @@ import { buildMailto, cn, submitForm } from "@/lib/utils";
 
 /* -------------------------------------------------------------- Options -- */
 
-const sectors = ["Healthcare", "Hospitality", "Residential", "Commercial / Office", "Education", "Public Infrastructure", "Industrial", "Other"] as const;
+const sectors = ["Hospitality", "Oil & Gas", "Commercial / Office", "Healthcare", "Residential", "Education", "Public Infrastructure", "Industrial", "Other"] as const;
 const clientKinds = ["Private developer", "Government / MDA", "Agency", "Financial institution", "Private builder", "Donor agency"] as const;
 const scales = [
   { id: "s", label: "Small", hint: "Single building, under 2,000 m²", weight: 1 },
@@ -64,7 +64,7 @@ function estimate(f: FormState) {
   const scaleW = scales.find((s) => s.id === f.scale)?.weight ?? 0;
   const consultancy = f.services.filter((s) => services.some((x) => x.id === s));
   const stagesCovered = Array.from(new Set(consultancy.flatMap((id) => services.find((s) => s.id === id)?.lifecycleStages ?? []).filter((i) => i >= f.stage))).sort();
-  const complexSector = ["Healthcare", "Public Infrastructure", "Industrial", "Hospitality"].includes(f.sector) ? 1 : 0;
+  const complexSector = ["Healthcare", "Public Infrastructure", "Industrial", "Hospitality", "Oil & Gas"].includes(f.sector) ? 1 : 0;
   const score = scaleW * 2 + consultancy.length + complexSector + (stagesCovered.length >= 4 ? 1 : 0);
   const band = score >= 10 ? "High" : score >= 6 ? "Moderate" : score > 0 ? "Standard" : "—";
   const team =

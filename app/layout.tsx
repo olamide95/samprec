@@ -35,9 +35,8 @@ const jsonLd = {
   telephone: company.primaryPhone,
   address: {
     "@type": "PostalAddress",
-    streetAddress: "Plot 22 I.T. Igbani, Utako",
+    streetAddress: "Plot 22, I.T. Igbani Street, Jabi District",
     addressLocality: "Abuja",
-    postalCode: "900108",
     addressRegion: "FCT",
     addressCountry: "NG",
   },

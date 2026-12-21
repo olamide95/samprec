@@ -1,13 +1,14 @@
 "use client";
 
-import { DatabaseZap, Plus, Trash2 } from "lucide-react";
+import { Building2, DatabaseZap, Plus, Trash2 } from "lucide-react";
 import { useEffect, useState } from "react";
 import { friendly } from "@/components/dashboard/RecordEditor";
 import { Btn, Card, Empty, PageHeader, Spinner, inputCls, useFeedback } from "@/components/dashboard/ui";
 import { can, useAuth } from "@/lib/dashboard/auth";
 import { batchWrite, logActivity, revalidateSite, saveRecord, useCollection, useDocument } from "@/lib/dashboard/data";
 import * as seed from "@/lib/cms/seed";
-import type { Stat } from "@/lib/cms/types";
+import type { OfficeContact, Stat } from "@/lib/cms/types";
+import { offices as baseOffices } from "@/data/samprecData";
 
 const SEEDABLE: { collection: string; label: string; rows: { id?: string }[] }[] = [
   { collection: "slides", label: "Home carousel slides", rows: seed.slides },
@@ -38,11 +39,15 @@ export default function SettingsPage() {
   const [stats, setStats] = useState<Stat[]>(seed.settings.stats);
   const [saving, setSaving] = useState(false);
   const [importing, setImporting] = useState(false);
+  const [loadingPortfolio, setLoadingPortfolio] = useState(false);
+  const [officeContacts, setOfficeContacts] = useState<OfficeContact[]>([]);
 
   useEffect(() => {
     if (loading) return;
     setF({ ...(data ?? {}) });
     setStats(((data?.stats as Stat[] | undefined) ?? seed.settings.stats).map((s) => ({ ...s })));
+    const saved = (data?.offices as OfficeContact[] | undefined) ?? [];
+    setOfficeContacts(baseOffices.map((o) => ({ id: o.id, phones: o.phones, email: o.email, ...(saved.find((x) => x.id === o.id) ?? {}) })));
   }, [data, loading]);
 
   if (!can(profile?.role, ["editor"])) return <Empty title="Editors only" text="Ask an administrator for the website editor role." />;
@@ -51,7 +56,7 @@ export default function SettingsPage() {
   const save = async () => {
     setSaving(true);
     try {
-      await saveRecord("settings", { ...f, stats: stats.filter((s) => s.value && s.label) }, "site");
+      await saveRecord("settings", { ...f, stats: stats.filter((s) => s.value && s.label), offices: officeContacts }, "site");
       revalidateSite("settings");
       logActivity("updated", "site settings");
       toast("Site settings saved.");
@@ -83,6 +88,30 @@ export default function SettingsPage() {
       setImporting(false);
     }
   };
+
+  /** Puts the 2026 project portfolio and client logos on the website and hides the older project write-ups. */
+  const loadPortfolio = async () => {
+    if (!(await confirm({ title: "Load the new project portfolio?", text: `This publishes ${seed.projects.length} projects (Harvard Continental, DoubleTree Minna, the two Oki-Oziengbe buildings and DBN headquarters) and ${seed.clients.length} client logos, and hides the three older project write-ups. Projects you created yourself are not touched.`, confirmLabel: "Load portfolio" }))) return;
+    setLoadingPortfolio(true);
+    try {
+      await batchWrite([
+        ...seed.projects.map((r) => ({ collection: "projects", id: String(r.id), data: r as unknown as Record<string, unknown> })),
+        ...seed.clients.map((r) => ({ collection: "clients", id: String(r.id), data: r as unknown as Record<string, unknown> })),
+        ...seed.retiredProjectIds.map((id) => ({ collection: "projects", id, data: { published: false } })),
+      ]);
+      await saveRecord("settings", { cmsLive: true }, "site");
+      revalidateSite("projects");
+      revalidateSite("clients");
+      logActivity("loaded", "project portfolio", `${seed.projects.length} projects, ${seed.clients.length} clients`);
+      toast("Portfolio loaded — the new projects and logos are live.");
+    } catch (e) {
+      toast(friendly(e), "error");
+    } finally {
+      setLoadingPortfolio(false);
+    }
+  };
+
+  const setOffice = (id: string, patch: Partial<OfficeContact>) => setOfficeContacts((list) => list.map((o) => (o.id === id ? { ...o, ...patch } : o)));
 
   const text = (k: string, label: string, placeholder?: string) => (
     <label className="block">
@@ -134,6 +163,53 @@ export default function SettingsPage() {
         </div>
       </Card>
 
+      <Card className="mb-6" title="Project portfolio">
+        <div className="flex flex-col gap-4 md:flex-row md:items-center">
+          <div className="flex size-11 shrink-0 items-center justify-center rounded-lg bg-limestone">
+            <Building2 className="size-5 text-brass" />
+          </div>
+          <p className="flex-1 text-[13.5px] text-graphite">
+            Publishes the {seed.projects.length} projects from the 2026 portfolio with their photographs, and the {seed.clients.length} client logos. Run it once; edit the projects in <b className="text-ink">Website › Projects</b> afterwards.
+          </p>
+          <Btn variant="copper" loading={loadingPortfolio} onClick={loadPortfolio}>
+            Load new portfolio
+          </Btn>
+        </div>
+      </Card>
+
+      <Card className="mb-6" title="Offices & contact people" action={<span className="text-[12px] text-graphite">Shown on the Contact page, one tab per country</span>}>
+        <div className="grid gap-5 lg:grid-cols-3">
+          {officeContacts.map((o) => {
+            const base = baseOffices.find((b) => b.id === o.id)!;
+            return (
+              <div key={o.id} className="rounded-lg border border-rule p-4">
+                <p className="text-[13.5px] font-[700] text-ink">{base.name}</p>
+                <p className="mb-3 text-[12px] text-graphite">{base.city}, {base.country}</p>
+                <div className="space-y-3">
+                  <label className="block">
+                    <span className="mb-1 block text-[12px] font-[650] text-ink">Contact person</span>
+                    <input className={inputCls} value={o.contactName ?? ""} placeholder="Full name" onChange={(e) => setOffice(o.id, { contactName: e.target.value })} />
+                  </label>
+                  <label className="block">
+                    <span className="mb-1 block text-[12px] font-[650] text-ink">Title</span>
+                    <input className={inputCls} value={o.contactTitle ?? ""} placeholder="e.g. Country Lead, MNIQS" onChange={(e) => setOffice(o.id, { contactTitle: e.target.value })} />
+                  </label>
+                  <label className="block">
+                    <span className="mb-1 block text-[12px] font-[650] text-ink">Phones (comma-separated)</span>
+                    <input className={inputCls} value={(o.phones ?? []).join(", ")} onChange={(e) => setOffice(o.id, { phones: e.target.value.split(",").map((x) => x.trim()) })} />
+                  </label>
+                  <label className="block">
+                    <span className="mb-1 block text-[12px] font-[650] text-ink">Email</span>
+                    <input className={inputCls} value={o.email ?? ""} onChange={(e) => setOffice(o.id, { email: e.target.value })} />
+                  </label>
+                </div>
+              </div>
+            );
+          })}
+        </div>
+        <p className="mt-3 text-[12px] text-graphite">Leave the contact person empty to show the office without a name. Press <b>Save settings</b> to publish.</p>
+      </Card>
+
       <div className="grid gap-6 lg:grid-cols-2">
         <Card title="Home page figures" action={<span className="text-[12px] text-graphite">Shown under the introduction, counted up on scroll</span>}>
           <ul className="space-y-2">
@@ -158,7 +234,7 @@ export default function SettingsPage() {
         <Card title="Contact & social">
           <div className="grid gap-4 sm:grid-cols-2">
             {text("primaryPhone", "Main phone", "+234 806 557 7580")}
-            {text("primaryEmail", "Main email", "info@samprecconsultants.com.ng")}
+            {text("primaryEmail", "Main email", "info@samprecconsultants.com")}
             {text("whatsapp", "WhatsApp number", "2348065577580")}
             {text("linkedin", "LinkedIn URL")}
             {text("instagram", "Instagram URL")}

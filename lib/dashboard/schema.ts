@@ -22,6 +22,7 @@ export type FieldType =
   | "ref"
   | "repeater"
   | "file"
+  | "upload"
   | "paragraphs";
 
 export interface FieldDef {
@@ -56,7 +57,7 @@ export interface ColumnDef {
   className?: string;
 }
 
-export type Section = "Overview" | "Inbox" | "Operations" | "Website" | "Academy" | "Digitals" | "Settings";
+export type Section = "Overview" | "Inbox" | "Operations" | "People" | "Website" | "Academy" | "Digitals" | "Settings";
 
 export interface CollectionDef {
   id: string;
@@ -87,4 +88,6 @@ export interface CollectionDef {
   live?: boolean;
   /** Link to view the record on the website. */
   publicPath?: (r: Record<string, unknown>) => string | null;
+  /** Runs after a successful save in the record editor (e.g. notify an applicant, fill derived fields). */
+  afterSave?: (args: { before: Record<string, unknown> | null; after: Record<string, unknown>; id: string }) => Promise<void> | void;
 }

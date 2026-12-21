@@ -8,6 +8,7 @@ import { MagneticButton } from "@/components/ui/MagneticButton";
 import { Gallery } from "@/components/projects/Gallery";
 import { projectImage } from "@/data/imagery";
 import { pageMetadata } from "@/lib/seo";
+import { VideoPlayer } from "@/components/ui/VideoPlayer";
 import { getProject, getProjects, getTestimonials } from "@/lib/content";
 
 type Params = { params: Promise<{ slug: string }> };
@@ -82,7 +83,7 @@ export default async function ProjectPage({ params }: Params) {
                   </div>
                 ))}
               </dl>
-              <p className="t-label mt-10 text-graphite-light">Disciplines</p>
+              <p className="t-label mt-10 text-graphite-light">Services provided</p>
               <div className="mt-3 flex flex-wrap gap-2">
                 {project.disciplines.map((d) => (
                   <span key={d} className="rounded-full border border-rule px-3 py-1.5 text-[13px] text-ink">
@@ -101,9 +102,47 @@ export default async function ProjectPage({ params }: Params) {
                 <p key={p}>{p}</p>
               ))}
             </div>
+            {project.scope && project.scope.length > 0 && (
+              <div className="mt-12">
+                <p className="t-label text-graphite-light">Scope of works</p>
+                <ol className="mt-5 divide-y divide-rule border-y border-rule">
+                  {project.scope.map((item, i) => {
+                    const [head, ...rest] = item.split(" — ");
+                    return (
+                      <li key={item} className="grid grid-cols-[44px_1fr] gap-3 py-5">
+                        <span className="t-figure text-[15px] text-brass">{String(i + 1).padStart(2, "0")}</span>
+                        <p className="text-[16px] leading-relaxed text-graphite">
+                          {rest.length ? (
+                            <>
+                              <span className="font-[600] text-ink">{head}</span> — {rest.join(" — ")}
+                            </>
+                          ) : (
+                            item
+                          )}
+                        </p>
+                      </li>
+                    );
+                  })}
+                </ol>
+              </div>
+            )}
+            {project.valueAdded && project.valueAdded.length > 0 && (
+              <section className="mt-14 rounded-[3px] bg-ink p-8 text-white md:p-10" aria-labelledby="value-added">
+                <p id="value-added" className="t-label text-brass-bright">Samprec value addition</p>
+                <ul className="mt-6 space-y-5">
+                  {project.valueAdded.map((v) => (
+                    <li key={v} className="flex gap-4 text-[16.5px] leading-relaxed text-white/85">
+                      <span className="mt-[11px] h-px w-6 shrink-0 bg-brass-bright" aria-hidden />
+                      <span>{v}</span>
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            )}
             {quote && (
               <figure className="mt-14 border-l-2 border-brass pl-8">
-                <blockquote className="t-title text-[24px] leading-snug text-ink">“{quote.quote}”</blockquote>
+                {quote.video ? <VideoPlayer url={quote.video} title={`${quote.name} on ${project.title}`} className="mb-6" /> : null}
+                {quote.quote?.trim() ? <blockquote className="t-title text-[24px] leading-snug text-ink">“{quote.quote}”</blockquote> : null}
                 <figcaption className="mt-5 text-[14px] text-graphite">
                   <span className="font-[600] text-ink">{quote.name}</span>
                   {quote.role || quote.organisation ? `, ${[quote.role, quote.organisation].filter(Boolean).join(", ")}` : ""}
@@ -116,6 +155,16 @@ export default async function ProjectPage({ params }: Params) {
           </div>
         </div>
       </section>
+
+      {project.video ? (
+        <section className="bg-chalk pb-24 md:pb-32">
+          <div className="container-grid">
+            <Reveal>
+              <VideoPlayer url={project.video} poster={project.image} title={project.title} />
+            </Reveal>
+          </div>
+        </section>
+      ) : null}
 
       {project.gallery && project.gallery.length > 0 && <Gallery images={project.gallery} title={project.title} />}
 

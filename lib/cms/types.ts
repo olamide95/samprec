@@ -96,8 +96,19 @@ export interface Stat {
   label: string;
 }
 
+/** Contact person and phone overrides for an office, edited in Site settings. */
+export interface OfficeContact {
+  id: string;
+  contactName?: string;
+  contactTitle?: string;
+  contactPhoto?: string;
+  phones?: string[];
+  email?: string;
+}
+
 export interface SiteSettings {
   cmsLive?: boolean;
+  offices?: OfficeContact[];
   stats: Stat[];
   announcement?: string;
   announcementHref?: string;

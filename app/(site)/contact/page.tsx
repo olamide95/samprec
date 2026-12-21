@@ -6,14 +6,18 @@ import { InquiryWizard } from "@/components/contact/InquiryWizard";
 import { OfficeCards } from "@/components/contact/OfficeCards";
 import { company, telHref } from "@/data/samprecData";
 import { pageMetadata } from "@/lib/seo";
+import { getOffices } from "@/lib/content";
 
 export const metadata: Metadata = pageMetadata({
   title: "Contact & Request a Proposal",
-  description: `Request a proposal or consultation from Samprec Consultants. Utako and Jabi offices, Abuja. ${company.primaryPhone} · ${company.primaryEmail}.`,
+  description: `Request a proposal or consultation from Samprec Consultants. Offices in Abuja, Indianapolis and Maputo. ${company.primaryPhone} · ${company.primaryEmail}.`,
   path: "/contact",
 });
 
-export default function ContactPage() {
+export const revalidate = 60;
+
+export default async function ContactPage() {
+  const offices = await getOffices();
   const actions = [
     { icon: Phone, label: "Call", value: company.primaryPhone, href: telHref(company.primaryPhone) },
     { icon: Mail, label: "Email", value: company.primaryEmail, href: `mailto:${company.primaryEmail}` },
@@ -28,7 +32,7 @@ export default function ContactPage() {
         index="08"
         eyebrow="Contact"
         title="Start with a conversation."
-        intro="Send a structured brief, call the office, or visit us in Utako or Jabi. Every enquiry is reviewed by a consultant."
+        intro="Send a structured brief, call the office nearest you, or visit us in Abuja, Indianapolis or Maputo. Every enquiry is reviewed by a chartered professional."
       />
 
       <div className="border-b border-rule bg-white">
@@ -67,9 +71,9 @@ export default function ContactPage() {
 
       <section id="offices" className="bg-white py-20 md:py-28">
         <div className="container-grid">
-          <SectionHeading index="02" eyebrow="Offices" title="Two addresses on I.T. Igbani Street." />
+          <SectionHeading index="02" eyebrow="Offices" title="Three offices, two continents." intro="Abuja is our head office. Our North America and Southern & Eastern Africa offices serve clients and partners abroad." />
           <div className="mt-12">
-            <OfficeCards />
+            <OfficeCards offices={offices} />
           </div>
         </div>
       </section>

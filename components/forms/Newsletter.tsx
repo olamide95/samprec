@@ -14,7 +14,10 @@ export function Newsletter({ dark }: { dark?: boolean }) {
     e.preventDefault();
     if (!/^\S+@\S+\.\S+$/.test(email)) return setState("error");
     setState("sending");
-    const ok = await submitForm({ type: "newsletter", name: "Newsletter subscriber", email });
+    const [ok] = await Promise.all([
+      submitForm({ type: "newsletter", name: "Newsletter subscriber", email }),
+      fetch("/api/subscribe", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ email }) }).catch(() => null),
+    ]);
     if (!ok) window.location.href = `mailto:${company.primaryEmail}?subject=${encodeURIComponent("Subscribe to Samprec Insights")}&body=${encodeURIComponent(`Please subscribe ${email} to Samprec Insights.`)}`;
     setState("done");
   };

@@ -1,12 +1,15 @@
 "use client";
 
-import { Paperclip } from "lucide-react";
-import { useState } from "react";
+import Link from "next/link";
+import { FileText, Paperclip } from "lucide-react";
+import { useEffect, useState } from "react";
 import { Field, SuccessPanel, inputCls, isEmail, isPhone } from "@/components/forms/fields";
 import { MagneticButton } from "@/components/ui/MagneticButton";
 import { saveSubmission } from "@/lib/submit";
 import { buildMailto } from "@/lib/utils";
 import { company } from "@/data/samprecData";
+import { DISCIPLINES, EXPERIENCE } from "@/lib/careers";
+import { useApplicant } from "./useApplicant";
 
 const MAX_MB = 8;
 
@@ -24,6 +27,26 @@ export function ApplicationForm({ role, jobSlug }: { role?: string; jobSlug?: st
     message: "",
   });
   const [file, setFile] = useState<File | null>(null);
+  const [letterFile, setLetterFile] = useState<File | null>(null);
+  const [coverLetter, setCoverLetter] = useState("");
+  const { user, profile } = useApplicant();
+
+  // Signed-in applicants: start from their careers profile.
+  useEffect(() => {
+    if (!user || !profile) return;
+    setF((x) => ({
+      ...x,
+      name: x.name || profile.name || user.displayName || "",
+      email: x.email || profile.email || user.email || "",
+      phone: x.phone || profile.phone || "",
+      discipline: profile.discipline || x.discipline,
+      experience: profile.experience || x.experience,
+      availability: role ? x.availability : profile.availability || x.availability,
+      location: profile.location || x.location,
+      linkedin: x.linkedin || profile.linkedin || "",
+    }));
+    setCoverLetter((c) => c || profile.coverLetter || "");
+  }, [user, profile, role]);
   const [error, setError] = useState<string | null>(null);
   const [state, setState] = useState<"idle" | "sending" | "sent" | "mailto">("idle");
   const set = (k: keyof typeof f) => (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) =>
@@ -36,18 +59,33 @@ export function ApplicationForm({ role, jobSlug }: { role?: string; jobSlug?: st
     if (file && file.size > MAX_MB * 1024 * 1024) return setError(`Your CV must be under ${MAX_MB} MB.`);
     setState("sending");
 
-    let cvPath: string | null = null;
-    if (file) {
+    if (letterFile && letterFile.size > MAX_MB * 1024 * 1024) return setError(`Your cover letter must be under ${MAX_MB} MB.`);
+    const put = async (picked: File, kind: string) => {
       try {
         const [{ ref, uploadBytes }, { storage }] = await Promise.all([import("firebase/storage"), import("@/lib/firebase/client")]);
-        const safe = file.name.replace(/[^\w.-]+/g, "_").slice(-80);
-        cvPath = `applications/${Date.now()}-${safe}`;
-        await uploadBytes(ref(storage(), cvPath), file, { contentType: file.type });
+        const safe = picked.name.replace(/[^\w.-]+/g, "_").slice(-80);
+        const path = `applications/${Date.now()}-${kind}-${safe}`;
+        await uploadBytes(ref(storage(), path), picked, { contentType: picked.type });
+        return path;
       } catch {
-        cvPath = null;
+        return null;
       }
-    }
-    const id = await saveSubmission({ type: "job-application", jobSlug: jobSlug ?? null, ...f, cvPath, cvName: file?.name ?? null });
+    };
+    const cvPath = file ? await put(file, "cv") : profile?.cvPath ?? null;
+    const coverLetterPath = letterFile ? await put(letterFile, "cover-letter") : !coverLetter.trim() ? profile?.coverLetterPath ?? null : null;
+    const id = await saveSubmission({
+      type: "job-application",
+      jobSlug: jobSlug ?? null,
+      ...f,
+      coverLetter: coverLetter.trim() || null,
+      cvPath,
+      cvName: file?.name ?? profile?.cvName ?? null,
+      coverLetterPath,
+      coverLetterName: letterFile?.name ?? (coverLetterPath ? profile?.coverLetterName ?? null : null),
+      applicantUid: user?.uid ?? null,
+      notifyApplicant: true,
+      statusHistory: [{ status: "New", at: new Date().toISOString() }],
+    });
     if (id) return setState("sent");
     window.location.href = buildMailto(
       company.primaryEmail,
@@ -61,7 +99,11 @@ export function ApplicationForm({ role, jobSlug }: { role?: string; jobSlug?: st
     return (
       <SuccessPanel
         sent={state === "sent"}
-        sentText="Your application is with our people team. If your profile fits a current or upcoming engagement, we will contact you."
+        sentText={
+          user
+            ? "Your application is with our people team. Follow its progress in your careers profile — we will also email you whenever it moves."
+            : "Your application is with our people team. We will email you as it moves. Create a careers profile with the same email to follow it online."
+        }
         mailtoText="Your email app has opened with your details. Attach your CV and send it to complete your application."
       />
     );
@@ -82,14 +124,14 @@ export function ApplicationForm({ role, jobSlug }: { role?: string; jobSlug?: st
       </Field>
       <Field label="Discipline">
         <select className={inputCls} value={f.discipline} onChange={set("discipline")}>
-          {["Quantity Surveying", "Project Management", "M&E Engineering", "Architecture", "Civil / Structural", "Site Supervision", "BIM / Digital", "Training & Facilitation", "Administration", "Other"].map((o) => (
+          {DISCIPLINES.map((o) => (
             <option key={o}>{o}</option>
           ))}
         </select>
       </Field>
       <Field label="Experience">
         <select className={inputCls} value={f.experience} onChange={set("experience")}>
-          {["Graduate / NYSC", "1–2 years", "3–5 years", "6–10 years", "10+ years"].map((o) => (
+          {EXPERIENCE.map((o) => (
             <option key={o}>{o}</option>
           ))}
         </select>
@@ -107,14 +149,29 @@ export function ApplicationForm({ role, jobSlug }: { role?: string; jobSlug?: st
       <Field label="LinkedIn or portfolio" className="sm:col-span-2">
         <input className={inputCls} value={f.linkedin} onChange={set("linkedin")} placeholder="https://" />
       </Field>
-      <Field label="A short note" className="sm:col-span-2">
-        <textarea className={inputCls} rows={4} value={f.message} onChange={set("message")} placeholder="Projects you have worked on, certifications, notice period…" />
+      <Field label="Cover letter" className="sm:col-span-2">
+        <textarea className={inputCls} rows={6} value={coverLetter} onChange={(e) => setCoverLetter(e.target.value)} placeholder="Why this role, the projects you have worked on (sector, value, your part), certifications such as MNIQS or RICS, and your notice period." />
       </Field>
-      <label className="flex cursor-pointer items-center gap-3 rounded-[3px] border border-dashed border-rule bg-white px-4 py-4 text-[14px] text-graphite sm:col-span-2 hover:border-brass">
+      <Field label="Anything else" className="sm:col-span-2">
+        <textarea className={inputCls} rows={2} value={f.message} onChange={set("message")} placeholder="Optional — availability, salary expectations, preferred location…" />
+      </Field>
+      <label className="flex cursor-pointer items-center gap-3 rounded-[3px] border border-dashed border-rule bg-white px-4 py-4 text-[14px] text-graphite hover:border-brass">
         <Paperclip className="size-4 text-brass" />
-        <span className="flex-1 truncate">{file ? file.name : `Attach your CV (PDF or Word, up to ${MAX_MB} MB)`}</span>
+        <span className="flex-1 truncate">{file ? file.name : profile?.cvPath ? `Using your CV on file (${profile.cvName ?? "CV"}) — attach to replace` : `Attach your CV (PDF or Word, up to ${MAX_MB} MB)`}</span>
         <input type="file" accept=".pdf,.doc,.docx" className="sr-only" onChange={(e) => setFile(e.target.files?.[0] ?? null)} />
       </label>
+      <label className="flex cursor-pointer items-center gap-3 rounded-[3px] border border-dashed border-rule bg-white px-4 py-4 text-[14px] text-graphite hover:border-brass">
+        <FileText className="size-4 text-brass" />
+        <span className="flex-1 truncate">{letterFile ? letterFile.name : "Cover letter as a file (optional)"}</span>
+        <input type="file" accept=".pdf,.doc,.docx" className="sr-only" onChange={(e) => setLetterFile(e.target.files?.[0] ?? null)} />
+      </label>
+      <p className="text-[13.5px] text-graphite sm:col-span-2">
+        {user ? (
+          <>Applying as <b className="text-ink">{user.email}</b> — this application will appear in your <Link href="/careers/portal" className="font-semibold text-brass underline">careers profile</Link>.</>
+        ) : (
+          <>Want to track this application? <Link href="/careers/portal" className="font-semibold text-brass underline">Create a careers profile</Link> first — it takes a minute.</>
+        )}
+      </p>
       {error && <p className="text-[14px] text-risk sm:col-span-2">{error}</p>}
       <div className="sm:col-span-2">
         <MagneticButton type="submit" disabled={state === "sending"}>

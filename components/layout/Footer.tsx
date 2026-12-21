@@ -110,7 +110,7 @@ export function Footer({ settings }: { settings?: SiteSettings }) {
 
         <div className="grid gap-x-12 gap-y-9 py-12 md:grid-cols-12">
           {offices.map((o) => (
-            <div key={o.id} className="md:col-span-4">
+            <div key={o.id} className="md:col-span-6 lg:col-span-3">
               <p className="text-[15px] text-white" style={{ fontWeight: 580 }}>
                 {o.name}
               </p>
@@ -124,7 +124,7 @@ export function Footer({ settings }: { settings?: SiteSettings }) {
               </p>
             </div>
           ))}
-          <div className="md:col-span-4">
+          <div className="md:col-span-6 lg:col-span-3">
             <p className="text-[15px] text-white" style={{ fontWeight: 580 }}>
               General enquiries
             </p>

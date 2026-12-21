@@ -35,14 +35,14 @@ export const settings: SiteSettings = {
     { value: "6", label: "Lifecycle stages covered, feasibility to handover" },
     { value: "5", label: "Digital solutions in production" },
     { value: "9", label: "Academy programmes" },
-    { value: "2", label: "Offices in Abuja — Utako and Jabi" },
+    { value: "3", label: "Offices — Abuja, Indianapolis and Maputo" },
   ],
 };
 
 export const slides: Slide[] = [
   {
     id: "consultancy",
-    kicker: "Cost & project consultancy",
+    kicker: "Quantity surveying & project advisory",
     title: "Every naira measured. *Every stage delivered.*",
     text: "Quantity surveying, project management and PPP advisory for capital projects across Nigeria.",
     imageKey: "heroTower",
@@ -52,13 +52,13 @@ export const slides: Slide[] = [
     published: true,
   },
   {
-    id: "limi",
-    kicker: "Project · Central Business District, Abuja",
-    title: "Twelve floors of hospital, *overseen end to end.*",
-    text: "Development oversight for Limi Hospital — one of Abuja's foremost hospitals since 1982.",
-    imageKey: "projectLimi",
+    id: "harvard-continental",
+    kicker: "Project · Ile-Ife, Osun State",
+    title: "A hotel expansion, *delivered in one year.*",
+    text: "Design, cost and project management for Harvard Continental Hotel — a 1,200-seat auditorium and 31.8% more rooms.",
+    image: "/projects/harvard-continental-1.jpg",
     ctaLabel: "Read the project",
-    ctaHref: "/projects/limi-hospital-cbd-abuja",
+    ctaHref: "/projects/harvard-continental-hotel-ile-ife",
     order: 2,
     published: true,
   },
@@ -89,7 +89,7 @@ export const slides: Slide[] = [
 export const projects: Project[] = seedProjects.map((p, i) => ({
   ...p,
   id: p.slug,
-  status: "Completed" as const,
+  status: p.status ?? ("Completed" as const),
   order: i + 1,
   published: true,
 }));
@@ -112,11 +112,33 @@ export const insights: Article[] = seedArticles.map((a, i) => ({
 
 export const testimonials: Testimonial[] = [];
 
-export const clients: Client[] = [
-  { id: "limi-hospital", name: "Limi Hospital", sector: "Healthcare", order: 1, published: true },
-  { id: "icrc", name: "International Committee of the Red Cross", sector: "Donor agency", order: 2, published: true },
-  { id: "grandeur-projects", name: "Grandeur Projects Ltd", sector: "Architecture", order: 3, published: true },
+const clientList: [string, string, string][] = [
+  ["sahara-group", "Sahara Group", "Energy"],
+  ["hilton", "Hilton Hotels & Resorts", "Hospitality"],
+  ["niger-state-ministry-of-investment", "Niger State Ministry of Investment, Commerce and Industry", "Government"],
+  ["harvard-continental", "Harvard Continental Hotel", "Hospitality"],
+  ["limi-hospital", "The Limi Hospital", "Healthcare"],
+  ["icrc", "International Committee of the Red Cross", "Humanitarian"],
+  ["bayelsa-state-government", "Bayelsa State Government", "Government"],
+  ["national-judicial-council", "National Judicial Council", "Government"],
+  ["national-judicial-institute", "National Judicial Institute", "Government"],
+  ["niprd", "National Institute for Pharmaceutical Research and Development", "Government"],
+  ["nscdc", "Nigeria Security and Civil Defence Corps", "Government"],
+  ["family-homes-funds", "Family Homes Funds Limited", "Housing finance"],
+  ["double-j-properties", "Double J Properties Ltd", "Real estate"],
 ];
+
+export const clients: Client[] = clientList.map(([id, name, sector], i) => ({
+  id,
+  name,
+  sector,
+  logo: `/clients/${id}.png`,
+  order: i + 1,
+  published: true,
+}));
+
+/** Projects shown before the 2026 portfolio; hidden when the new portfolio is loaded. */
+export const retiredProjectIds = ["limi-hospital-cbd-abuja", "the-address-hotel-maitama", "biogas-ikoyi-correctional-facility"];
 
 export const team: TeamMember[] = [
   {

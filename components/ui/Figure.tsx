@@ -80,7 +80,8 @@ export function Figure({
   return (
     <div
       className={cn(
-        "relative isolate overflow-hidden",
+        // "relative" would override a caller's "absolute" (same specificity), collapsing full-bleed heroes to 0px.
+        /\b(absolute|fixed)\b/.test(className ?? "") ? "isolate overflow-hidden" : "relative isolate overflow-hidden",
         light ? "plate-light" : "plate",
         ratio,
         className,

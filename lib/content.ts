@@ -3,6 +3,7 @@ import { cache } from "react";
 import { COL } from "./firebase/config";
 import { getDocument, queryPublished } from "./firebase/rest";
 import * as seed from "./cms/seed";
+import { offices as baseOffices, type Office } from "@/data/samprecData";
 import type {
   Article,
   Client,
@@ -30,6 +31,23 @@ const byOrder = <T extends { order?: number }>(a: T, b: T) => (a.order ?? 999) -
 export const getSettings = cache(async (): Promise<SiteSettings> => {
   const live = await getDocument<SiteSettings>(`${COL.settings}/site`);
   return { ...seed.settings, ...(live ?? {}), stats: live?.stats?.length ? live.stats : seed.settings.stats };
+});
+
+/** The three offices, with contact people and phone numbers set in Site settings. */
+export const getOffices = cache(async (): Promise<Office[]> => {
+  const s = await getSettings();
+  return baseOffices.map((o) => {
+    const c = s.offices?.find((x) => x.id === o.id);
+    if (!c) return o;
+    return {
+      ...o,
+      contactName: c.contactName || undefined,
+      contactTitle: c.contactTitle || undefined,
+      contactPhoto: c.contactPhoto || undefined,
+      phones: c.phones?.filter(Boolean).length ? c.phones.filter(Boolean) : o.phones,
+      email: c.email || o.email,
+    };
+  });
 });
 
 async function collection<T extends { order?: number }>(name: string, fallback: T[], sort = byOrder<T>): Promise<T[]> {

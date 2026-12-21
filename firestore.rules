@@ -8,9 +8,14 @@ rules_version = '2';
 //   editor      website content (projects, insights, testimonials, clients,
 //               team, careers, carousel, solutions, courses) + inbox
 //   operations  engagements, people, assignments, tasks + inbox
-//   academy     courses, cohorts, enrolments
+//   academy     courses, cohorts, enrolments, staff training
+//   hr          applicants, HR documents, staff training, performance reviews
 //   viewer      read-only
+//   staff       an ordinary employee: their own workspace only — documents,
+//               training, their own reviews and, if they supervise, their team
 //   pending     no access (new sign-ups wait here for approval)
+// Staff are matched to their People record by sign-in email (lower case).
+// Career applicants have a Firebase account but no users/{uid} document.
 // The very first account created claims admin via system/bootstrap.
 // =============================================================================
 
@@ -23,7 +28,10 @@ service cloud.firestore {
       return signedIn() && exists(userPath()) ? get(userPath()).data.role : 'none';
     }
     function hasRole(roles) { return role() == 'admin' || role() in roles; }
-    function isStaff() { return role() in ['admin', 'editor', 'operations', 'academy', 'viewer']; }
+    function isStaff() { return role() in ['admin', 'editor', 'operations', 'academy', 'hr', 'viewer']; }
+    function isEmployee() { return isStaff() || role() == 'staff'; }
+    function myEmail() { return signedIn() && request.auth.token.email is string ? request.auth.token.email.lower() : '__none__'; }
+    function staffDoc(id) { return get(/databases/$(database)/documents/staff/$(id)).data; }
     function bootstrapPath() { return /databases/$(database)/documents/system/bootstrap; }
 
     // ---------------------------------------------------------------- users --
@@ -77,7 +85,8 @@ service cloud.firestore {
         && request.resource.data.keys().size() <= 60
         && (!('email' in request.resource.data) || (request.resource.data.email is string && request.resource.data.email.size() <= 200))
         && (!('message' in request.resource.data) || (request.resource.data.message is string && request.resource.data.message.size() <= 8000))
-        && (!('description' in request.resource.data) || (request.resource.data.description is string && request.resource.data.description.size() <= 8000));
+        && (!('description' in request.resource.data) || (request.resource.data.description is string && request.resource.data.description.size() <= 8000))
+        && (!('coverLetter' in request.resource.data) || request.resource.data.coverLetter == null || (request.resource.data.coverLetter is string && request.resource.data.coverLetter.size() <= 12000));
     }
 
     match /enquiries/{id} {
@@ -99,9 +108,20 @@ service cloud.firestore {
       allow delete: if hasRole(['editor', 'operations']);
     }
     match /applications/{id} {
-      allow create: if publicSubmission();
-      allow read: if isStaff();
-      allow update, delete: if hasRole(['operations']);
+      // Guests may apply; a signed-in applicant's record carries their uid so they can track it.
+      allow create: if publicSubmission()
+        && (!('applicantUid' in request.resource.data)
+            || request.resource.data.applicantUid == null
+            || (signedIn() && request.resource.data.applicantUid == request.auth.uid));
+      allow read: if isStaff() || (signedIn() && resource.data.applicantUid == request.auth.uid);
+      allow update, delete: if hasRole(['operations', 'hr']);
+    }
+
+    // Candidate profiles from the careers portal — the owner and staff only.
+    match /applicants/{uid} {
+      allow read: if request.auth.uid == uid || isStaff();
+      allow create, update: if request.auth.uid == uid && request.resource.data.keys().size() <= 40;
+      allow delete: if request.auth.uid == uid || hasRole(['hr']);
     }
     match /subscribers/{id} {
       allow create: if publicSubmission() || hasRole(['editor']);
@@ -110,13 +130,64 @@ service cloud.firestore {
     }
 
     // ----------------------------------------------------- internal operations --
-    match /staff/{id}       { allow read: if isStaff(); allow write: if hasRole(['operations']); }
+    match /staff/{id} {
+      allow read: if isStaff()
+        || (role() == 'staff' && (resource.data.email == myEmail() || resource.data.supervisorEmail == myEmail()));
+      allow write: if hasRole(['operations', 'hr']);
+    }
     match /engagements/{id} { allow read: if isStaff(); allow write: if hasRole(['operations']); }
     match /assignments/{id} { allow read: if isStaff(); allow write: if hasRole(['operations']); }
     match /tasks/{id}       { allow read: if isStaff(); allow write: if hasRole(['operations', 'editor', 'academy']); }
 
+    // ------------------------------------------------------------ people & HR --
+    match /documents/{id} { allow read: if isEmployee(); allow write: if hasRole(['hr', 'operations']); }
+    match /trainings/{id} { allow read: if isEmployee(); allow write: if hasRole(['hr', 'academy']); }
+
+    // One record per person per module / per document: "{uid}_{id}".
+    match /trainingProgress/{id} {
+      allow read: if hasRole(['hr', 'academy', 'operations']) || (signedIn() && resource.data.uid == request.auth.uid);
+      allow create, update: if isEmployee() && request.resource.data.uid == request.auth.uid && request.resource.data.email == myEmail();
+      allow delete: if hasRole(['hr']);
+    }
+    match /documentAcks/{id} {
+      allow read: if hasRole(['hr', 'operations']) || (signedIn() && resource.data.uid == request.auth.uid);
+      allow create: if isEmployee() && request.resource.data.uid == request.auth.uid && request.resource.data.email == myEmail();
+      allow update, delete: if hasRole(['hr']);
+    }
+
+    // Reviews: HR sees all. A supervisor (by People record) writes reviews for
+    // their own team; the person reviewed sees it once shared and may only
+    // acknowledge it and add their response.
+    function supervises(staffId) { return staffDoc(staffId).supervisorEmail == myEmail(); }
+    function sharedStatus(s) { return s in ['Shared with staff', 'Acknowledged', 'Closed']; }
+    match /reviews/{id} {
+      allow read: if hasRole(['hr', 'operations'])
+        || (isEmployee() && resource.data.supervisorEmail == myEmail())
+        || (isEmployee() && resource.data.staffEmail == myEmail() && sharedStatus(resource.data.status));
+      allow create: if hasRole(['hr'])
+        || (isEmployee()
+            && request.resource.data.supervisorEmail == myEmail()
+            && supervises(request.resource.data.staffId)
+            && request.resource.data.staffEmail == staffDoc(request.resource.data.staffId).email);
+      allow update: if hasRole(['hr'])
+        || (isEmployee()
+            && resource.data.supervisorEmail == myEmail()
+            && resource.data.status != 'Closed'
+            && supervises(resource.data.staffId)
+            && request.resource.data.supervisorEmail == myEmail()
+            && request.resource.data.staffId == resource.data.staffId
+            && !request.resource.data.diff(resource.data).affectedKeys().hasAny(['staffComment', 'acknowledgedAt']))
+        || (isEmployee()
+            && resource.data.staffEmail == myEmail()
+            && resource.data.status == 'Shared with staff'
+            && request.resource.data.status == 'Acknowledged'
+            && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['staffComment', 'status', 'acknowledgedAt', 'updatedAt', 'updatedBy']));
+      allow delete: if hasRole(['hr']);
+    }
+
     match /activity/{id} {
-      allow read, create: if isStaff();
+      allow read: if isStaff();
+      allow create: if isEmployee();
       allow update, delete: if false;
     }
   }

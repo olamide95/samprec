@@ -22,12 +22,19 @@ interface NavItem {
 
 const custom: Record<string, NavItem[]> = {
   Overview: [
-    { label: "Dashboard", href: "/dashboard", icon: "LayoutDashboard", read: ["editor", "operations", "academy", "viewer"] },
-    { label: "Calendar", href: "/dashboard/calendar", icon: "CalendarDays", read: ["editor", "operations", "academy", "viewer"] },
+    { label: "My workspace", href: "/dashboard/me", icon: "UserRound", read: ["editor", "operations", "academy", "hr", "viewer", "staff"] },
+    { label: "Dashboard", href: "/dashboard", icon: "LayoutDashboard", read: ["editor", "operations", "academy", "hr", "viewer"] },
+    { label: "Calendar", href: "/dashboard/calendar", icon: "CalendarDays", read: ["editor", "operations", "academy", "hr", "viewer"] },
+  ],
+  People: [
+    { label: "Performance overview", href: "/dashboard/performance", icon: "Gauge", read: ["hr", "operations"] },
+  ],
+  Academy: [
+    { label: "Academy report", href: "/dashboard/academy-report", icon: "ChartColumn", read: ["academy", "editor", "viewer"] },
   ],
   Operations: [
-    { label: "Staffing board", href: "/dashboard/staffing", icon: "ChartGantt", read: ["operations", "viewer", "editor", "academy"] },
-    { label: "Task board", href: "/dashboard/tasks", icon: "SquareKanban", read: ["operations", "viewer", "editor", "academy"] },
+    { label: "Staffing board", href: "/dashboard/staffing", icon: "ChartGantt", read: ["operations", "viewer", "editor", "academy", "hr"] },
+    { label: "Task board", href: "/dashboard/tasks", icon: "SquareKanban", read: ["operations", "viewer", "editor", "academy", "hr"] },
   ],
   Settings: [
     { label: "Site settings", href: "/dashboard/settings", icon: "Settings", read: ["editor"] },
@@ -35,7 +42,7 @@ const custom: Record<string, NavItem[]> = {
   ],
 };
 
-const order = ["Overview", "Inbox", "Operations", "Website", "Academy", "Digitals", "Settings"] as const;
+const order = ["Overview", "Inbox", "Operations", "People", "Website", "Academy", "Digitals", "Settings"] as const;
 
 function useNav(role: Role | undefined) {
   return useMemo(
@@ -45,7 +52,12 @@ function useNav(role: Role | undefined) {
           const fromRegistry: NavItem[] = registry
             .filter((d) => d.section === section && d.id !== "tasks")
             .map((d) => ({ label: d.title, href: `/dashboard/${d.id}`, icon: d.icon, read: d.read, count: d.section === "Inbox" ? d.collection : undefined }));
-          const items = section === "Operations" ? [fromRegistry[0], ...custom.Operations, ...fromRegistry.slice(1)] : [...(custom[section] ?? []), ...fromRegistry];
+          const items =
+            section === "Operations"
+              ? [fromRegistry[0], ...custom.Operations, ...fromRegistry.slice(1)]
+              : section === "Academy"
+                ? [...fromRegistry, ...custom.Academy]
+                : [...(custom[section] ?? []), ...fromRegistry];
           return { section, items: items.filter((i) => i && can(role, i.read)) };
         })
         .filter((g) => g.items.length),
@@ -136,15 +148,15 @@ export function Shell({ children }: { children: ReactNode }) {
 
   return (
     <div className="min-h-screen bg-limestone">
-      <aside className="fixed inset-y-0 left-0 z-40 hidden w-[248px] bg-ink lg:block">{sidebar}</aside>
+      <aside className="fixed inset-y-0 left-0 z-40 hidden w-[248px] bg-ink lg:block print:!hidden">{sidebar}</aside>
       {mobile && (
         <div className="fixed inset-0 z-50 lg:hidden">
           <div className="absolute inset-0 bg-ink/50" onClick={() => setMobile(false)} />
           <aside className="absolute inset-y-0 left-0 w-[272px] bg-ink">{sidebar}</aside>
         </div>
       )}
-      <div className="lg:pl-[248px]">
-        <header className="sticky top-0 z-30 flex h-14 items-center gap-3 border-b border-rule bg-white/90 px-4 backdrop-blur lg:hidden">
+      <div className="lg:pl-[248px] print:!pl-0">
+        <header className="sticky top-0 z-30 flex h-14 items-center gap-3 border-b border-rule bg-white/90 px-4 backdrop-blur lg:hidden print:hidden">
           <button type="button" onClick={() => setMobile(true)} aria-label="Open menu" className="rounded-lg p-2 hover:bg-limestone">
             <Menu className="size-5" />
           </button>

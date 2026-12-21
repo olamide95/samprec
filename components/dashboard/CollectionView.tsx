@@ -121,6 +121,7 @@ function CollectionInner({ def, extraActions, headerExtra }: { def: CollectionDe
       await patchRecord(def.collection, r.id, { published: !r.published });
       if (def.live) revalidateSite(def.collection);
       toast(r.published ? "Unpublished." : "Published — live within a minute.");
+      if (def.afterSave) await def.afterSave({ before: r, after: { ...r, published: !r.published }, id: r.id });
     } catch (e) {
       toast(friendly(e), "error");
     }

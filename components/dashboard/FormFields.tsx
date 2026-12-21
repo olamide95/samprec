@@ -5,7 +5,7 @@ import { VideoPlayer } from "@/components/ui/VideoPlayer";
 import { VIDEO_MAX_MB, VIDEO_TYPES, videoSource } from "@/lib/video";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Markdown } from "@/components/ui/Markdown";
-import { privateFileUrl, uploadPublic, useCollection } from "@/lib/dashboard/data";
+import { privateFileUrl, uploadInternal, uploadPublic, useCollection } from "@/lib/dashboard/data";
 import { naira, slugify } from "@/lib/dashboard/format";
 import type { FieldDef } from "@/lib/dashboard/schema";
 import { cn } from "@/lib/utils";
@@ -132,6 +132,8 @@ export function FieldInput({ field, value, onChange, all, folder, readOnly }: { 
       return <RepeaterInput field={field} value={Array.isArray(value) ? (value as V[]) : []} onChange={onChange} folder={folder} />;
     case "file":
       return <FileLink path={str} />;
+    case "upload":
+      return <UploadInput value={str} onChange={onChange} folder={folder} readOnly={readOnly} />;
     default:
       return null;
   }
@@ -530,6 +532,45 @@ function MarkdownInput({ value, onChange, rows = 16, folder }: { value: string; 
         <textarea ref={ref} className="block w-full resize-y px-4 py-3 font-[inherit] text-[14.5px] leading-relaxed focus:outline-none" rows={rows} value={value} onChange={(e) => onChange(e.target.value)} />
       )}
       <input ref={file} type="file" accept="image/*" className="hidden" onChange={(e) => insertImage(e.target.files?.[0])} />
+    </div>
+  );
+}
+
+/** Accepted for internal documents: PDF, Office files, drawings, images and zips, up to 50 MB. */
+export const INTERNAL_ACCEPT = ".pdf,.doc,.docx,.xls,.xlsx,.xlsm,.ppt,.pptx,.csv,.txt,.dwg,.dxf,.zip,.png,.jpg,.jpeg,.mpp";
+export const INTERNAL_MAX_MB = 50;
+
+function UploadInput({ value, onChange, folder, readOnly }: { value: string; onChange: (v: unknown) => void; folder: string; readOnly?: boolean }) {
+  const input = useRef<HTMLInputElement>(null);
+  const [pct, setPct] = useState<number | null>(null);
+  const { toast } = useFeedback();
+  const upload = async (file?: File) => {
+    if (!file) return;
+    if (file.size > INTERNAL_MAX_MB * 1024 * 1024) return toast(`Files must be under ${INTERNAL_MAX_MB} MB.`, "error");
+    setPct(0);
+    try {
+      onChange(await uploadInternal(folder, file, setPct));
+    } catch (e) {
+      toast(`Upload failed: ${(e as Error).message}`, "error");
+    } finally {
+      setPct(null);
+    }
+  };
+  return (
+    <div className="flex flex-wrap items-center gap-2">
+      <FileLink path={value} />
+      {!readOnly && (
+        <button
+          type="button"
+          onClick={() => input.current?.click()}
+          disabled={pct !== null}
+          className="inline-flex items-center gap-2 rounded-lg border border-dashed border-rule bg-white px-3 py-2 text-[13px] font-[600] hover:border-brass"
+        >
+          {pct !== null ? <Loader2 className="size-4 animate-spin text-brass" /> : <Upload className="size-4 text-brass" />}
+          {pct !== null ? `Uploading ${pct}%` : value ? "Replace file" : "Upload file"}
+        </button>
+      )}
+      <input ref={input} type="file" accept={INTERNAL_ACCEPT} className="hidden" onChange={(e) => upload(e.target.files?.[0])} />
     </div>
   );
 }

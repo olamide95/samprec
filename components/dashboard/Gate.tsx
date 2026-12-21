@@ -16,7 +16,8 @@ function Inner({ children }: { children: ReactNode }) {
   useEffect(() => {
     if (loading) return;
     if (!user && !isLogin) router.replace(`/dashboard/login?next=${encodeURIComponent(pathname)}`);
-    if (user && profile && profile.role !== "pending" && isLogin) router.replace("/dashboard");
+    if (user && profile && profile.role !== "pending" && isLogin) router.replace(profile.role === "staff" ? "/dashboard/me" : "/dashboard");
+    if (profile?.role === "staff" && pathname === "/dashboard") router.replace("/dashboard/me");
   }, [loading, user, profile, isLogin, pathname, router]);
 
   if (isLogin) return <>{children}</>;

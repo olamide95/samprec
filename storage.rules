@@ -1,8 +1,11 @@
 rules_version = '2';
 
 // Samprec Consultants — Cloud Storage rules
-//   public/**        website images uploaded from the dashboard (anyone can view)
+//   public/**        website images (under 15 MB) and videos (MP4/WebM/MOV, under 200 MB)
+//                    uploaded from the dashboard (anyone can view)
 //   applications/**  CVs from the careers page (visitors upload, staff read)
+//   applicants/{uid}/** CV and cover letter kept in a candidate's careers profile
+//   internal/**      HR policies, SOPs, templates and training materials (staff only)
 
 service firebase.storage {
   match /b/{bucket}/o {
@@ -15,17 +18,31 @@ service firebase.storage {
 
     match /public/{path=**} {
       allow read: if true;
-      allow create, update: if roleIn(['admin', 'editor', 'operations', 'academy'])
-        && request.resource.size < 15 * 1024 * 1024
-        && request.resource.contentType.matches('image/.*');
-      allow delete: if roleIn(['admin', 'editor', 'operations', 'academy']);
+      allow create, update: if roleIn(['admin', 'editor', 'operations', 'academy', 'hr'])
+        && ((request.resource.size < 15 * 1024 * 1024 && request.resource.contentType.matches('image/.*'))
+          || (request.resource.size < 200 * 1024 * 1024 && request.resource.contentType.matches('video/(mp4|webm|quicktime)')));
+      allow delete: if roleIn(['admin', 'editor', 'operations', 'academy', 'hr']);
     }
 
     match /applications/{file} {
       allow create: if request.resource.size < 8 * 1024 * 1024
         && request.resource.contentType.matches('application/(pdf|msword|vnd[.]openxmlformats-officedocument[.]wordprocessingml[.]document)');
-      allow read: if roleIn(['admin', 'editor', 'operations', 'academy', 'viewer']);
-      allow delete: if roleIn(['admin', 'operations']);
+      allow read: if roleIn(['admin', 'editor', 'operations', 'academy', 'hr', 'viewer']);
+      allow delete: if roleIn(['admin', 'operations', 'hr']);
+    }
+
+    match /applicants/{uid}/{file} {
+      allow create, update: if request.auth != null && request.auth.uid == uid
+        && request.resource.size < 8 * 1024 * 1024
+        && request.resource.contentType.matches('application/(pdf|msword|vnd[.]openxmlformats-officedocument[.]wordprocessingml[.]document)');
+      allow read: if (request.auth != null && request.auth.uid == uid) || roleIn(['admin', 'editor', 'operations', 'academy', 'hr', 'viewer']);
+      allow delete: if request.auth != null && request.auth.uid == uid;
+    }
+
+    match /internal/{path=**} {
+      allow read: if roleIn(['admin', 'editor', 'operations', 'academy', 'hr', 'viewer', 'staff']);
+      allow create, update: if roleIn(['admin', 'hr', 'operations', 'academy']) && request.resource.size < 50 * 1024 * 1024;
+      allow delete: if roleIn(['admin', 'hr', 'operations', 'academy']);
     }
   }
 }

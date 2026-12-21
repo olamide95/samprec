@@ -12,14 +12,16 @@ import type { User } from "firebase/auth";
  * firestore.rules: system/bootstrap).
  * ========================================================================== */
 
-export type Role = "admin" | "editor" | "operations" | "academy" | "viewer" | "pending";
+export type Role = "admin" | "editor" | "operations" | "academy" | "hr" | "viewer" | "staff" | "pending";
 
 export const roleLabels: Record<Role, string> = {
   admin: "Administrator",
   editor: "Website editor",
   operations: "Operations manager",
   academy: "Academy coordinator",
+  hr: "HR & people manager",
   viewer: "Viewer",
+  staff: "Staff member",
   pending: "Awaiting approval",
 };
 
@@ -28,7 +30,9 @@ export const roleHelp: Record<Role, string> = {
   editor: "Publishes website content: projects, insights, testimonials, clients, team, careers, courses.",
   operations: "Runs engagements, staff, temporary staff, assignments and tasks.",
   academy: "Manages courses, cohorts and enrolments.",
+  hr: "Careers and applicants, HR policies and SOPs, internal training, performance reviews and supervisors.",
   viewer: "Can see everything, change nothing.",
+  staff: "Their own workspace only: documents and templates, internal training, their reviews and — if they supervise — their team.",
   pending: "No access until approved.",
 };
 
@@ -112,7 +116,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
 export const useAuth = () => useContext(Ctx);
 
-export const STAFF: Role[] = ["admin", "editor", "operations", "academy", "viewer"];
+/** Roles that see the practice console (everything except an ordinary staff member's own workspace). */
+export const STAFF: Role[] = ["admin", "editor", "operations", "academy", "hr", "viewer"];
+/** Everyone employed by the firm — all approved roles. */
+export const EMPLOYEES: Role[] = [...STAFF, "staff"];
 
 /** True when the role is one of `allowed` (admins always pass). */
 export function can(role: Role | undefined, allowed: Role[]) {

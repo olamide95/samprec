@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { CoursePrice } from "@/components/academy/CoursePrice";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeft, Check } from "lucide-react";
@@ -6,7 +7,7 @@ import { Accordion } from "@/components/ui/Accordion";
 import { MagneticButton } from "@/components/ui/MagneticButton";
 import { CourseCard } from "@/components/academy/CourseCard";
 import { CourseActions } from "@/components/academy/CourseActions";
-import { company, formatNaira, learningPaths } from "@/data/samprecData";
+import { company, learningPaths } from "@/data/samprecData";
 import { getCohorts, getCourseBySlug, getCourses } from "@/lib/content";
 import { pageMetadata } from "@/lib/seo";
 
@@ -126,8 +127,7 @@ export default async function CoursePage({ params }: Params) {
           <aside className="lg:col-span-4">
             <div className="space-y-4 lg:sticky lg:top-[200px]">
               <div className="rounded-[3px] bg-white p-7 ring-1 ring-rule">
-                <p className="t-label text-graphite-light">Fee</p>
-                <p className="font-mono mt-1 text-3xl font-semibold">{course.feeNaira ? formatNaira(course.feeNaira) : "On request"}</p>
+                <CoursePrice feeNaira={course.feeNaira} prices={course.prices} />
                 <dl className="mt-6 divide-y divide-rule border-y border-rule text-sm">
                   <div className="flex justify-between py-3"><dt className="text-graphite-light">Next intake</dt><dd className="font-medium">{next ? new Date(next.startDate).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" }) : "Dates TBC"}</dd></div>
                   <div className="flex justify-between py-3"><dt className="text-graphite-light">Duration</dt><dd className="font-medium">{course.duration ?? "Confirmed on enrolment"}</dd></div>

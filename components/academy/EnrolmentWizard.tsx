@@ -5,7 +5,9 @@ import { AnimatePresence, motion } from "framer-motion";
 import { ArrowLeft, CreditCard, Lock } from "lucide-react";
 import { useSearchParams } from "next/navigation";
 import { useMemo, useState } from "react";
-import { company, formatNaira, offices } from "@/data/samprecData";
+import { company, offices } from "@/data/samprecData";
+import { COUNTRIES, PAYSTACK_CURRENCIES, formatMoney, priceFor } from "@/lib/pricing";
+import { useCountry } from "./useCountry";
 import { useAcademy } from "./AcademyData";
 import { Field, SuccessPanel, inputCls, isEmail, isPhone } from "@/components/forms/fields";
 import { MagneticButton } from "@/components/ui/MagneticButton";
@@ -51,12 +53,15 @@ export function EnrolmentWizard() {
     notes: "",
   });
   const set = <K extends keyof typeof f>(k: K, v: (typeof f)[K]) => setF((s) => ({ ...s, [k]: v }));
+  const [country, setCountry] = useCountry();
 
   const course = getCourse(f.course) ?? courses[0];
   const courseCohorts = useMemo(() => cohorts.filter((c) => c.courseSlug === course.slug && c.status !== "Full"), [cohorts, course.slug]);
   const months = useMemo(() => nextMonths(6), []);
-  const canPay = paystackEnabled && Boolean(course.feeNaira);
-  const total = (course.feeNaira ?? 0) * f.seats;
+  const price = priceFor(course, country);
+  const canPay = paystackEnabled && Boolean(price) && PAYSTACK_CURRENCIES.includes(price!.currency);
+  const total = (price?.amount ?? 0) * f.seats;
+  const money = (n: number) => formatMoney(n, price?.currency ?? "NGN");
   const cohortLabel = f.cohort ? courseCohorts.find((c) => c.id === f.cohort)?.startDate ?? f.cohort : f.month || "Next available intake";
 
   const validate = (i: number) => {
@@ -78,12 +83,13 @@ export function EnrolmentWizard() {
     setStep((s) => Math.min(2, Math.max(0, s + dir)));
   };
 
-  const enrolment = { ...f, course: `${course.code} — ${course.title}`, intake: cohortLabel };
+  const enrolment = { ...f, country, currency: price?.currency ?? null, course: `${course.code} — ${course.title}`, intake: cohortLabel };
   const lines = [
     `Programme: ${course.code} — ${course.title}`,
     `Intake: ${cohortLabel}`,
     `Mode: ${f.mode}`,
     `Seats: ${f.seats}`,
+    `Country: ${country}${price ? ` — ${money(total)}` : ""}`,
     "",
     `Name: ${f.name}`,
     `Email: ${f.email}`,
@@ -100,17 +106,17 @@ export function EnrolmentWizard() {
     setError(null);
     setPaying(true);
     try {
-      const ref = await payWithPaystack({ email: f.email, amountNaira: total, metadata: { course: course.slug, name: f.name, phone: f.phone, seats: f.seats } });
+      const ref = await payWithPaystack({ email: f.email, amount: total, currency: price!.currency, metadata: { course: course.slug, name: f.name, phone: f.phone, seats: f.seats, country } });
       if (!ref) {
         setPaying(false);
         return;
       }
-      const res = await fetch("/api/paystack/verify", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ reference: ref, courseSlug: course.slug, enrolment }) });
+      const res = await fetch("/api/paystack/verify", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ reference: ref, courseSlug: course.slug, country, enrolment }) });
       const data = (await res.json()) as { verified?: boolean };
       if (data.verified) {
         setPaidRef(ref);
         const { saveSubmission } = await import("@/lib/submit");
-        await saveSubmission({ type: "academy-enrolment", ...enrolment, paid: true, paymentRef: ref, amountNaira: total });
+        await saveSubmission({ type: "academy-enrolment", ...enrolment, paid: true, paymentRef: ref, amount: total, ...(price?.currency === "NGN" ? { amountNaira: total } : {}) });
       }
       else setError(`We couldn't verify payment reference ${ref}. Please contact the Academy with this reference.`);
     } catch {
@@ -120,7 +126,7 @@ export function EnrolmentWizard() {
     }
   };
 
-  const academy = offices.find((o) => o.id === "jabi");
+  const academy = offices.find((o) => o.id === "abuja");
 
   if (paidRef || status === "sent" || status === "mailto") {
     return (
@@ -233,8 +239,18 @@ export function EnrolmentWizard() {
                     ].map(([k, v]) => (
                       <div key={k} className="grid gap-1 py-3 sm:grid-cols-3"><dt className="t-label text-graphite-light">{k}</dt><dd className="text-sm sm:col-span-2">{v}</dd></div>
                     ))}
-                    {course.feeNaira && (
-                      <div className="grid gap-1 py-3 sm:grid-cols-3"><dt className="t-label text-graphite-light">Total</dt><dd className="font-mono text-lg font-semibold sm:col-span-2">{formatNaira(total)}</dd></div>
+                    <div className="grid gap-1 py-3 sm:grid-cols-3">
+                      <dt className="t-label text-graphite-light">Country</dt>
+                      <dd className="sm:col-span-2">
+                        <select value={country} onChange={(e) => setCountry(e.target.value)} className="rounded-[3px] border border-rule bg-white px-2 py-1.5 text-sm">
+                          {COUNTRIES.map((c) => (
+                            <option key={c}>{c}</option>
+                          ))}
+                        </select>
+                      </dd>
+                    </div>
+                    {price && (
+                      <div className="grid gap-1 py-3 sm:grid-cols-3"><dt className="t-label text-graphite-light">Total</dt><dd className="font-mono text-lg font-semibold sm:col-span-2">{money(total)}</dd></div>
                     )}
                   </dl>
                   {canPay ? (
@@ -257,7 +273,7 @@ export function EnrolmentWizard() {
             <div className="flex flex-wrap justify-end gap-2">
               {canPay && (
                 <MagneticButton onClick={pay} disabled={paying} icon={false}>
-                  <span className="inline-flex items-center gap-2"><CreditCard className="size-4" /> {paying ? "Processing…" : `Pay ${formatNaira(total)}`}</span>
+                  <span className="inline-flex items-center gap-2"><CreditCard className="size-4" /> {paying ? "Processing…" : `Pay ${money(total)}`}</span>
                 </MagneticButton>
               )}
               <MagneticButton onClick={request} variant={canPay ? "outline" : "copper"} disabled={status === "sending"}>
@@ -277,7 +293,7 @@ export function EnrolmentWizard() {
             <div className="flex justify-between"><dt className="text-white/50">Level</dt><dd>{course.level}</dd></div>
             <div className="flex justify-between"><dt className="text-white/50">Track</dt><dd className="text-right">{course.category}</dd></div>
             {course.duration && <div className="flex justify-between"><dt className="text-white/50">Duration</dt><dd>{course.duration}</dd></div>}
-            {course.feeNaira && <div className="flex justify-between"><dt className="text-white/50">Fee / seat</dt><dd className="font-mono">{formatNaira(course.feeNaira)}</dd></div>}
+            {price && <div className="flex justify-between"><dt className="text-white/50">Fee / seat · {country}</dt><dd className="font-mono">{money(price.amount)}</dd></div>}
           </dl>
           <Link href={`/academy/courses/${course.slug}`} className="mt-6 inline-block text-sm font-semibold text-brass-bright hover:underline">View full outline</Link>
           <p className="mt-8 border-t border-white/10 pt-6 text-xs text-white/40">Questions? {company.primaryEmail}{academy ? ` · ${academy.phones[0]}` : ""}</p>

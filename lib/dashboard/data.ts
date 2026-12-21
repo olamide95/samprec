@@ -53,6 +53,48 @@ export function useCollection(name: string | null) {
   return { rows, loading, error };
 }
 
+type Op = "==" | "in" | "array-contains" | ">=" | "<=";
+/** A realtime filtered list — needed wherever security rules only allow a person to see their own records. */
+export function useQuery(name: string | null, filters: [string, Op, unknown][]) {
+  const [rows, setRows] = useState<Row[]>([]);
+  const [loading, setLoading] = useState(Boolean(name));
+  const [error, setError] = useState<string | null>(null);
+  const key = JSON.stringify(filters);
+  useEffect(() => {
+    if (!name) {
+      setRows([]);
+      setLoading(false);
+      return;
+    }
+    let unsub: (() => void) | undefined;
+    setLoading(true);
+    (async () => {
+      const [{ collection, onSnapshot, query, where }, { db }] = await Promise.all([fs(), client()]);
+      const parsed = JSON.parse(key) as [string, Op, unknown][];
+      unsub = onSnapshot(
+        query(collection(db(), name), ...parsed.map(([f, op, v]) => where(f, op, v))),
+        (snap) => {
+          setRows(snap.docs.map((d) => ({ ...(plain(d.data()) as Record<string, unknown>), id: d.id })));
+          setLoading(false);
+          setError(null);
+        },
+        (e) => {
+          setError(e.code === "permission-denied" ? "You don't have access to this list." : e.message);
+          setLoading(false);
+        },
+      );
+    })();
+    return () => unsub?.();
+  }, [name, key]);
+  return { rows, loading, error };
+}
+
+/** Create or overwrite a record with a chosen id (merge). */
+export async function setRecord(collectionName: string, id: string, data: Record<string, unknown>) {
+  const [{ doc, serverTimestamp, setDoc }, { db }] = await Promise.all([fs(), client()]);
+  await setDoc(doc(db(), collectionName, id), { ...strip(data), updatedAt: serverTimestamp() }, { merge: true });
+}
+
 export function useDocument(path: string | null) {
   const [data, setData] = useState<Row | null>(null);
   const [loading, setLoading] = useState(Boolean(path));
@@ -154,6 +196,21 @@ export async function uploadPublic(folder: string, file: File, onProgress?: (pct
   );
   return getDownloadURL(task.snapshot.ref);
 }
+
+/** Uploads an internal file (policy, SOP, template, training material) under internal/ — staff only. Returns its storage path. */
+export async function uploadInternal(folder: string, file: File, onProgress?: (pct: number) => void): Promise<string> {
+  const [{ ref, uploadBytesResumable }, { storage }] = await Promise.all([import("firebase/storage"), client()]);
+  const safe = file.name.replace(/[^\w.-]+/g, "_").slice(-90);
+  const path = `internal/${folder}/${Date.now()}-${safe}`;
+  const task = uploadBytesResumable(ref(storage(), path), file, { contentType: file.type || "application/octet-stream" });
+  await new Promise<void>((resolve, reject) =>
+    task.on("state_changed", (s) => onProgress?.(Math.round((s.bytesTransferred / s.totalBytes) * 100)), reject, () => resolve()),
+  );
+  return path;
+}
+
+/** The file name a storage path was uploaded with. */
+export const fileNameOf = (path: string) => path.split("/").pop()?.replace(/^\d+-/, "") ?? path;
 
 /** A private file (e.g. a CV) — staff get a short-lived URL to open it. */
 export async function privateFileUrl(path: string) {

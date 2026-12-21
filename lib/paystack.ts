@@ -46,7 +46,7 @@ function loadScript(): Promise<void> {
 }
 
 /** Opens the Paystack checkout. Resolves with the reference on success, null if cancelled. */
-export async function payWithPaystack(opts: { email: string; amountNaira: number; metadata: Record<string, unknown> }): Promise<string | null> {
+export async function payWithPaystack(opts: { email: string; amount: number; currency: string; metadata: Record<string, unknown> }): Promise<string | null> {
   await loadScript();
   if (!window.PaystackPop) throw new Error("Paystack unavailable");
   const Pop = window.PaystackPop;
@@ -54,8 +54,8 @@ export async function payWithPaystack(opts: { email: string; amountNaira: number
     new Pop().newTransaction({
       key: paystackKey,
       email: opts.email,
-      amount: Math.round(opts.amountNaira * 100),
-      currency: "NGN",
+      amount: Math.round(opts.amount * 100),
+      currency: opts.currency,
       metadata: opts.metadata,
       onSuccess: (tx) => resolve(tx.reference),
       onCancel: () => resolve(null),

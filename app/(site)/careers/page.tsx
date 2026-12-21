@@ -73,6 +73,11 @@ export default async function CareersPage() {
               measurers and facilitators. Tell us you are available for project-based work and we will call when a
               project fits.
             </p>
+            <Link href="/careers/portal" className="mt-8 block rounded-[3px] border border-rule bg-chalk p-5 transition hover:border-brass">
+              <span className="t-label text-brass">Careers profile</span>
+              <span className="mt-2 block text-[17px] font-semibold text-ink">Create a profile and track your applications</span>
+              <span className="mt-1 block text-[14px] text-graphite">Keep your CV and cover letter on file, apply in one click, and get an email whenever your status changes.</span>
+            </Link>
           </div>
           <div className="rounded-[2px] bg-chalk p-6 md:col-span-8 md:p-10">
             <ApplicationForm />

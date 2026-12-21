@@ -1,6 +1,8 @@
 import { courseCategories } from "@/data/academyData";
 import { lifecycle, services } from "@/data/samprecData";
 import type { CollectionDef, FieldDef } from "./schema";
+import { afterApplicationSave, afterInsightSave, afterReviewSave, afterStaffSave } from "./hooks";
+import { COUNTRIES, CURRENCIES } from "@/lib/pricing";
 
 /* ============================================================================
  * Every list the dashboard manages, described once. The generic list page,
@@ -11,18 +13,64 @@ import type { CollectionDef, FieldDef } from "./schema";
 const CONTENT = ["editor"] as const;
 const OPS = ["operations"] as const;
 const ACAD = ["editor", "academy"] as const;
-const ALL_STAFF = ["editor", "operations", "academy", "viewer"] as const;
+const ALL_STAFF = ["editor", "operations", "academy", "hr", "viewer"] as const;
+const HR = ["hr"] as const;
 
 const publish: FieldDef[] = [
   { key: "published", label: "Published on the website", type: "boolean", tab: "Publishing" },
   { key: "order", label: "Display order", type: "number", half: true, tab: "Publishing", help: "Lower numbers appear first." },
 ];
 
-export const SECTORS = ["Healthcare", "Hospitality", "Public Infrastructure", "Education", "Residential", "Commercial", "Industrial", "Energy", "Transport", "Religious", "Mixed-use"] as const;
+export const SECTORS = ["Hospitality", "Oil & Gas", "Commercial Property", "Healthcare", "Public Infrastructure", "Education", "Residential", "Commercial", "Industrial", "Energy", "Transport", "Religious", "Mixed-use"] as const;
 export const STAGES = [...lifecycle.map((l) => l.title), "Closed"] as const;
 export const STAFF_TYPES = ["Permanent", "Temporary", "Contract", "Consultant", "NYSC", "Intern"] as const;
 export const DISCIPLINES = ["Quantity Surveying", "Project Management", "M&E Engineering", "Architecture", "Civil / Structural", "Site Supervision", "BIM / Digital", "Software", "Training", "Finance & Admin", "Other"] as const;
 const SERVICE_NAMES = services.map((s) => s.short);
+
+/* ------------------------------------------------------- people & HR -- */
+export const DOC_CATEGORIES = [
+  "HR policy",
+  "Standard operating procedure",
+  "Site management template",
+  "QS template (BOQ, valuation, final account)",
+  "Project management template",
+  "Health, safety & environment",
+  "Form",
+  "Staff handbook",
+  "Other",
+] as const;
+export const DOC_STATUS = ["Active", "Draft", "Under review", "Withdrawn"] as const;
+export const AUDIENCES = ["All staff", "Quantity surveyors", "Project managers", "Site teams", "Supervisors & managers", "Academy", "Digitals", "Finance & admin"] as const;
+export const TRAINING_CATEGORIES = [
+  "Induction",
+  "Quantity surveying practice",
+  "Contracts & procurement",
+  "Project & site management",
+  "Health, safety & environment",
+  "Software (CostX, P6, BIM, Excel)",
+  "Professional conduct & ethics",
+  "Client service & communication",
+] as const;
+export const REVIEW_TYPES = ["Performance review", "Probation review", "Monthly check-in", "Commendation", "Corrective action"] as const;
+export const REVIEW_STATUS = ["Draft", "Shared with staff", "Acknowledged", "Closed"] as const;
+const year = new Date().getFullYear();
+export const REVIEW_PERIODS = [year - 1, year, year + 1].flatMap((y) => [`${y} Q1`, `${y} Q2`, `${y} Q3`, `${y} Q4`, `${y} annual`]);
+export const RATINGS = ["5 — Outstanding", "4 — Exceeds expectations", "3 — Meets expectations", "2 — Needs improvement", "1 — Unsatisfactory"] as const;
+/** What a QS firm rates its people on. */
+export const RATING_CRITERIA: [string, string][] = [
+  ["ratingAccuracy", "Measurement & cost accuracy"],
+  ["ratingTimeliness", "Timeliness of deliverables"],
+  ["ratingTechnical", "Technical & contract knowledge"],
+  ["ratingClient", "Client service & communication"],
+  ["ratingTeamwork", "Teamwork & site coordination"],
+  ["ratingConduct", "Professional conduct & ethics"],
+  ["ratingInitiative", "Initiative & learning"],
+];
+const RATING_FIELDS: FieldDef[] = RATING_CRITERIA.map(([key, label]) => ({ key, label, type: "select", options: RATINGS, half: true, tab: "Ratings" }));
+export const ratingValue = (v: unknown) => {
+  const n = Number(String(v ?? "").slice(0, 1));
+  return n >= 1 && n <= 5 ? n : null;
+};
 
 export const registry: CollectionDef[] = [
   /* ------------------------------------------------------------- inbox -- */
@@ -91,6 +139,9 @@ export const registry: CollectionDef[] = [
       { key: "seats", label: "Seats", type: "number", half: true },
       { key: "amountNaira", label: "Amount (₦)", type: "money", half: true },
       { key: "paymentRef", label: "Payment reference", type: "text", half: true },
+      { key: "country", label: "Country", type: "select", options: COUNTRIES, half: true },
+      { key: "currency", label: "Currency", type: "select", options: CURRENCIES, half: true },
+      { key: "amount", label: "Amount (in that currency)", type: "number", half: true },
       { key: "notes", label: "Notes", type: "textarea" },
     ],
     columns: [
@@ -170,9 +221,12 @@ export const registry: CollectionDef[] = [
       { key: "experience", label: "Experience", type: "text", half: true },
       { key: "location", label: "Based in", type: "text", half: true },
       { key: "linkedin", label: "LinkedIn / portfolio", type: "url", half: true },
-      { key: "cvPath", label: "CV", type: "file" },
+      { key: "notifyApplicant", label: "Email the applicant when I change the status", type: "boolean", help: "Sends a short, friendly update through Brevo. Untick to change the status quietly." },
+      { key: "cvPath", label: "CV", type: "file", half: true },
+      { key: "coverLetterPath", label: "Cover letter (file)", type: "file", half: true },
+      { key: "coverLetter", label: "Cover letter", type: "textarea", rows: 6 },
       { key: "message", label: "Note from applicant", type: "textarea" },
-      { key: "notes", label: "Internal notes", type: "textarea" },
+      { key: "notes", label: "Internal notes", type: "textarea", help: "Only staff see this — never emailed." },
     ],
     columns: [
       { key: "name", label: "Applicant" },
@@ -184,8 +238,10 @@ export const registry: CollectionDef[] = [
     ],
     sort: { key: "createdAt", dir: "desc" },
     read: [...ALL_STAFF],
-    write: ["operations"],
+    write: ["operations", "hr"],
     search: ["name", "role", "discipline", "email", "location"],
+    defaults: { notifyApplicant: true },
+    afterSave: afterApplicationSave,
   },
   {
     id: "subscribers",
@@ -306,9 +362,11 @@ export const registry: CollectionDef[] = [
       { key: "type", label: "Engagement type", type: "select", options: STAFF_TYPES, half: true, tab: "Profile" },
       { key: "status", label: "Status", type: "select", options: ["Active", "Available", "On leave", "Ended"], half: true, tab: "Profile" },
       { key: "discipline", label: "Discipline", type: "select", options: DISCIPLINES, half: true, tab: "Profile" },
-      { key: "office", label: "Base", type: "select", options: ["Utako (HQ)", "Jabi (Academy)", "On site", "Remote"], half: true, tab: "Profile" },
-      { key: "email", label: "Email", type: "email", half: true, tab: "Profile" },
+      { key: "office", label: "Base", type: "select", options: ["Abuja (HQ)", "Indianapolis", "Maputo", "On site", "Remote"], half: true, tab: "Profile" },
+      { key: "email", label: "Email", type: "email", half: true, tab: "Profile", help: "Use the email they sign in with — it links them to their workspace." },
       { key: "phone", label: "Phone", type: "phone", half: true, tab: "Profile" },
+      { key: "supervisor", label: "Supervisor", type: "ref", ref: { collection: "staff", label: "name", sub: "title" }, half: true, tab: "Profile", help: "The person who reviews their performance." },
+      { key: "department", label: "Unit", type: "select", options: ["Quantity Surveying", "Project Management", "M&E Cost Management", "Advisory", "Samprec Digitals", "Samprec Academy", "Finance & Admin", "HR"], half: true, tab: "Profile" },
       { key: "certifications", label: "Certifications", type: "tags", placeholder: "MNIQS, PMP…", tab: "Profile" },
       { key: "skills", label: "Skills", type: "tags", placeholder: "BOQ, Primavera P6, site supervision…", tab: "Profile" },
       { key: "startDate", label: "Start date", type: "date", half: true, tab: "Terms" },
@@ -326,6 +384,7 @@ export const registry: CollectionDef[] = [
       { key: "type", label: "Type", type: "badge" },
       { key: "discipline", label: "Discipline" },
       { key: "endDate", label: "Contract end", type: "date" },
+      { key: "supervisorName", label: "Supervisor" },
       { key: "status", label: "Status", type: "badge" },
     ],
     sort: { key: "name", dir: "asc" },
@@ -333,6 +392,7 @@ export const registry: CollectionDef[] = [
     write: [...OPS],
     search: ["name", "title", "discipline", "email", "skills", "certifications"],
     defaults: { type: "Permanent", status: "Active", capacity: 100, rateUnit: "Month" },
+    afterSave: afterStaffSave,
   },
   {
     id: "assignments",
@@ -472,18 +532,20 @@ export const registry: CollectionDef[] = [
       { key: "title", label: "Project title", type: "text", required: true, tab: "Story" },
       { key: "slug", label: "Web address", type: "slug", from: "title", tab: "Story" },
       { key: "summary", label: "One-paragraph summary", type: "textarea", rows: 3, required: true, tab: "Story" },
-      { key: "narrative", label: "Story", type: "paragraphs", help: "Each box is one paragraph on the project page.", tab: "Story" },
+      { key: "narrative", label: "Project description", type: "paragraphs", help: "Each box is one paragraph on the project page.", tab: "Story" },
+      { key: "scope", label: "Scope of works", type: "paragraphs", help: "Optional. One box per facility or work package — shown as a numbered list.", tab: "Story" },
+      { key: "valueAdded", label: "Samprec value addition", type: "paragraphs", help: "How Samprec added value — shown in its own highlighted section.", tab: "Story" },
       { key: "image", label: "Cover photograph", type: "image", tab: "Media" },
       { key: "gallery", label: "Gallery", type: "gallery", tab: "Media" },
       { key: "video", label: "Project video", type: "video", tab: "Media", help: "Upload a video, or paste a YouTube or Vimeo link. Shown on the project page under the story." },
       { key: "client", label: "Client", type: "text", half: true, tab: "Facts" },
       { key: "role", label: "Our role", type: "text", half: true, tab: "Facts" },
       { key: "location", label: "Location", type: "text", half: true, tab: "Facts" },
-      { key: "city", label: "City", type: "text", half: true, tab: "Facts" },
+      { key: "city", label: "City / state", type: "text", half: true, tab: "Facts" },
       { key: "sector", label: "Sector", type: "select", options: SECTORS, half: true, tab: "Facts" },
       { key: "status", label: "Status", type: "select", options: ["Completed", "Ongoing"], half: true, tab: "Facts" },
       { key: "year", label: "Year", type: "text", half: true, tab: "Facts" },
-      { key: "disciplines", label: "Disciplines", type: "multiselect", options: [...SERVICE_NAMES, "Construction Supervision", "Environmental Engineering"], tab: "Facts" },
+      { key: "disciplines", label: "Services provided", type: "tags", placeholder: "Quantity Surveying, Cost Planning…", tab: "Facts" },
       {
         key: "highlights",
         label: "Key facts",
@@ -509,7 +571,7 @@ export const registry: CollectionDef[] = [
     read: [...ALL_STAFF],
     write: [...CONTENT],
     search: ["title", "client", "location", "summary"],
-    defaults: { published: false, status: "Completed", city: "Abuja", sector: "Commercial", narrative: [], disciplines: [], highlights: [], gallery: [], order: 10 },
+    defaults: { published: false, status: "Completed", city: "Abuja", sector: "Commercial Property", narrative: [], scope: [], valueAdded: [], disciplines: [], highlights: [], gallery: [], order: 10 },
     publicPath: (r) => (r.slug ? `/projects/${r.slug}` : null),
   },
   {
@@ -613,6 +675,8 @@ export const registry: CollectionDef[] = [
       { key: "date", label: "Publication date", type: "date", half: true, tab: "Details" },
       { key: "readMinutes", label: "Reading time (minutes)", type: "number", half: true, tab: "Details" },
       { key: "published", label: "Published on the website", type: "boolean", tab: "Details" },
+      { key: "sendNewsletter", label: "Email it to newsletter subscribers (Brevo) when published", type: "boolean", tab: "Details", help: "Sent once, as a Brevo campaign to your subscriber list. It then also appears in Brevo › Campaigns." },
+      { key: "newsletterSentAt", label: "Emailed to subscribers", type: "date", tab: "Details", when: (v) => Boolean(v.newsletterSentAt), help: "Already sent — it won't be sent again." },
     ],
     columns: [
       { key: "cover", label: "", type: "image" },
@@ -625,8 +689,9 @@ export const registry: CollectionDef[] = [
     read: [...ALL_STAFF],
     write: [...CONTENT],
     search: ["title", "excerpt", "category", "author"],
-    defaults: { published: false, author: "Samprec Insights", category: "Construction Economics", readMinutes: 5 },
+    defaults: { published: false, author: "Samprec Insights", category: "Construction Economics", readMinutes: 5, sendNewsletter: true },
     publicPath: (r) => (r.slug ? `/insights/${r.slug}` : null),
+    afterSave: afterInsightSave,
   },
   {
     id: "team",
@@ -685,7 +750,7 @@ export const registry: CollectionDef[] = [
       { key: "slug", label: "Web address", type: "slug", from: "title" },
       { key: "type", label: "Type", type: "select", options: ["Full-time", "Contract", "Project-based", "Internship", "NYSC"], half: true },
       { key: "location", label: "Location", type: "text", half: true },
-      { key: "department", label: "Practice", type: "select", options: ["Consultancy", "Samprec Digitals", "Samprec Academy", "Operations"], half: true },
+      { key: "department", label: "Practice", type: "select", options: ["Advisory", "Quantity Surveying", "Project Management", "Samprec Digitals", "Samprec Academy", "Operations"], half: true },
       { key: "closingDate", label: "Closing date", type: "date", half: true },
       { key: "summary", label: "One-line summary", type: "text", required: true },
       { key: "description", label: "Description", type: "markdown", rows: 14 },
@@ -700,9 +765,9 @@ export const registry: CollectionDef[] = [
     ],
     sort: { key: "closingDate", dir: "asc" },
     read: [...ALL_STAFF],
-    write: ["editor", "operations"],
+    write: ["editor", "operations", "hr"],
     search: ["title", "location", "summary"],
-    defaults: { published: false, type: "Full-time", location: "Abuja", department: "Consultancy", description: "## The role\n\n\n## What you'll do\n\n- \n\n## What you'll bring\n\n- " },
+    defaults: { published: false, type: "Full-time", location: "Abuja", department: "Quantity Surveying", description: "## The role\n\n\n## What you'll do\n\n- \n\n## What you'll bring\n\n- " },
     publicPath: (r) => (r.slug ? `/careers/${r.slug}` : null),
   },
 
@@ -733,7 +798,19 @@ export const registry: CollectionDef[] = [
       { key: "level", label: "Level", type: "select", options: ["Foundation", "Intermediate", "Advanced"], half: true, tab: "Overview" },
       { key: "duration", label: "Duration", type: "text", half: true, placeholder: "6 weeks", tab: "Overview" },
       { key: "mode", label: "Delivery", type: "text", half: true, placeholder: "Classroom (Jabi) or virtual", tab: "Overview" },
-      { key: "feeNaira", label: "Fee (₦)", type: "money", half: true, tab: "Overview" },
+      { key: "feeNaira", label: "Fee in Nigeria (₦)", type: "money", half: true, tab: "Overview" },
+      {
+        key: "prices",
+        label: "Prices by country",
+        type: "repeater",
+        tab: "Pricing",
+        help: "Optional. Visitors pick their country on the course page and see this price. Nigeria uses the ₦ fee unless you add it here.",
+        fields: [
+          { key: "country", label: "Country", type: "select", options: COUNTRIES },
+          { key: "currency", label: "Currency", type: "select", options: CURRENCIES },
+          { key: "amount", label: "Amount", type: "number" },
+        ],
+      },
       { key: "summary", label: "Summary", type: "textarea", rows: 2, required: true, tab: "Overview" },
       { key: "description", label: "Description", type: "textarea", rows: 4, tab: "Overview" },
       { key: "outcomes", label: "Learning outcomes", type: "tags", tab: "Curriculum" },
@@ -766,7 +843,7 @@ export const registry: CollectionDef[] = [
     read: [...ALL_STAFF],
     write: [...ACAD],
     search: ["title", "code", "summary"],
-    defaults: { published: false, level: "Intermediate", category: courseCategories[0], outcomes: [], modules: [], roles: [], goals: [], order: 20 },
+    defaults: { published: false, level: "Intermediate", category: courseCategories[0], outcomes: [], modules: [], roles: [], goals: [], prices: [], order: 20 },
     publicPath: (r) => (r.slug ? `/academy/courses/${r.slug}` : null),
   },
   {
@@ -872,6 +949,164 @@ export const registry: CollectionDef[] = [
     defaults: { published: false, demo: "erp", features: [], modules: [], deliverables: [], forWho: [], faq: [], order: 10 },
     publicPath: (r) => (r.slug ? `/digitals/solutions/${r.slug}` : null),
   },
+  /* ------------------------------------------------------------ people -- */
+  {
+    id: "documents",
+    collection: "documents",
+    section: "People",
+    title: "Policies & templates",
+    singular: "document",
+    description: "HR policies, standard operating procedures, site management templates and forms. Staff open and download them from My workspace.",
+    icon: "FolderOpen",
+    canCreate: true,
+    statusField: "status",
+    statusOptions: DOC_STATUS,
+    titleField: "title",
+    subtitleField: "category",
+    filters: [
+      { key: "category", label: "Category", options: DOC_CATEGORIES },
+      { key: "audience", label: "Audience", options: AUDIENCES },
+    ],
+    fields: [
+      { key: "title", label: "Title", type: "text", required: true },
+      { key: "file", label: "File", type: "upload", required: true, help: "PDF, Word, Excel, PowerPoint, AutoCAD (DWG/DXF), MS Project, images or a zip — up to 50 MB." },
+      { key: "category", label: "Category", type: "select", options: DOC_CATEGORIES, half: true, required: true },
+      { key: "audience", label: "Who should use it", type: "select", options: AUDIENCES, half: true },
+      { key: "reference", label: "Document number", type: "text", half: true, placeholder: "SCL-HR-POL-004" },
+      { key: "version", label: "Version", type: "text", half: true, placeholder: "1.0" },
+      { key: "effectiveDate", label: "Effective from", type: "date", half: true },
+      { key: "reviewDate", label: "Next review", type: "date", half: true },
+      { key: "owner", label: "Document owner", type: "text", half: true, placeholder: "Head of HR" },
+      { key: "status", label: "Status", type: "select", options: DOC_STATUS, half: true, help: "Only Active documents appear in staff workspaces." },
+      { key: "mustAcknowledge", label: "Staff must confirm they have read it", type: "boolean" },
+      { key: "description", label: "What it covers", type: "textarea", rows: 3 },
+    ],
+    columns: [
+      { key: "title", label: "Document" },
+      { key: "category", label: "Category", type: "badge" },
+      { key: "reference", label: "No." },
+      { key: "version", label: "Ver." },
+      { key: "reviewDate", label: "Next review", type: "date" },
+      { key: "status", label: "Status", type: "badge" },
+    ],
+    sort: { key: "title", dir: "asc" },
+    read: [...ALL_STAFF],
+    write: ["hr", "operations"],
+    search: ["title", "reference", "category", "description", "owner"],
+    defaults: { status: "Active", audience: "All staff", category: "HR policy", version: "1.0" },
+  },
+  {
+    id: "trainings",
+    collection: "trainings",
+    section: "People",
+    title: "Staff training",
+    singular: "training module",
+    description: "Internal courses and training materials for Samprec staff — induction, QS practice, site safety, software. Staff take them in My workspace.",
+    icon: "Presentation",
+    canCreate: true,
+    statusField: "status",
+    statusOptions: ["Draft", "Live", "Archived"],
+    titleField: "title",
+    subtitleField: "category",
+    orderable: true,
+    filters: [{ key: "category", label: "Category", options: TRAINING_CATEGORIES }],
+    fields: [
+      { key: "title", label: "Title", type: "text", required: true, tab: "Course" },
+      { key: "category", label: "Category", type: "select", options: TRAINING_CATEGORIES, half: true, tab: "Course" },
+      { key: "status", label: "Status", type: "select", options: ["Draft", "Live", "Archived"], half: true, tab: "Course", help: "Only Live modules appear to staff." },
+      { key: "durationMinutes", label: "Time needed (minutes)", type: "number", half: true, tab: "Course" },
+      { key: "audience", label: "Who should take it", type: "select", options: AUDIENCES, half: true, tab: "Course" },
+      { key: "mandatory", label: "Mandatory", type: "boolean", half: true, tab: "Course" },
+      { key: "dueDays", label: "Complete within (days of joining)", type: "number", half: true, tab: "Course", when: (v) => Boolean(v.mandatory) },
+      { key: "summary", label: "Summary", type: "textarea", rows: 2, required: true, tab: "Course" },
+      { key: "body", label: "Lesson", type: "markdown", rows: 18, tab: "Course", help: "The reading for this module. Use ## for headings and - for lists." },
+      { key: "video", label: "Video", type: "video", tab: "Materials", help: "Upload a recording, or paste a YouTube / Vimeo link (use an unlisted link for internal videos)." },
+      {
+        key: "materials",
+        label: "Materials",
+        type: "repeater",
+        tab: "Materials",
+        help: "Slides, handouts, worked examples, templates — staff download these.",
+        fields: [
+          { key: "label", label: "Name", type: "text" },
+          { key: "file", label: "File", type: "upload" },
+        ],
+      },
+      {
+        key: "checks",
+        label: "Knowledge check",
+        type: "repeater",
+        tab: "Assessment",
+        help: "Optional questions. Staff must answer all correctly to mark the module complete.",
+        fields: [
+          { key: "question", label: "Question", type: "text" },
+          { key: "options", label: "Answers (first one is correct)", type: "tags" },
+        ],
+      },
+      { key: "order", label: "Display order", type: "number", half: true, tab: "Assessment" },
+    ],
+    columns: [
+      { key: "title", label: "Module" },
+      { key: "category", label: "Category", type: "badge" },
+      { key: "durationMinutes", label: "Minutes" },
+      { key: "mandatory", label: "Mandatory", type: "bool" },
+      { key: "status", label: "Status", type: "badge" },
+    ],
+    sort: { key: "order", dir: "asc" },
+    read: [...ALL_STAFF],
+    write: ["hr", "academy"],
+    search: ["title", "summary", "category"],
+    defaults: { status: "Draft", category: "Induction", audience: "All staff", mandatory: false, materials: [], checks: [], order: 10 },
+  },
+  {
+    id: "reviews",
+    collection: "reviews",
+    section: "People",
+    title: "Performance reviews",
+    singular: "review",
+    description: "Appraisals, check-ins, commendations and corrective notes. Supervisors write them for their team from My workspace; staff read and respond to their own.",
+    icon: "ClipboardCheck",
+    canCreate: true,
+    statusField: "status",
+    statusOptions: REVIEW_STATUS,
+    titleField: "staffName",
+    subtitleField: "type",
+    filters: [
+      { key: "type", label: "Type", options: REVIEW_TYPES },
+      { key: "period", label: "Period", options: REVIEW_PERIODS },
+    ],
+    fields: [
+      { key: "staffId", label: "Staff member", type: "ref", ref: { collection: "staff", label: "name", sub: "title" }, required: true, half: true, tab: "Review" },
+      { key: "supervisorId", label: "Reviewer", type: "ref", ref: { collection: "staff", label: "name", sub: "title" }, half: true, tab: "Review", help: "Defaults to their supervisor." },
+      { key: "type", label: "Type", type: "select", options: REVIEW_TYPES, half: true, tab: "Review" },
+      { key: "period", label: "Period", type: "select", options: REVIEW_PERIODS, half: true, tab: "Review" },
+      { key: "date", label: "Date", type: "date", half: true, tab: "Review" },
+      { key: "status", label: "Status", type: "select", options: REVIEW_STATUS, half: true, tab: "Review", help: "Staff see a review once it is shared." },
+      ...RATING_FIELDS,
+      { key: "overall", label: "Overall rating", type: "select", options: RATINGS, tab: "Ratings" },
+      { key: "strengths", label: "Strengths", type: "textarea", rows: 3, tab: "Feedback" },
+      { key: "improvements", label: "Areas to improve", type: "textarea", rows: 3, tab: "Feedback" },
+      { key: "actions", label: "Agreed actions / goals", type: "textarea", rows: 3, tab: "Feedback", help: "What happens next, by when." },
+      { key: "followUpDate", label: "Follow-up date", type: "date", half: true, tab: "Feedback" },
+      { key: "staffComment", label: "Staff member's response", type: "textarea", rows: 3, tab: "Feedback", help: "Written by the staff member when they acknowledge the review." },
+    ],
+    columns: [
+      { key: "staffName", label: "Staff member" },
+      { key: "type", label: "Type", type: "badge" },
+      { key: "period", label: "Period" },
+      { key: "overall", label: "Overall" },
+      { key: "supervisorName", label: "Reviewer" },
+      { key: "status", label: "Status", type: "badge" },
+      { key: "date", label: "Date", type: "date" },
+    ],
+    sort: { key: "date", dir: "desc" },
+    read: ["hr", "operations"],
+    write: ["hr"],
+    search: ["staffName", "supervisorName", "type", "period"],
+    defaults: { type: "Performance review", status: "Draft" },
+    afterSave: afterReviewSave,
+  },
 ];
+
 
 export const getDef = (id: string) => registry.find((d) => d.id === id);

@@ -90,6 +90,13 @@ export function RecordEditor({
       const body: Record<string, unknown> = { ...v, ...(publishNow !== undefined ? { published: publishNow } : {}) };
       const id = await saveRecord(def.collection, body, record?.id);
       if (def.live) revalidateSite(def.collection);
+      if (def.afterSave) {
+        try {
+          await def.afterSave({ before: record ?? null, after: body, id });
+        } catch (err) {
+          toast(`Saved, but a follow-up step failed: ${(err as Error).message}`, "error");
+        }
+      }
       logActivity(isNew ? "created" : "updated", def.singular, String(body[def.titleField] ?? id));
       toast(publishNow ? `Published — live on the website within a minute.` : `${cap(def.singular)} saved.`);
       setDirty(false);

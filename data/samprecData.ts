@@ -17,14 +17,20 @@ export * from "./digitalsData";
 export type Pillar = "corporate" | "digitals" | "academy";
 
 export interface Office {
-  id: "utako" | "jabi";
+  id: string;
   name: string;
   role: string;
+  country: string;
+  city: string;
   address: string;
   phones: string[];
   email: string;
   hours: string;
   mapQuery: string;
+  /** Contact person shown on the contact page (set in Dashboard › Site settings). */
+  contactName?: string;
+  contactTitle?: string;
+  contactPhoto?: string;
 }
 
 export interface Leader {
@@ -46,21 +52,27 @@ export interface Service {
   lifecycleStages: number[]; // indexes into `lifecycle`
 }
 
-export type ProjectSector = "Healthcare" | "Hospitality" | "Public Infrastructure";
+export type ProjectSector = string;
 
 export interface Project {
   slug: string;
   title: string;
   location: string;
-  city: "Abuja" | "Lagos";
+  city: string;
   sector: ProjectSector;
   client: string;
   role: string;
   disciplines: string[];
   summary: string;
   narrative: string[];
+  /** What was built / the scope, one item per line. */
+  scope?: string[];
+  /** "Samprec value addition" — how the firm added value. */
+  valueAdded?: string[];
   highlights: { label: string; value: string }[];
   image?: string;
+  gallery?: string[];
+  status?: "Completed" | "Ongoing";
   featured: boolean;
 }
 
@@ -99,7 +111,7 @@ export const company = {
     "100% indigenous Nigerian ownership, duly registered with the Corporate Affairs Commission, Abuja.",
   vision:
     "To become the leading one-stop firm offering comprehensive consultancy services in the construction industry through innovation, commitment to excellence and ethical professionalism.",
-  primaryEmail: "info@samprecconsultants.com.ng",
+  primaryEmail: "info@samprecconsultants.com",
   primaryPhone: "+234 806 557 7580",
   whatsapp: "2348065577580",
   hours: "Monday – Saturday, 9:00 AM – 5:00 PM",
@@ -111,24 +123,40 @@ export const company = {
 
 export const offices: Office[] = [
   {
-    id: "utako",
-    name: "Main Office — Utako",
-    role: "Consultancy headquarters",
-    address: "Plot 22 I.T. Igbani, Utako, Abuja 900108, FCT, Nigeria",
-    phones: ["+234 806 557 7580"],
-    email: "info@samprecconsultants.com.ng",
-    hours: "Mon – Sat, 9:00 AM – 5:00 PM",
-    mapQuery: "Plot 22 I.T. Igbani Street, Utako, Abuja",
+    id: "abuja",
+    name: "Main Office",
+    role: "Head office",
+    country: "Nigeria",
+    city: "Abuja",
+    address: "Plot 22, I.T. Igbani Street, Jabi District, Abuja, Nigeria",
+    phones: ["+234 806 557 7580", "+234 805 798 7769"],
+    email: "info@samprecconsultants.com",
+    hours: "Mon – Sat, 9:00 AM – 5:00 PM (WAT)",
+    mapQuery: "Plot 22 I.T. Igbani Street, Jabi, Abuja",
   },
   {
-    id: "jabi",
-    name: "Academy Office — Jabi",
-    role: "Samprec Academy training centre",
-    address: "Plot No 20, I.T. Igbani Street, Jabi District, Abuja",
-    phones: ["+234 805 798 7769", "+234 816 456 8364"],
-    email: "info@samprecconsultants.com.ng",
-    hours: "Mon – Sat, 9:00 AM – 5:00 PM",
-    mapQuery: "Plot 20 I.T. Igbani Street, Jabi, Abuja",
+    id: "north-america",
+    name: "North America Office",
+    role: "North America",
+    country: "United States",
+    city: "Indianapolis",
+    address: "8940 Alderwood Street C, Indianapolis, IN 46237, USA",
+    phones: ["+1 361 228 0556", "+1 361 228 6544"],
+    email: "info@samprecconsultants.com",
+    hours: "",
+    mapQuery: "8940 Alderwood Street, Indianapolis, IN 46237",
+  },
+  {
+    id: "southern-africa",
+    name: "Southern & Eastern Africa Office",
+    role: "Southern & Eastern Africa",
+    country: "Mozambique",
+    city: "Maputo",
+    address: "Avenida Mao Tse Tung 418, 7.º andar 14, Sommerschield, Maputo, Mozambique",
+    phones: ["+258 59 480 278", "+258 87 458 1857"],
+    email: "info@samprecconsultants.com",
+    hours: "",
+    mapQuery: "Avenida Mao Tse Tung 418, Maputo",
   },
 ];
 
@@ -329,72 +357,167 @@ export const services: Service[] = [
 
 export const projects: Project[] = [
   {
-    slug: "limi-hospital-cbd-abuja",
-    title: "12-Floor Limi Hospital Building",
-    location: "Central Business District, Abuja",
-    city: "Abuja",
-    sector: "Healthcare",
-    client: "Limi Hospital",
-    role: "Development oversight consultant",
-    disciplines: ["Project Management", "Cost Management"],
-    summary:
-      "Limi Hospital, one of the foremost hospitals in Abuja (established 1982), engaged Samprec to oversee the development of a 12-floor hospital building.",
-    narrative: [
-      "Through our long-standing partnership with the Lead Architect on the project, Grandeur Projects Ltd, Limi Hospital — one of the foremost hospitals in Abuja, established in 1982 — engaged Samprec to oversee the development of a 12-floor hospital building in the Central Business District.",
-      "Healthcare buildings concentrate complex mechanical, electrical and medical services into a tight footprint. Samprec's oversight role brings cost and programme discipline to that complexity on the client's behalf.",
-    ],
-    highlights: [
-      { label: "Height", value: "12 floors" },
-      { label: "Client est.", value: "1982" },
-      { label: "Lead architect", value: "Grandeur Projects Ltd" },
-      { label: "District", value: "CBD, Abuja" },
-    ],
-    featured: true,
-  },
-  {
-    slug: "the-address-hotel-maitama",
-    title: "The Address Hotel",
-    location: "Kunene Close, Maitama, Abuja",
-    city: "Abuja",
+    slug: "harvard-continental-hotel-ile-ife",
+    title: "Harvard Continental Hotel Expansion",
+    location: "Ile-Ife, Osun State",
+    city: "Ile-Ife",
     sector: "Hospitality",
-    client: "Private client",
-    role: "Consultant to the client",
-    disciplines: ["Quantity Surveying", "Project Management"],
+    client: "Harvard Continental Hotel",
+    role: "Design, cost and project management consultant",
+    disciplines: ["Comprehensive Construction Consultancy", "Project Management", "Cost Management", "Design Management"],
     summary:
-      "Samprec supported a private client in delivering high-performing, collaborative hotel facilities that foster innovation, forward-thinking business solutions and unparalleled service.",
+      "End-to-end design, cost and project management for a 1,200-seat auditorium, new suites and rooms, a 500-car park and an external kitchen — delivered within one year.",
     narrative: [
-      "Samprec supported a private client in delivering high-performing, collaborative hotel facilities in Maitama, one of Abuja's premier districts.",
-      "The brief called for a hotel that fosters innovation, forward-thinking business solutions and unparalleled service — a standard that has to be protected through every cost and design decision.",
+      "Established in 2019 in Ile-Ife, Osun State, Harvard Continental Hotel has positioned itself as a premium hospitality brand, offering high-quality accommodation and hospitality facilities. To strengthen its market position, expand its offering and attract a wider clientele — particularly in events, conferences and corporate hospitality — the hotel commissioned Samprec Consultants Ltd to provide comprehensive, end-to-end construction consultancy services.",
+      "Samprec was engaged to deliver integrated design, cost and project management consultancy, providing professional oversight from design development through to project delivery, with a focus on quality, cost efficiency, functionality and the long-term value of the investment.",
+    ],
+    scope: [
+      "1,200-seat auditorium — purpose-designed for conferences, corporate events, social functions and large gatherings.",
+      "Extended hotel accommodation — four luxury suites and ten single rooms added to the existing hotel.",
+      "External car park — parking infrastructure for up to 500 vehicles.",
+      "External kitchen — additional catering capacity for large events and the hotel's expanded hospitality services.",
+    ],
+    valueAdded: [
+      "Through strategic planning and proactive project management, Samprec facilitated the completion of the entire project within one year, enabling early use of the facilities.",
+      "A bespoke Design and Build procurement strategy was adopted, with selected Furniture, Fixtures and Equipment (FF&E) procured directly by the client for procurement flexibility and cost efficiency.",
+      "The project increased the hotel's accommodation capacity from 44 to 58 rooms — a 31.8% increase — strengthening its hospitality offering and revenue-generating potential.",
     ],
     highlights: [
-      { label: "Sector", value: "Hospitality" },
-      { label: "District", value: "Maitama, Abuja" },
-      { label: "Client", value: "Private" },
-      { label: "Address", value: "Kunene Close" },
+      { label: "Auditorium", value: "1,200 seats" },
+      { label: "Rooms", value: "44 → 58 (+31.8%)" },
+      { label: "Car park", value: "500 vehicles" },
+      { label: "Delivered in", value: "1 year" },
     ],
+    image: "/projects/harvard-continental-1.jpg",
+    gallery: ["/projects/harvard-continental-1.jpg"],
+    status: "Completed",
     featured: true,
   },
   {
-    slug: "biogas-ikoyi-correctional-facility",
-    title: "Biogas System, Ikoyi Correctional Facility",
-    location: "Medium Security Custodial Centre, Ikoyi, Lagos",
-    city: "Lagos",
-    sector: "Public Infrastructure",
-    client: "International Committee of the Red Cross (ICRC)",
-    role: "Supervising consultant",
-    disciplines: ["Construction Supervision", "Environmental Engineering"],
+    slug: "doubletree-by-hilton-minna",
+    title: "DoubleTree by Hilton Hotel, Minna",
+    location: "Minna, Niger State",
+    city: "Minna",
+    sector: "Hospitality",
+    client: "Niger State Ministry of Investment",
+    role: "Quantity surveying consultant",
+    disciplines: ["Quantity Surveying", "Cost Management", "Value Engineering", "Procurement Advisory"],
     summary:
-      "The ICRC commissioned Samprec as supervising consultants for the biogas (Anaerobic Baffle Reactor) systems project at the Medium Security Custodial Centre, Ikoyi, Lagos.",
+      "Pre- and post-contract quantity surveying for an upscale, full-service DoubleTree by Hilton hotel of about 170 rooms in Minna, Niger State.",
     narrative: [
-      "The International Committee of the Red Cross (ICRC) commissioned Samprec as the supervising consultants for the biogas (Anaerobic Baffle Reactor) systems project at the Medium Security Custodial Centre at Ikoyi, Lagos, Nigeria.",
-      "Anaerobic Baffle Reactor systems treat wastewater while recovering biogas — an environmentally responsive solution delivered inside an operational, secure public facility for a donor-agency client.",
+      "The proposed DoubleTree by Hilton Hotel, Minna, is a significant hospitality investment to strengthen Niger State's premium accommodation, business tourism and conference infrastructure. The development is planned as an upscale, full-service hotel with approximately 170 guest rooms for business travellers, leisure guests, corporate organisations and international visitors.",
+      "It is envisioned to include contemporary guest accommodation, food and beverage outlets, conference and meeting spaces, recreational amenities and supporting infrastructure, in line with the operational expectations of the DoubleTree by Hilton brand. On completion, the hotel will strengthen Minna's hospitality landscape, support business and tourism, create employment and provide a premium destination for corporate events, conferences and leisure.",
+    ],
+    valueAdded: [
+      "Samprec provides comprehensive pre- and post-contract quantity surveying, supporting the project from initial feasibility and budget development through to construction completion and final account settlement.",
+      "Pre-contract: feasibility assessments, cost planning, budget development, value engineering, design cost reviews, procurement strategy, tender documentation and contractor evaluation. Continuous design-cost coordination helps the client optimise expenditure, manage financial risk and establish cost certainty ahead of construction.",
+      "Post-contract: interim valuations and payment certification support, variations assessment, change control, cost reporting, financial forecasting, claims evaluation, contract administration support and final account preparation — safeguarding the client's financial interests and value for money throughout execution.",
     ],
     highlights: [
-      { label: "Client", value: "ICRC" },
-      { label: "System", value: "Anaerobic Baffle Reactor" },
-      { label: "Role", value: "Supervising consultant" },
-      { label: "City", value: "Lagos" },
+      { label: "Guest rooms", value: "≈170" },
+      { label: "Brand", value: "DoubleTree by Hilton" },
+      { label: "Services", value: "Pre- & post-contract QS" },
+      { label: "State", value: "Niger" },
     ],
+    image: "/projects/doubletree-minna-1.jpg",
+    gallery: ["/projects/doubletree-minna-1.jpg"],
+    status: "Ongoing",
+    featured: true,
+  },
+  {
+    slug: "oki-oziengbe-equipment-workshop-chemical-laboratory",
+    title: "Oki-Oziengbe Equipment Workshop & Chemical Laboratory",
+    location: "Oki-Oziengbe Flowstation, Edo State",
+    city: "Edo State",
+    sector: "Oil & Gas",
+    client: "Sahara Group (through Chamber Projects)",
+    role: "Construction consultant — design and cost management",
+    disciplines: ["Comprehensive Construction Consultancy", "Cost Management", "Design Management", "Geotechnical Investigation"],
+    summary:
+      "Geotechnical investigation, feasibility, cost planning and coordinated multidisciplinary design for a chemical laboratory and an equipment workshop at the Oki-Oziengbe flowstation.",
+    narrative: [
+      "Established in 1996, Sahara Group is a leading indigenous energy conglomerate headquartered in Lagos, with operations and business interests across more than 42 countries. Through its subsidiary Chamber Projects, the Group commissioned Samprec Consultants Ltd to provide comprehensive construction consultancy for the Chemical Laboratory Building and the Equipment Workshop Building at the Oki-Oziengbe Flowstation, Edo State.",
+      "The engagement began with detailed geotechnical investigations and reporting, followed by feasibility assessments, cost planning, early budgeting and multidisciplinary design development. Samprec provided coordinated design and cost management, taking the designs through the required stages of technical review and approval.",
+    ],
+    valueAdded: [
+      "Samprec adopted an integrated design and cost management approach, combining feasibility studies, geotechnical investigations, cost planning, budgeting and detailed design.",
+      "By running design development and cost assessment concurrently, we enabled early client decisions, improved design coordination and accelerated the tendering and contract procurement process.",
+    ],
+    highlights: [
+      { label: "Client group", value: "Sahara Group" },
+      { label: "Buildings", value: "Laboratory + workshop" },
+      { label: "Started with", value: "Geotechnical survey" },
+      { label: "Sector", value: "Oil & gas" },
+    ],
+    image: "/projects/oki-oziengbe-workshop-1.jpg",
+    gallery: [
+      "/projects/oki-oziengbe-workshop-1.jpg",
+      "/projects/oki-oziengbe-workshop-2.jpg",
+      "/projects/oki-oziengbe-workshop-3.jpg",
+      "/projects/oki-oziengbe-workshop-4.jpg",
+    ],
+    status: "Completed",
+    featured: true,
+  },
+  {
+    slug: "oki-oziengbe-administrative-chemical-laboratory-building",
+    title: "Oki-Oziengbe Administrative & Laboratory Building",
+    location: "Oki-Oziengbe Flowstation, Edo State",
+    city: "Edo State",
+    sector: "Oil & Gas",
+    client: "Sahara Energy",
+    role: "Quantity surveyor (pre-contract)",
+    disciplines: ["Quantity Surveying", "Cost Planning", "Procurement Advisory"],
+    summary:
+      "Pre-contract quantity surveying — feasibility, cost planning, budgeting and a detailed Bill of Quantities — for the administrative and chemistry laboratory building at the flowstation.",
+    narrative: [
+      "Enageed Resource Limited (ERL), operator of the Oki-Oziengbe flowstation, commissioned Samprec to provide the quantity surveying services for a new administrative and chemistry laboratory building at the flowstation in Edo State.",
+      "The building houses chemistry laboratory equipment, offices, a reception and meeting rooms. Samprec, in association with other firms, supported the client through the pre-contract stage.",
+    ],
+    valueAdded: [
+      "Samprec provided feasibility studies, cost planning, early-stage budgeting and a detailed Bill of Quantities.",
+      "Our pre-contract quantity surveying supported the client's procurement strategy, enabling informed contractor evaluation and selection to achieve value for money.",
+    ],
+    highlights: [
+      { label: "Operator", value: "Enageed Resource Ltd" },
+      { label: "Stage", value: "Pre-contract" },
+      { label: "Deliverable", value: "Bill of Quantities" },
+      { label: "Sector", value: "Oil & gas" },
+    ],
+    image: "/projects/oki-oziengbe-admin-lab-1.jpg",
+    gallery: ["/projects/oki-oziengbe-admin-lab-1.jpg", "/projects/oki-oziengbe-admin-lab-2.jpg"],
+    status: "Completed",
+    featured: false,
+  },
+  {
+    slug: "development-bank-of-nigeria-headquarters",
+    title: "Development Bank of Nigeria Headquarters",
+    location: "Wuse II, Abuja",
+    city: "Abuja",
+    sector: "Commercial Property",
+    client: "Indigenous MEP company",
+    role: "Cost planning and benchmarking consultant",
+    disciplines: ["Cost Planning", "Benchmarking", "M&E Cost Management"],
+    summary:
+      "Cost planning, benchmarking and budget advice for the Extra Low Voltage (ELV) and building automation systems missing from the original provisions of the 10-storey DBN headquarters.",
+    narrative: [
+      "The Development Bank of Nigeria (DBN) Headquarters is a landmark institutional office development in Wuse II, Abuja, designed to provide a modern, functional and sustainable corporate environment for the Bank's operations.",
+      "The development is a 10-storey office building with two basement floors, with extensive structural and building works — substructure, reinforced concrete frame, finishes and external infrastructure — and an emphasis on functionality, operational efficiency and sustainable building principles.",
+    ],
+    valueAdded: [
+      "The developer identified that Extra Low Voltage (ELV) installations and integrated building automation were missing from the original project provisions.",
+      "Samprec undertook comprehensive cost planning, benchmarking and budget advice for the proposed ELV and automation systems, giving the client a clear view of the additional investment required.",
+      "This enabled informed decisions on technology integration, specification and cost — making sure the installations are commercially viable, properly benchmarked and aligned with the building's intended function and efficiency.",
+    ],
+    highlights: [
+      { label: "Storeys", value: "10 + 2 basements" },
+      { label: "Scope", value: "ELV & automation" },
+      { label: "Service", value: "Cost planning" },
+      { label: "District", value: "Wuse II, Abuja" },
+    ],
+    image: "/projects/dbn-hq-abuja-1.jpg",
+    gallery: ["/projects/dbn-hq-abuja-1.jpg"],
+    status: "Completed",
     featured: true,
   },
 ];
@@ -546,6 +669,7 @@ export const navigation: NavGroup[] = [
       { label: "Leadership", href: "/about#leadership", description: "The people accountable for your project" },
       { label: "Clients & testimonials", href: "/about#clients", description: "Who we have worked for, in their words" },
       { label: "Careers", href: "/careers", description: "Open roles and project-based engagements" },
+      { label: "Careers profile", href: "/careers/portal", description: "Apply in one click and track your applications" },
     ],
   },
   {
@@ -557,7 +681,7 @@ export const navigation: NavGroup[] = [
   {
     label: "Projects",
     href: "/projects",
-    intro: "Selected engagements across healthcare, hospitality and public infrastructure.",
+    intro: "Selected commissions across hospitality, oil & gas, commercial and public buildings.",
     links: [],
   },
   {
@@ -591,7 +715,7 @@ export const navigation: NavGroup[] = [
 ];
 
 export const pillars: { id: Pillar; label: string; href: string; tagline: string }[] = [
-  { id: "corporate", label: "Consultants", href: "/", tagline: "Cost & project consultancy" },
+  { id: "corporate", label: "Advisory", href: "/", tagline: "Cost & project advisory" },
   { id: "digitals", label: "Digitals", href: "/digitals", tagline: "Construction technology" },
   { id: "academy", label: "Academy", href: "/academy", tagline: "Professional training" },
 ];

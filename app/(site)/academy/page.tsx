@@ -33,7 +33,7 @@ export default async function AcademyPage() {
   const [courses, allCohorts] = await Promise.all([getCourses(), getCohorts()]);
   const today = new Date().toISOString().slice(0, 10);
   const cohorts = allCohorts.filter((c) => c.startDate >= today);
-  const office = offices.find((o) => o.id === "jabi");
+  const office = offices.find((o) => o.id === "abuja");
   const featured = ["pmp-exam-preparation", "rics-apc-coaching", "oracle-primavera-p6", "bim-essentials", "ai-for-construction", "autocad-navisworks"]
     .map((s) => courses.find((c) => c.slug === s))
     .filter((c): c is (typeof courses)[number] => Boolean(c));

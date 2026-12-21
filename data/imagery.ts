@@ -55,12 +55,12 @@ export const imagery = {
   team: {
     local: "/images/team.jpg",
     remote: unsplash("1521737604893-d14cc237f11d", 1600),
-    alt: "The consultancy team at work in the Utako office.",
+    alt: "The consultancy team at work in the Abuja office.",
   },
   office: {
     local: "/images/office.jpg",
     remote: unsplash("1497366754035-f200968a6e72", 1600),
-    alt: "The Samprec office in Utako, Abuja.",
+    alt: "The Samprec head office in Jabi, Abuja.",
   },
 
   /* ------------------------------------------------------------ projects -- */
