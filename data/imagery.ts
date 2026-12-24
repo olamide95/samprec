@@ -31,23 +31,23 @@ export const imagery = {
   },
   heroSecondary: {
     local: "/photos/hero-secondary.jpg",
-    alt: "Tower cranes working over a multi-storey construction site.",
+    alt: "DBN headquarters under construction, Abuja — aerial view.",
   },
   measuring: {
     local: "/photos/measuring.jpg",
-    alt: "Site engineers checking the work in progress.",
+    alt: "Frame and slab works under Samprec supervision.",
   },
   boardroom: {
     local: "/photos/boardroom.jpg",
-    alt: "Cost reports and figures reviewed with the client.",
+    alt: "A Samprec working session with client teams.",
   },
   team: {
     local: "/photos/team.jpg",
-    alt: "Samprec engineers reviewing progress on site.",
+    alt: "Samprec team and participants at a training workshop.",
   },
   office: {
     local: "/photos/office.jpg",
-    alt: "Drawings, levels and measuring tools on the quantity surveyor’s desk.",
+    alt: "A Samprec consultant presenting to a government client.",
   },
 
   /* ------------------------------------------------------------ projects -- */
@@ -61,51 +61,51 @@ export const imagery = {
   },
   projectBiogas: {
     local: "/photos/project-biogas.jpg",
-    alt: "Biogas facility at the Ikoyi correctional centre, Lagos.",
+    alt: "Biogas digester at the Ikoyi custodial centre, Lagos.",
   },
 
   /* ------------------------------------------------------------ services -- */
   serviceCost: {
     local: "/photos/service-cost.jpg",
-    alt: "A bill of quantities priced against drawings.",
+    alt: "The Address Hotel, Abuja — delivered within the cost plan.",
   },
   servicePm: {
     local: "/photos/service-pm.jpg",
-    alt: "Structural frame going up on programme.",
+    alt: "The Limi Hospital building, Abuja.",
   },
   serviceMe: {
     local: "/photos/service-me.jpg",
-    alt: "Electrical materials and fittings for building services.",
+    alt: "Fitted-out suite with completed building services.",
   },
   serviceDesign: {
     local: "/photos/service-design.jpg",
-    alt: "Design coordination from drawings to building.",
+    alt: "Design for the Oki-Oziengbe administrative and laboratory building.",
   },
   servicePpp: {
     local: "/photos/service-ppp.jpg",
-    alt: "Highway and bridge infrastructure under construction.",
+    alt: "DoubleTree by Hilton, Minna.",
   },
   serviceProcurement: {
     local: "/photos/service-procurement.jpg",
-    alt: "Contract drawings and tender documents under review.",
+    alt: "A Samprec Academy public procurement training course.",
   },
 
   /* ------------------------------------------------------------- academy -- */
   academyHero: {
     local: "/photos/academy-hero.jpg",
-    alt: "Samprec Academy — skills and professional development.",
+    alt: "Participants at work in a Samprec Academy classroom.",
   },
   academyClassroom: {
     local: "/photos/academy-classroom.jpg",
-    alt: "Project management training at Samprec Academy.",
+    alt: "Officers in a Samprec Academy training session.",
   },
   academyCertificate: {
     local: "/photos/academy-certificate.jpg",
-    alt: "A consultant walking clients through a building on site.",
+    alt: "Participants receiving Samprec Academy certificates.",
   },
   academyCorporate: {
     local: "/photos/academy-corporate.jpg",
-    alt: "Training construction professionals for the site.",
+    alt: "A corporate training cohort with Samprec Academy.",
   },
 
   /* ------------------------------------------------------------ digitals -- */
@@ -144,7 +144,7 @@ export const imagery = {
   /* ------------------------------------------------------------- contact -- */
   contactHero: {
     local: "/photos/contact-hero.jpg",
-    alt: "Interior finishing at The Address Hotel, Abuja.",
+    alt: "Interior of The Address Hotel, Abuja.",
   },
 
   /* ------------------------------------------------------------ insights -- */

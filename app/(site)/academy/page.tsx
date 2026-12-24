@@ -13,6 +13,7 @@ import { Label } from "@/components/ui/kit";
 import { academyFaqs, company, courseCategories, leader, learningPaths, offices, telHref } from "@/data/samprecData";
 import { getCohorts, getCourses, getTestimonials } from "@/lib/content";
 import { Testimonials } from "@/components/home/Testimonials";
+import { TrainingGallery } from "@/components/academy/TrainingGallery";
 import { pageMetadata } from "@/lib/seo";
 
 export const metadata: Metadata = pageMetadata({
@@ -197,6 +198,8 @@ export default async function AcademyPage() {
           </div>
         </div>
       </section>
+
+      <TrainingGallery />
 
       <Testimonials items={testimonials} />
 

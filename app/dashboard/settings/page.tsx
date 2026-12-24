@@ -91,21 +91,28 @@ export default function SettingsPage() {
     }
   };
 
-  /** Puts the 2026 project portfolio and client logos on the website and hides the older project write-ups. */
+  /** Puts the full project portfolio, client logos and team on the website. Photos and text you edited for the team are kept. */
   const loadPortfolio = async () => {
-    if (!(await confirm({ title: "Load the new project portfolio?", text: `This publishes ${seed.projects.length} projects (Harvard Continental, DoubleTree Minna, the two Oki-Oziengbe buildings and DBN headquarters) and ${seed.clients.length} client logos, and hides the three older project write-ups. Projects you created yourself are not touched.`, confirmLabel: "Load portfolio" }))) return;
+    if (!(await confirm({ title: "Load projects, clients and team?", text: `This publishes all ${seed.projects.length} projects (the 2026 portfolio plus The Address Hotel, Limi Hospital and the Ikoyi biogas facility from the old website), ${seed.clients.length} client logos and the ${seed.team.length} team members from the old website, and updates Ayodele Faleye's credentials. Anything you created yourself is not touched.`, confirmLabel: "Load" }))) return;
     setLoadingPortfolio(true);
     try {
+      const teamWrites = seed.team.map((m) => {
+        if (m.id === "ayodele-faleye") return { collection: "team", id: "ayodele-faleye", data: { credentials: m.credentials } as Record<string, unknown> };
+        const { photo: _photo, ...rest } = m;
+        void _photo;
+        return { collection: "team", id: String(m.id), data: rest as unknown as Record<string, unknown> };
+      });
       await batchWrite([
         ...seed.projects.map((r) => ({ collection: "projects", id: String(r.id), data: r as unknown as Record<string, unknown> })),
         ...seed.clients.map((r) => ({ collection: "clients", id: String(r.id), data: r as unknown as Record<string, unknown> })),
-        ...seed.retiredProjectIds.map((id) => ({ collection: "projects", id, data: { published: false } })),
+        ...teamWrites,
       ]);
       await saveRecord("settings", { cmsLive: true }, "site");
       revalidateSite("projects");
       revalidateSite("clients");
-      logActivity("loaded", "project portfolio", `${seed.projects.length} projects, ${seed.clients.length} clients`);
-      toast("Portfolio loaded — the new projects and logos are live.");
+      revalidateSite("team");
+      logActivity("loaded", "projects, clients and team", `${seed.projects.length} projects, ${seed.clients.length} clients, ${seed.team.length} team`);
+      toast("Projects, client logos and team are live.");
     } catch (e) {
       toast(friendly(e), "error");
     } finally {
@@ -211,16 +218,16 @@ export default function SettingsPage() {
         </div>
       </Card>
 
-      <Card className="mb-6" title="Project portfolio">
+      <Card className="mb-6" title="Projects, clients & team">
         <div className="flex flex-col gap-4 md:flex-row md:items-center">
           <div className="flex size-11 shrink-0 items-center justify-center rounded-lg bg-limestone">
             <Building2 className="size-5 text-brass" />
           </div>
           <p className="flex-1 text-[13.5px] text-graphite">
-            Publishes the {seed.projects.length} projects from the 2026 portfolio with their photographs, and the {seed.clients.length} client logos. Run it once; edit the projects in <b className="text-ink">Website › Projects</b> afterwards.
+            Publishes all {seed.projects.length} projects with their photographs (the 2026 portfolio plus the three from the old website), the {seed.clients.length} client logos and the {seed.team.length} team members. Edit afterwards in <b className="text-ink">Website › Projects</b> and <b className="text-ink">Website › Team</b>.
           </p>
           <Btn variant="copper" loading={loadingPortfolio} onClick={loadPortfolio}>
-            Load new portfolio
+            Load projects & team
           </Btn>
         </div>
       </Card>
