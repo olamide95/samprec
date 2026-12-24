@@ -43,11 +43,12 @@ export const imagery = {
   },
   team: {
     local: "/photos/team.jpg",
-    alt: "Samprec team and participants at a training workshop.",
+    alt: "A Samprec facilitator opening a public procurement training course.",
+    focal: "45% 40%",
   },
   office: {
     local: "/photos/office.jpg",
-    alt: "A Samprec consultant presenting to a government client.",
+    alt: "A Samprec session in progress.",
   },
 
   /* ------------------------------------------------------------ projects -- */
@@ -87,7 +88,7 @@ export const imagery = {
   },
   serviceProcurement: {
     local: "/photos/service-procurement.jpg",
-    alt: "A Samprec Academy public procurement training course.",
+    alt: "Group work during a Samprec procurement course.",
   },
 
   /* ------------------------------------------------------------- academy -- */
@@ -129,7 +130,8 @@ export const imagery = {
   /* ------------------------------------------------------- about / people -- */
   aboutHero: {
     local: "/photos/about-hero.jpg",
-    alt: "DBN headquarters under construction, Abuja.",
+    alt: "A Samprec consultant leading a training workshop for the Federal Ministry of Information.",
+    focal: "60% 40%",
   },
   leadConsultant: {
     local: "/team/ayodele-faleye.jpg",

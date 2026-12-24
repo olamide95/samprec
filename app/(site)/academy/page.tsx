@@ -8,12 +8,13 @@ import { MagneticButton } from "@/components/ui/MagneticButton";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 import { Accordion } from "@/components/ui/Accordion";
 import { Reveal } from "@/components/ui/Reveal";
-import { Figure } from "@/components/ui/Figure";
 import { Label } from "@/components/ui/kit";
 import { academyFaqs, company, courseCategories, leader, learningPaths, offices, telHref } from "@/data/samprecData";
 import { getCohorts, getCourses, getTestimonials } from "@/lib/content";
 import { Testimonials } from "@/components/home/Testimonials";
 import { TrainingGallery } from "@/components/academy/TrainingGallery";
+import { HeroSlideshow } from "@/components/academy/HeroSlideshow";
+import { academyPhotos } from "@/data/academyPhotos";
 import { pageMetadata } from "@/lib/seo";
 
 export const metadata: Metadata = pageMetadata({
@@ -49,14 +50,7 @@ export default async function AcademyPage() {
   return (
     <>
       <section className="relative isolate bg-ink">
-        <Figure
-          slot="academyHero"
-          tone="deep"
-          muted
-          priority
-          sizes="100vw"
-          className="absolute inset-0 size-full"
-        />
+        <HeroSlideshow photos={academyPhotos.slice(0, 6)} />
         <div className="container-grid relative grid gap-x-14 gap-y-12 pb-20 pt-20 md:pb-28 md:pt-28 lg:grid-cols-12">
           <div className="lg:col-span-7">
             <Label tone="brass">Samprec Academy — Jabi, Abuja</Label>
