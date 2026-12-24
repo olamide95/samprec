@@ -263,7 +263,8 @@ function Applications({ uid }: { uid: string }) {
     <ul className="space-y-4">
       {sorted.map((a) => {
         const st = statusFor(a.status);
-        const closed = st.step === 4;
+        const last = APPLICANT_STEPS.length - 1;
+        const closed = st.step === last;
         const final = a.status === "Hired" || a.status === "Offer";
         return (
           <li key={a.id} className="rounded-[3px] border border-rule bg-white p-6 md:p-7">
@@ -274,11 +275,11 @@ function Applications({ uid }: { uid: string }) {
               </div>
               <span className={cn("t-label rounded-[2px] px-2.5 py-1", final ? "bg-ok/10 text-ok" : closed ? "bg-limestone text-graphite" : "bg-brass-pale text-brass")}>{st.label}</span>
             </div>
-            <ol className="mt-6 grid grid-cols-5 gap-1.5" aria-label="Progress">
+            <ol className="mt-6 grid grid-cols-4 gap-1.5 sm:grid-cols-7" aria-label="Progress">
               {APPLICANT_STEPS.map((label, i) => (
                 <li key={label}>
                   <span className={cn("block h-1.5 rounded-full", i <= st.step ? (closed && !final ? "bg-graphite-light" : "bg-brass") : "bg-rule")} />
-                  <span className={cn("mt-2 block text-[11.5px]", i <= st.step ? "text-ink" : "text-graphite-light")}>{i === 4 && closed ? st.label : label}</span>
+                  <span className={cn("mt-2 block text-[11.5px]", i <= st.step ? "text-ink" : "text-graphite-light")}>{i === last && closed ? st.label : label}</span>
                 </li>
               ))}
             </ol>

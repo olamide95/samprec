@@ -9,8 +9,10 @@ import type { TeamMember } from "@/lib/cms/types";
 const credentialLogo: Record<string, string> = {
   MRICS: "/brand/affiliations/rics.png",
   MNIQS: "/brand/affiliations/niqs.png",
+  FNIQS: "/brand/affiliations/niqs.png",
   PMP: "/brand/affiliations/pmi.png",
   "LEED GA": "/brand/affiliations/usgbc.png",
+  "LEED Green Associate": "/brand/affiliations/usgbc.png",
   RQS: "/brand/affiliations/qsrbn.png",
 };
 
@@ -57,7 +59,7 @@ export function LeaderSpotlight({ leader }: { leader?: TeamMember }) {
               );
             })}
           </ul>
-          <MagneticButton href="/about#leadership" variant="outline" className="mt-10">
+          <MagneticButton href="/team" variant="outline" className="mt-10">
             Meet the team
           </MagneticButton>
         </Reveal>

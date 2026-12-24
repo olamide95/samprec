@@ -32,7 +32,7 @@ export async function saveSubmission(payload: Record<string, unknown>): Promise<
     const ref = await addDoc(collection(db(), inboxFor(type)), {
       ...(clean(payload) as Record<string, unknown>),
       type,
-      status: "New",
+      status: type === "job-application" ? "Submitted" : "New",
       source: typeof window !== "undefined" ? window.location.pathname : "",
       createdAt: serverTimestamp(),
     });

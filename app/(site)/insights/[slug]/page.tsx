@@ -9,7 +9,8 @@ import { ReadingProgress } from "@/components/insights/ReadingProgress";
 import { company, formatDate } from "@/data/samprecData";
 import { imagery, type ImageKey } from "@/data/imagery";
 import { pageMetadata } from "@/lib/seo";
-import { getInsight, getInsights } from "@/lib/content";
+import { getComments, getInsight, getInsights } from "@/lib/content";
+import { Comments } from "@/components/insights/Comments";
 
 type Params = { params: Promise<{ slug: string }> };
 
@@ -29,7 +30,7 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
 
 export default async function ArticlePage({ params }: Params) {
   const { slug } = await params;
-  const [article, all] = await Promise.all([getInsight(slug), getInsights()]);
+  const [article, all, comments] = await Promise.all([getInsight(slug), getInsights(), getComments(slug)]);
   if (!article) notFound();
   const others = all.filter((a) => a.slug !== article.slug).slice(0, 2);
   const key = (article.imageKey && article.imageKey in imagery ? article.imageKey : "boardroom") as ImageKey;
@@ -74,6 +75,7 @@ export default async function ArticlePage({ params }: Params) {
             <MagneticButton href="/contact#proposal" variant="brass">Book a consultation</MagneticButton>
           </div>
         </div>
+        <Comments slug={article.slug} items={comments} />
       </div>
 
       {others.length > 0 && (

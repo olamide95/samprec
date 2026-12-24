@@ -7,7 +7,7 @@ import { NextResponse } from "next/server";
  * harmless (it only refetches published data), so the endpoint needs no auth;
  * it accepts only known collection names.
  */
-const allowed = new Set(["slides", "projects", "testimonials", "clients", "insights", "team", "jobs", "courses", "cohorts", "solutions", "settings"]);
+const allowed = new Set(["slides", "projects", "testimonials", "clients", "insights", "comments", "team", "jobs", "courses", "cohorts", "solutions", "settings"]);
 
 export async function POST(req: Request) {
   let collection = "";

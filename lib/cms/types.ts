@@ -50,6 +50,16 @@ export interface Article extends Publishable {
   imageKey?: string;
 }
 
+export interface ArticleComment extends Publishable {
+  articleSlug: string;
+  name: string;
+  email?: string;
+  body: string;
+  /** YYYY-MM-DD */
+  date: string;
+  status?: "New" | "Approved" | "Rejected";
+}
+
 export interface Testimonial extends Publishable {
   /** Written quote; may be blank when the testimonial is a video. */
   quote: string;
@@ -60,6 +70,8 @@ export interface Testimonial extends Publishable {
   organisation?: string;
   photo?: string;
   projectSlug?: string;
+  /** "academy" shows it on the Academy pages as well. */
+  context?: "firm" | "academy";
 }
 
 export interface Client extends Publishable {

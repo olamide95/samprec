@@ -41,10 +41,18 @@ export function InsightsList({ articles }: { articles: Article[] }) {
             <Link href={`/insights/${a.slug}`} className="group grid gap-4 py-10 md:grid-cols-12 md:items-baseline">
               <span className="t-figure text-sm text-graphite-light md:col-span-1">{String(i + 1).padStart(2, "0")}</span>
               <div className="md:col-span-7">
+                {a.cover && (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img src={a.cover} alt="" loading="lazy" className="mb-5 aspect-[16/9] w-full max-w-md rounded-[2px] object-cover md:hidden" />
+                )}
                 <h2 className="t-title text-[26px] leading-snug transition-colors group-hover:text-brass md:text-[34px]">{a.title}</h2>
                 <p className="mt-3 max-w-2xl text-[15px] leading-relaxed text-graphite-light">{a.excerpt}</p>
               </div>
               <div className="flex gap-6 md:col-span-4 md:flex-col md:items-end md:gap-2">
+                {a.cover && (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img src={a.cover} alt="" loading="lazy" className="mb-3 hidden aspect-[16/10] w-56 rounded-[2px] object-cover md:block" />
+                )}
                 <span className="t-label text-brass">{a.category}</span>
                 <span className="font-mono text-xs text-graphite-light">{formatDate(a.date)} · {a.readMinutes} min read</span>
               </div>

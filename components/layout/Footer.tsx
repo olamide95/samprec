@@ -12,7 +12,7 @@ const columns: { title: string; links: [string, string][] }[] = [
     links: [
       ["About the firm", "/about"],
       ["Project lifecycle", "/about#lifecycle"],
-      ["Leadership", "/about#leadership"],
+      ["Meet the team", "/team"],
       ["Projects", "/projects"],
       ["Insights", "/insights"],
       ["Careers", "/careers"],

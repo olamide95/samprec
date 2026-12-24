@@ -6,6 +6,7 @@ import * as seed from "./cms/seed";
 import { offices as baseOffices, type Office } from "@/data/samprecData";
 import type {
   Article,
+  ArticleComment,
   Client,
   CmsCohort,
   CmsCourse,
@@ -63,6 +64,8 @@ export const getProjects = cache(() => collection<Project>(COL.projects, seed.pr
 export const getTestimonials = cache(() => collection<Testimonial>(COL.testimonials, seed.testimonials));
 export const getClients = cache(() => collection<Client>(COL.clients, seed.clients));
 export const getInsights = cache(() => collection<Article>(COL.insights, seed.insights, byDateDesc));
+export const getAllComments = cache(() => collection<ArticleComment>(COL.comments, seed.comments, (a, b) => a.date.localeCompare(b.date)));
+export const getComments = async (slug: string) => (await getAllComments()).filter((c) => c.articleSlug === slug);
 export const getTeam = cache(() => collection<TeamMember>(COL.team, seed.team));
 export const getJobs = cache(() => collection<Job>(COL.jobs, seed.jobs));
 export const getCourses = cache(() => collection<CmsCourse>(COL.courses, seed.courses));

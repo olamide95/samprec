@@ -165,13 +165,13 @@ export const leader: Leader = {
   title: "Lead Consultant",
   credentials: [
     { code: "MRICS", label: "Member, Royal Institution of Chartered Surveyors" },
-    { code: "MNIQS", label: "Member, Nigerian Institute of Quantity Surveyors" },
+    { code: "FNIQS", label: "Fellow, Nigerian Institute of Quantity Surveyors" },
     { code: "PMP", label: "Project Management Professional (PMI)" },
-    { code: "LEED GA", label: "LEED Green Associate (USGBC)" },
+    { code: "LEED Green Associate", label: "LEED Green Associate (USGBC)" },
   ],
   bio: [
     "Ayodele Faleye leads Samprec's consultancy practice, bringing together chartered quantity surveying, project management and sustainability credentials under one desk.",
-    "His dual RICS and NIQS membership anchors the firm's cost management work to both international and Nigerian professional standards, while PMP certification and LEED Green Associate accreditation shape how Samprec plans, controls and delivers environmentally responsive projects.",
+    "His RICS membership and NIQS fellowship anchor the firm's cost management work to both international and Nigerian professional standards, while PMP certification and LEED Green Associate accreditation shape how Samprec plans, controls and delivers environmentally responsive projects.",
   ],
 };
 
@@ -222,16 +222,16 @@ export const lifecycle: LifecycleStage[] = [
   },
   {
     index: "04",
-    title: "BOQ",
-    short: "Measured & priced",
+    title: "Contract & Procurement Structuring",
+    short: "Structure, document, tender",
     description:
-      "Bills of quantities, cost plans and contract documentation that give clients and bidders a single, defensible baseline.",
+      "Procurement strategy, bills of quantities, cost plans and contract documentation that give clients and bidders a single, defensible baseline.",
     activities: ["Bills of quantities preparation", "Pre-tender cost plans", "Contract documentation", "Procurement & tender evaluation"],
   },
   {
     index: "05",
-    title: "Construction / M&E",
-    short: "Build, control, report",
+    title: "Post Contract Management",
+    short: "Control, value, report",
     description:
       "Post-contract cost and project control across building fabric and mechanical & electrical installations.",
     activities: ["Contract administration", "Valuations & variations", "Post-contract M&E financial management", "Site supervision & progress reporting"],
@@ -452,9 +452,7 @@ export const projects: Project[] = [
     image: "/projects/oki-oziengbe-workshop-1.jpg",
     gallery: [
       "/projects/oki-oziengbe-workshop-1.jpg",
-      "/projects/oki-oziengbe-workshop-2.jpg",
       "/projects/oki-oziengbe-workshop-3.jpg",
-      "/projects/oki-oziengbe-workshop-4.jpg",
     ],
     status: "Completed",
     featured: true,
@@ -666,7 +664,7 @@ export const navigation: NavGroup[] = [
     links: [
       { label: "Our Firm", href: "/about", description: "Philosophy, vision and who we serve" },
       { label: "Project Lifecycle", href: "/about#lifecycle", description: "Six stages, feasibility to handover" },
-      { label: "Leadership", href: "/about#leadership", description: "The people accountable for your project" },
+      { label: "Meet the team", href: "/team", description: "The people accountable for your project" },
       { label: "Clients & testimonials", href: "/about#clients", description: "Who we have worked for, in their words" },
       { label: "Careers", href: "/careers", description: "Open roles and project-based engagements" },
       { label: "Careers profile", href: "/careers/portal", description: "Apply in one click and track your applications" },
@@ -704,6 +702,21 @@ export const navigation: NavGroup[] = [
       ...learningPaths.map((p) => ({ label: p.title, href: `/academy#paths`, description: p.outcome })),
       { label: "Schedule & intakes", href: "/academy/schedule", description: "Upcoming cohorts and waitlist" },
       { label: "Corporate training", href: "/academy/corporate", description: "In-house programmes for teams" },
+    ],
+  },
+  {
+    label: "Meet the Team",
+    href: "/team",
+    intro: "The chartered professionals accountable for your project.",
+    links: [],
+  },
+  {
+    label: "Careers",
+    href: "/careers",
+    intro: "Permanent roles and project-based engagements with Samprec.",
+    links: [
+      { label: "Open roles", href: "/careers", description: "Current vacancies and the talent pool" },
+      { label: "Careers profile", href: "/careers/portal", description: "Create a profile, apply and track your applications" },
     ],
   },
   {

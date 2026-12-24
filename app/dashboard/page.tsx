@@ -44,7 +44,7 @@ export default function Overview() {
     const ending = staff.filter((s) => s.endDate && s.status !== "Ended" && daysUntil(s.endDate) <= 14 && daysUntil(s.endDate) >= -3);
     const openTasks = tasks.filter((t) => t.status !== "Done");
     const overdue = openTasks.filter((t) => t.due && daysUntil(t.due) < 0);
-    const newInbox = [...enquiries, ...enrolments, ...briefs, ...applications].filter((r) => r.status === "New");
+    const newInbox = [...enquiries, ...enrolments, ...briefs, ...applications].filter((r) => r.status === "New" || r.status === "Submitted");
     const people = staff.filter((s) => s.status !== "Ended");
     const util = people.length ? Math.round(people.reduce((s, p) => s + Math.min(150, utilisation(p, assignments)), 0) / people.length) : 0;
     const highRisk = active.filter((e) => e.risk === "High");

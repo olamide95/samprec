@@ -1,6 +1,6 @@
 "use client";
 
-import { Building2, DatabaseZap, Plus, Trash2 } from "lucide-react";
+import { Building2, DatabaseZap, GraduationCap, Newspaper, Plus, Trash2 } from "lucide-react";
 import { useEffect, useState } from "react";
 import { friendly } from "@/components/dashboard/RecordEditor";
 import { Btn, Card, Empty, PageHeader, Spinner, inputCls, useFeedback } from "@/components/dashboard/ui";
@@ -40,6 +40,8 @@ export default function SettingsPage() {
   const [saving, setSaving] = useState(false);
   const [importing, setImporting] = useState(false);
   const [loadingPortfolio, setLoadingPortfolio] = useState(false);
+  const [loadingAcademy, setLoadingAcademy] = useState(false);
+  const [loadingInsights, setLoadingInsights] = useState(false);
   const [officeContacts, setOfficeContacts] = useState<OfficeContact[]>([]);
 
   useEffect(() => {
@@ -111,6 +113,52 @@ export default function SettingsPage() {
     }
   };
 
+  /** Brings in the courses and testimonials from the old Samprec Academy website. Fees, dates and covers set here are kept. */
+  const loadAcademy = async () => {
+    const academyTestimonials = seed.testimonials.filter((t) => t.context === "academy");
+    if (!(await confirm({ title: "Load the Academy courses and testimonials?", text: `This updates ${seed.courses.length} courses with the content from the old Academy website (AutoCAD and Navisworks become two courses) and publishes ${academyTestimonials.length} learner testimonials. Fees, prices, covers and courses you created yourself are not touched.`, confirmLabel: "Load Academy content" }))) return;
+    setLoadingAcademy(true);
+    try {
+      const keep = new Set(["feeNaira", "prices", "cover", "image", "imageKey"]);
+      await batchWrite([
+        ...seed.courses.map((c) => ({ collection: "courses", id: String(c.id), data: Object.fromEntries(Object.entries(c).filter(([k]) => !keep.has(k))) as Record<string, unknown> })),
+        { collection: "courses", id: "autocad-navisworks", data: { published: false } },
+        ...academyTestimonials.map((t) => ({ collection: "testimonials", id: String(t.id), data: t as unknown as Record<string, unknown> })),
+      ]);
+      await saveRecord("settings", { cmsLive: true }, "site");
+      revalidateSite("courses");
+      revalidateSite("testimonials");
+      logActivity("loaded", "Academy content", `${seed.courses.length} courses, ${academyTestimonials.length} testimonials`);
+      toast("Academy courses and testimonials are live.");
+    } catch (e) {
+      toast(friendly(e), "error");
+    } finally {
+      setLoadingAcademy(false);
+    }
+  };
+
+  /** Brings in every article and approved comment from the old WordPress site, and retires the sample articles. */
+  const loadInsights = async () => {
+    if (!(await confirm({ title: "Load the Insights articles and comments?", text: `This publishes ${seed.insights.filter((a) => a.published).length} articles from the old website, with their cover images and ${seed.comments.length} approved reader comments, and hides the three sample articles. Articles you wrote here are not touched.`, confirmLabel: "Load Insights" }))) return;
+    setLoadingInsights(true);
+    try {
+      await batchWrite([
+        ...seed.insights.map((r) => ({ collection: "insights", id: String(r.id), data: r as unknown as Record<string, unknown> })),
+        ...seed.comments.map((r) => ({ collection: "comments", id: String(r.id), data: r as unknown as Record<string, unknown> })),
+        ...["naira-volatility-and-construction-budgets", "why-ppps-succeed-or-stall", "navigating-building-approvals-in-abuja"].map((id) => ({ collection: "insights", id, data: { published: false } })),
+      ]);
+      await saveRecord("settings", { cmsLive: true }, "site");
+      revalidateSite("insights");
+      revalidateSite("comments");
+      logActivity("loaded", "Insights from the old website", `${seed.insights.length} articles, ${seed.comments.length} comments`);
+      toast("Insights and comments are live.");
+    } catch (e) {
+      toast(friendly(e), "error");
+    } finally {
+      setLoadingInsights(false);
+    }
+  };
+
   const setOffice = (id: string, patch: Partial<OfficeContact>) => setOfficeContacts((list) => list.map((o) => (o.id === id ? { ...o, ...patch } : o)));
 
   const text = (k: string, label: string, placeholder?: string) => (
@@ -173,6 +221,34 @@ export default function SettingsPage() {
           </p>
           <Btn variant="copper" loading={loadingPortfolio} onClick={loadPortfolio}>
             Load new portfolio
+          </Btn>
+        </div>
+      </Card>
+
+      <Card className="mb-6" title="Insights & comments">
+        <div className="flex flex-col gap-4 md:flex-row md:items-center">
+          <div className="flex size-11 shrink-0 items-center justify-center rounded-lg bg-limestone">
+            <Newspaper className="size-5 text-brass" />
+          </div>
+          <p className="flex-1 text-[13.5px] text-graphite">
+            Publishes the {seed.insights.filter((a) => a.published).length} articles from the old website with their cover images, and their {seed.comments.length} approved reader comments. New comments then arrive in <b className="text-ink">Website › Comments</b> for approval.
+          </p>
+          <Btn variant="copper" loading={loadingInsights} onClick={loadInsights}>
+            Load Insights
+          </Btn>
+        </div>
+      </Card>
+
+      <Card className="mb-6" title="Academy courses & testimonials">
+        <div className="flex flex-col gap-4 md:flex-row md:items-center">
+          <div className="flex size-11 shrink-0 items-center justify-center rounded-lg bg-limestone">
+            <GraduationCap className="size-5 text-brass" />
+          </div>
+          <p className="flex-1 text-[13.5px] text-graphite">
+            Copies the {seed.courses.length} courses and {seed.testimonials.filter((t) => t.context === "academy").length} learner testimonials from the old Academy website. Fees and covers you have set are kept. Edit afterwards in <b className="text-ink">Academy › Courses</b> and <b className="text-ink">Website › Testimonials</b>.
+          </p>
+          <Btn variant="copper" loading={loadingAcademy} onClick={loadAcademy}>
+            Load Academy content
           </Btn>
         </div>
       </Card>

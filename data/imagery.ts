@@ -3,14 +3,10 @@
  * ----------------------------------------------------------------------------
  * ONE place to control every photograph on the site.
  *
- * How it resolves, in order:
- *   1. `local`  — a file you drop into /public/images/. Always wins.
- *   2. `remote` — a stock photograph, used until your own photo is in place.
- *   3. a painted plate — shown if neither loads, so a page is never broken.
- *
- * To use Samprec's own photography: drop a JPG at the `local` path below
- * (same filename) and it replaces the stock image immediately. Nothing else
- * to change. Recommended: 2400px on the long edge, 80% quality, sRGB.
+ * Every slot points at Samprec's own photographs in /public/photos (taken
+ * from samprecconsultants.com and the project portfolio). To change one,
+ * replace the file with the same name, or upload an image in the dashboard
+ * (an uploaded image always wins). Recommended: 2400px long edge, sRGB.
  * ========================================================================== */
 
 export interface ImageSlot {
@@ -26,141 +22,114 @@ export interface ImageSlot {
   focal?: string;
 }
 
-const unsplash = (id: string, w = 2000) =>
-  `https://images.unsplash.com/photo-${id}?auto=format&fit=crop&w=${w}&q=72`;
-
 export const imagery = {
   /* ---------------------------------------------------------------- home -- */
   heroTower: {
-    local: "/images/hero-tower.jpg",
-    remote: unsplash("1486406146926-c627a92ad1ab", 2400),
-    alt: "A high-rise under construction seen from street level against an open sky.",
+    local: "/photos/hero-tower.jpg",
+    alt: "A Samprec-supervised residential block rising on site.",
     focal: "50% 42%",
   },
   heroSecondary: {
-    local: "/images/hero-site.jpg",
-    remote: unsplash("1503387762-592deb58ef4e", 1600),
-    alt: "Tower cranes working over a construction site at first light.",
+    local: "/photos/hero-secondary.jpg",
+    alt: "Tower cranes working over a multi-storey construction site.",
   },
   measuring: {
-    local: "/images/measuring.jpg",
-    remote: unsplash("1504307651254-35680f356dfd", 1600),
-    alt: "A site engineer checking drawings against the work in progress.",
+    local: "/photos/measuring.jpg",
+    alt: "Site engineers checking the work in progress.",
   },
   boardroom: {
-    local: "/images/boardroom.jpg",
-    remote: unsplash("1454165804606-c3d57bc86b40", 1600),
-    alt: "Cost and programme figures reviewed around a table.",
+    local: "/photos/boardroom.jpg",
+    alt: "Cost reports and figures reviewed with the client.",
   },
   team: {
-    local: "/images/team.jpg",
-    remote: unsplash("1521737604893-d14cc237f11d", 1600),
-    alt: "The consultancy team at work in the Abuja office.",
+    local: "/photos/team.jpg",
+    alt: "Samprec engineers reviewing progress on site.",
   },
   office: {
-    local: "/images/office.jpg",
-    remote: unsplash("1497366754035-f200968a6e72", 1600),
-    alt: "The Samprec head office in Jabi, Abuja.",
+    local: "/photos/office.jpg",
+    alt: "Drawings, levels and measuring tools on the quantity surveyor’s desk.",
   },
 
   /* ------------------------------------------------------------ projects -- */
   projectLimi: {
-    local: "/images/project-limi-hospital.jpg",
-    remote: unsplash("1486304873000-235643847519", 1600),
-    alt: "A multi-storey hospital building in Abuja's Central Business District.",
+    local: "/photos/project-limi.jpg",
+    alt: "The Limi Hospital, Central Business District, Abuja.",
   },
   projectAddress: {
-    local: "/images/project-the-address-hotel.jpg",
-    remote: unsplash("1566073771259-6a8506099945", 1600),
-    alt: "The facade of a contemporary hotel in Maitama, Abuja.",
+    local: "/photos/project-address.jpg",
+    alt: "The Address Hotel, Maitama, Abuja.",
   },
   projectBiogas: {
-    local: "/images/project-biogas-ikoyi.jpg",
-    remote: unsplash("1581093588401-fbb62a02f120", 1600),
-    alt: "Wastewater treatment plant for an anaerobic baffle reactor installation.",
+    local: "/photos/project-biogas.jpg",
+    alt: "Biogas facility at the Ikoyi correctional centre, Lagos.",
   },
 
   /* ------------------------------------------------------------ services -- */
   serviceCost: {
-    local: "/images/service-cost.jpg",
-    remote: unsplash("1454165833767-9b4a9a1ec4d4", 1400),
-    alt: "A bill of quantities being priced against drawings.",
+    local: "/photos/service-cost.jpg",
+    alt: "A bill of quantities priced against drawings.",
   },
   servicePm: {
-    local: "/images/service-project-management.jpg",
-    remote: unsplash("1541888946425-d81bb19240f5", 1400),
-    alt: "A building rising on programme against the skyline.",
+    local: "/photos/service-pm.jpg",
+    alt: "Structural frame going up on programme.",
   },
   serviceMe: {
-    local: "/images/service-mechanical-electrical.jpg",
-    remote: unsplash("1581092160562-40aa08e78837", 1400),
-    alt: "Mechanical and electrical plant installed in a building services room.",
+    local: "/photos/service-me.jpg",
+    alt: "Electrical materials and fittings for building services.",
   },
   serviceDesign: {
-    local: "/images/service-design.jpg",
-    remote: unsplash("1503387762-592deb58ef4e", 1400),
-    alt: "Architectural and structural drawings coordinated on the desk.",
+    local: "/photos/service-design.jpg",
+    alt: "Design coordination from drawings to building.",
   },
   servicePpp: {
-    local: "/images/service-ppp.jpg",
-    remote: unsplash("1486406146926-c627a92ad1ab", 1400),
-    alt: "Public infrastructure delivered under a partnership structure.",
+    local: "/photos/service-ppp.jpg",
+    alt: "Highway and bridge infrastructure under construction.",
   },
   serviceProcurement: {
-    local: "/images/service-procurement.jpg",
-    remote: unsplash("1581094794329-c8112a89af12", 1400),
-    alt: "Tender documents and procurement records under review.",
+    local: "/photos/service-procurement.jpg",
+    alt: "Contract drawings and tender documents under review.",
   },
 
   /* ------------------------------------------------------------- academy -- */
   academyHero: {
-    local: "/images/academy-hero.jpg",
-    remote: unsplash("1524178232363-1fb2b075b655", 2000),
-    alt: "A training session in progress at the Samprec Academy centre in Jabi.",
+    local: "/photos/academy-hero.jpg",
+    alt: "Samprec Academy — skills and professional development.",
   },
   academyClassroom: {
-    local: "/images/academy-classroom.jpg",
-    remote: unsplash("1519389950473-47ba0277781c", 1600),
-    alt: "Participants working through software exercises on laptops.",
+    local: "/photos/academy-classroom.jpg",
+    alt: "Project management training at Samprec Academy.",
   },
   academyCertificate: {
-    local: "/images/academy-certification.jpg",
-    remote: unsplash("1523050854058-8df90110c9f1", 1400),
-    alt: "A professional certification cohort at graduation.",
+    local: "/photos/academy-certificate.jpg",
+    alt: "A consultant walking clients through a building on site.",
   },
   academyCorporate: {
-    local: "/images/academy-corporate.jpg",
-    remote: unsplash("1517245386807-bb43f82c33c4", 1600),
-    alt: "An in-house training session delivered at a client's office.",
+    local: "/photos/academy-corporate.jpg",
+    alt: "Training construction professionals for the site.",
   },
 
   /* ------------------------------------------------------------ digitals -- */
   digitalsHero: {
-    local: "/images/digitals-hero.jpg",
-    remote: unsplash("1518770660439-4636190af475", 2000),
-    alt: "Construction data and models reviewed on screen.",
+    local: "/photos/digitals-hero.jpg",
+    alt: "Digital construction — cranes and models across the skyline.",
   },
   digitalsBim: {
-    local: "/images/digitals-bim.jpg",
-    remote: unsplash("1581092918056-0c4c3acd3789", 1600),
-    alt: "A federated building model reviewed for clashes before construction.",
+    local: "/photos/digitals-bim.jpg",
+    alt: "Building drawings coordinated for a digital model.",
   },
   digitalsScan: {
-    local: "/images/digitals-pointcloud.jpg",
-    remote: unsplash("1590725140246-20acdee442be", 1600),
-    alt: "Laser scanning equipment capturing an existing structure.",
+    local: "/photos/digitals-scan.jpg",
+    alt: "A site captured for digital construction.",
   },
   digitalsProcurement: {
-    local: "/images/digitals-procurement.jpg",
-    remote: unsplash("1450101499163-c8848c66ca85", 1600),
-    alt: "A public agency procurement team working on screen.",
+    local: "/photos/digitals-procurement.jpg",
+    alt: "Digital tools for project and procurement teams.",
   },
 
   /* ------------------------------------------------------- about / people -- */
   aboutHero: {
-    local: "/images/about-hero.jpg",
-    remote: unsplash("1431576901776-e539bd916ba2", 2000),
-    alt: "A completed building in Abuja photographed from below.",
+    local: "/photos/about-hero.jpg",
+    alt: "DBN headquarters under construction, Abuja.",
   },
   leadConsultant: {
     local: "/team/ayodele-faleye.jpg",
@@ -168,33 +137,28 @@ export const imagery = {
     focal: "50% 30%",
   },
   abuja: {
-    local: "/images/abuja.jpg",
-    remote: unsplash("1612810806695-30f7a8258391", 1800),
-    alt: "The Abuja skyline.",
+    local: "/photos/abuja.jpg",
+    alt: "DoubleTree by Hilton, Minna.",
   },
 
   /* ------------------------------------------------------------- contact -- */
   contactHero: {
-    local: "/images/contact-hero.jpg",
-    remote: unsplash("1497366811353-6870744d04b2", 1800),
-    alt: "The reception area at the Samprec office.",
+    local: "/photos/contact-hero.jpg",
+    alt: "Interior finishing at The Address Hotel, Abuja.",
   },
 
   /* ------------------------------------------------------------ insights -- */
   insightEconomics: {
-    local: "/images/insight-economics.jpg",
-    remote: unsplash("1611974789855-9c2a0a7236a3", 1400),
-    alt: "Cost figures and currency movements reviewed on a budget.",
+    local: "/photos/insight-economics.jpg",
+    alt: "How economic fluctuations affect construction costs.",
   },
   insightPpp: {
-    local: "/images/insight-ppp.jpg",
-    remote: unsplash("1517048676732-d65bc937f952", 1400),
-    alt: "A public-private partnership negotiation in session.",
+    local: "/photos/insight-ppp.jpg",
+    alt: "PPP projects in Nigeria.",
   },
   insightApprovals: {
-    local: "/images/insight-approvals.jpg",
-    remote: unsplash("1450101499163-c8848c66ca85", 1400),
-    alt: "Approval documentation prepared for submission.",
+    local: "/photos/insight-approvals.jpg",
+    alt: "Regulatory approvals in construction.",
   },
 } satisfies Record<string, ImageSlot>;
 

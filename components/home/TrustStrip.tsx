@@ -23,7 +23,7 @@ export function TrustStrip({ clients }: { clients: Client[] }) {
               <li key={i} className="flex shrink-0 items-center gap-4" aria-hidden={i >= clients.length}>
                 {c.logo ? (
                   // eslint-disable-next-line @next/next/no-img-element
-                  <img src={c.logo} alt={c.name} className="h-10 w-auto max-w-[160px] object-contain opacity-70 grayscale transition hover:opacity-100 hover:grayscale-0" />
+                  <span className="flex h-20 items-center rounded-[3px] bg-white px-4 ring-1 ring-rule"><img src={c.logo} alt={c.name} className="h-16 w-auto max-w-[180px] object-contain" /></span>
                 ) : (
                   <span className="t-title whitespace-nowrap text-[22px] text-ink/70">{c.name}</span>
                 )}

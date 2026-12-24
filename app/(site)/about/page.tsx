@@ -7,6 +7,7 @@ import { Figure } from "@/components/ui/Figure";
 import { Markdown } from "@/components/ui/Markdown";
 import { MagneticButton } from "@/components/ui/MagneticButton";
 import { LifecycleTimeline } from "@/components/about/LifecycleTimeline";
+import { TeamSection } from "@/components/about/TeamSection";
 import { Testimonials } from "@/components/home/Testimonials";
 import { affiliations } from "@/components/home/TrustStrip";
 import { clientTypes, company, differentiators } from "@/data/samprecData";
@@ -23,8 +24,6 @@ export const metadata: Metadata = pageMetadata({
 
 export default async function AboutPage() {
   const [team, clients, testimonials] = await Promise.all([getTeam(), getClients(), getTestimonials()]);
-  const leaders = team.filter((m) => m.group === "Leadership");
-  const others = team.filter((m) => m.group !== "Leadership");
 
   return (
     <>
@@ -79,45 +78,7 @@ export default async function AboutPage() {
         </div>
       </section>
 
-      <section id="leadership" className="bg-chalk py-24 md:py-32">
-        <div className="container-grid">
-          <SectionHeading eyebrow="Leadership" title="Chartered, certified, and on your project." />
-          {leaders.map((m, i) => (
-            <div key={m.id ?? m.name} className="mt-16 grid gap-12 md:grid-cols-12">
-              <Reveal className={i % 2 ? "md:order-2 md:col-span-5 md:col-start-8" : "md:col-span-5"}>
-                <Figure slot="leadConsultant" src={m.photo} ratio="aspect-[4/5]" light sizes="(min-width:768px) 40vw, 100vw" className="rounded-[2px]" />
-              </Reveal>
-              <Reveal delay={0.08} className={i % 2 ? "md:col-span-6" : "md:col-span-6 md:col-start-7"}>
-                <p className="t-label text-brass">{m.title}</p>
-                <h3 className="t-display mt-4 text-[clamp(38px,4.6vw,64px)] text-ink">{m.name}</h3>
-                {m.bio && <Markdown source={m.bio} className="mt-8 space-y-5 text-[17px] leading-relaxed text-graphite" />}
-                {m.credentials && m.credentials.length > 0 && (
-                  <ul className="mt-9 flex flex-wrap gap-2">
-                    {m.credentials.map((c) => (
-                      <li key={c} className="rounded-full bg-limestone px-4 py-2 text-[13.5px] font-[600] text-ink">
-                        {c}
-                      </li>
-                    ))}
-                  </ul>
-                )}
-              </Reveal>
-            </div>
-          ))}
-
-          {others.length > 0 && (
-            <div className="mt-24 grid gap-x-8 gap-y-12 sm:grid-cols-2 lg:grid-cols-4">
-              {others.map((m, i) => (
-                <Reveal key={m.id ?? m.name} delay={(i % 4) * 0.05}>
-                  <Figure slot="team" src={m.photo} ratio="aspect-[4/5]" light sizes="25vw" className="rounded-[2px]" />
-                  <p className="t-title mt-5 text-[22px] text-ink">{m.name}</p>
-                  <p className="mt-1 text-[14px] text-graphite">{m.title}</p>
-                  {m.credentials && m.credentials.length > 0 && <p className="mt-2 text-[12.5px] font-[600] text-brass">{m.credentials.join(" · ")}</p>}
-                </Reveal>
-              ))}
-            </div>
-          )}
-        </div>
-      </section>
+      <TeamSection team={team} />
 
       <section className="border-y border-rule bg-limestone py-20">
         <div className="container-grid">
@@ -141,10 +102,10 @@ export default async function AboutPage() {
           <SectionHeading eyebrow="Clients" title="Organisations that have trusted us with their capital." />
           <ul className="mt-14 grid grid-cols-2 border-l border-t border-rule md:grid-cols-4">
             {clients.map((c) => (
-              <li key={c.id ?? c.name} className="flex min-h-[150px] flex-col items-center justify-center gap-3 border-b border-r border-rule p-6 text-center">
+              <li key={c.id ?? c.name} className="flex min-h-[150px] flex-col items-center justify-center gap-3 border-b border-r border-rule bg-white p-6 text-center">
                 {c.logo ? (
                   // eslint-disable-next-line @next/next/no-img-element
-                  <img src={c.logo} alt={c.name} className="h-12 w-auto max-w-[150px] object-contain" />
+                  <img src={c.logo} alt={c.name} className="h-16 w-auto max-w-[170px] object-contain" />
                 ) : (
                   <span className="t-title text-[20px] leading-tight text-ink">{c.name}</span>
                 )}

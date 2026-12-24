@@ -67,6 +67,17 @@ service cloud.firestore {
     match /testimonials/{id} { allow read: if readContent(); allow write: if hasRole(['editor']); }
     match /clients/{id}      { allow read: if readContent(); allow write: if hasRole(['editor']); }
     match /insights/{id}     { allow read: if readContent(); allow write: if hasRole(['editor']); }
+    // Reader comments: anyone may post one for moderation; only approved ones are public.
+    match /comments/{id} {
+      allow read: if readContent();
+      allow create: if (request.resource.data.status == 'New'
+          && request.resource.data.published == false
+          && request.resource.data.keys().hasOnly(['articleSlug', 'name', 'email', 'body', 'date', 'status', 'published', 'createdAt'])
+          && request.resource.data.name is string && request.resource.data.name.size() <= 80
+          && request.resource.data.body is string && request.resource.data.body.size() <= 3000)
+        || hasRole(['editor']);
+      allow update, delete: if hasRole(['editor']);
+    }
     match /team/{id}         { allow read: if readContent(); allow write: if hasRole(['editor']); }
     match /solutions/{id}    { allow read: if readContent(); allow write: if hasRole(['editor']); }
     match /jobs/{id}         { allow read: if readContent(); allow write: if hasRole(['editor', 'operations']); }
@@ -81,7 +92,7 @@ service cloud.firestore {
     // ------------------------------------------------ inbox (website forms) --
     // Visitors may only create a new, modest-sized record marked "New".
     function publicSubmission() {
-      return request.resource.data.status == 'New'
+      return request.resource.data.status in ['New', 'Submitted']
         && request.resource.data.keys().size() <= 60
         && (!('email' in request.resource.data) || (request.resource.data.email is string && request.resource.data.email.size() <= 200))
         && (!('message' in request.resource.data) || (request.resource.data.message is string && request.resource.data.message.size() <= 8000))

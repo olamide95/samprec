@@ -23,6 +23,7 @@ export const COL = {
   testimonials: "testimonials",
   clients: "clients",
   insights: "insights",
+  comments: "comments",
   team: "team",
   jobs: "jobs",
   courses: "courses",

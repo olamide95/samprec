@@ -23,6 +23,7 @@ const menuImage: Record<string, ImageKey> = {
   Digitals: "digitalsBim",
   Academy: "academyClassroom",
   Insights: "boardroom",
+  Careers: "team",
 };
 
 export function Header() {

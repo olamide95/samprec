@@ -7,14 +7,14 @@
  * ========================================================================== */
 
 import {
-  articles as seedArticles,
   cohorts as seedCohorts,
   courses as seedCourses,
   digitalSolutions,
   leader,
   projects as seedProjects,
 } from "@/data/samprecData";
-import { articleImage, projectImage } from "@/data/imagery";
+import { projectImage } from "@/data/imagery";
+import { importedComments, importedInsights } from "@/data/insightsImport";
 import type {
   Article,
   Client,
@@ -94,23 +94,18 @@ export const projects: Project[] = seedProjects.map((p, i) => ({
   published: true,
 }));
 
-/** Structured seed articles → markdown, the format the dashboard edits. */
-export const insights: Article[] = seedArticles.map((a, i) => ({
-  slug: a.slug,
-  id: a.slug,
-  title: a.title,
-  category: a.category,
-  excerpt: a.excerpt,
-  author: a.author,
-  date: a.date,
-  readMinutes: a.readMinutes,
-  imageKey: articleImage[a.slug],
-  body: a.body.map((b) => [b.heading ? `## ${b.heading}` : "", ...b.paragraphs].filter(Boolean).join("\n\n")).join("\n\n"),
-  order: i + 1,
-  published: true,
-}));
+/** The firm's published articles, imported from the old WordPress site. */
+export const insights: Article[] = importedInsights.map((a, i) => ({ ...a, order: i + 1 }));
 
-export const testimonials: Testimonial[] = [];
+/** Approved reader comments from the old site. */
+export const comments = importedComments;
+
+export const testimonials: Testimonial[] = [
+  { id: "academy-1", name: "QS M. Abba Tor", role: "Past President", organisation: "Nigerian Institute of Quantity Surveyors", quote: "Beginning from conceptualisation and initiation up to closure requires sound knowledge of project management. I can testify that Samprec Academy, the training arm of Samprec Consultants Ltd, is committed to training people who carry out project management functions, duties and activities in both the public and private sectors of the economy.", context: "academy", order: 1, published: true },
+  { id: "academy-2", name: "QS Kawu B. A.", role: "Senior Quantity Surveyor", organisation: "Newpro Quants Consultants", quote: "As a chartered quantity surveyor with almost 20 years of practice, I thought project management was more or less a clever application of my site management experience. I am glad I took a PM training programme before the certification exam, because Samprec Academy changed my perspective completely \u2014 modern project management is far broader than I thought. The programme was affordable and the explanations were in depth. I am now better equipped to pass the PMP examination. Five stars to Samprec Academy.", context: "academy", order: 2, published: true },
+  { id: "academy-3", name: "QS Abubakar Wakili", role: "Senior Consultant", organisation: "Newpro Quants Consultants, Abuja", quote: "Having read a Master of Technology in Quantity Surveying, I found it was not enough for the challenges of a dynamic construction world. I enrolled for PMP training at Samprec Academy. The training was intensive and fit for purpose, exposed me to knowledge far beyond site activities, and broadened my horizon in my present role. I recommend Samprec Academy to anyone interested in PMP training.", context: "academy", order: 3, published: true },
+  { id: "academy-4", name: "Arc. Gbenga Adebiyi", role: "Real Estate Professional", organisation: "Abuja", quote: "Being a participant in the Samprec project management class was rewarding \u2014 a milestone that laid a solid foundation and still guides my practice today. Thanks to the depth of the sessions, my role in the built environment has evolved tremendously. Any forward-thinking professional in the built environment should take a project management session at Samprec Academy.", context: "academy", order: 4, published: true },
+];
 
 const clientList: [string, string, string][] = [
   ["sahara-group", "Sahara Group", "Energy"],

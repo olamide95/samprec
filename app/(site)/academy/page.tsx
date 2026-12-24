@@ -11,7 +11,8 @@ import { Reveal } from "@/components/ui/Reveal";
 import { Figure } from "@/components/ui/Figure";
 import { Label } from "@/components/ui/kit";
 import { academyFaqs, company, courseCategories, leader, learningPaths, offices, telHref } from "@/data/samprecData";
-import { getCohorts, getCourses } from "@/lib/content";
+import { getCohorts, getCourses, getTestimonials } from "@/lib/content";
+import { Testimonials } from "@/components/home/Testimonials";
 import { pageMetadata } from "@/lib/seo";
 
 export const metadata: Metadata = pageMetadata({
@@ -30,11 +31,12 @@ const trackBlurb: Record<string, string> = {
 export const revalidate = 60;
 
 export default async function AcademyPage() {
-  const [courses, allCohorts] = await Promise.all([getCourses(), getCohorts()]);
+  const [courses, allCohorts, allTestimonials] = await Promise.all([getCourses(), getCohorts(), getTestimonials()]);
+  const testimonials = allTestimonials.filter((t) => t.context === "academy");
   const today = new Date().toISOString().slice(0, 10);
   const cohorts = allCohorts.filter((c) => c.startDate >= today);
   const office = offices.find((o) => o.id === "abuja");
-  const featured = ["pmp-exam-preparation", "rics-apc-coaching", "oracle-primavera-p6", "bim-essentials", "ai-for-construction", "autocad-navisworks"]
+  const featured = ["pmp-exam-preparation", "rics-apc-coaching", "oracle-primavera-p6", "bim-essentials", "ai-for-construction", "autodesk-autocad"]
     .map((s) => courses.find((c) => c.slug === s))
     .filter((c): c is (typeof courses)[number] => Boolean(c));
   const faqLd = {
@@ -195,6 +197,8 @@ export default async function AcademyPage() {
           </div>
         </div>
       </section>
+
+      <Testimonials items={testimonials} />
 
       <section className="relative overflow-hidden bg-ink py-20 text-white md:py-28">
         <div className="pointer-events-none absolute inset-0" aria-hidden />

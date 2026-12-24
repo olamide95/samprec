@@ -8,7 +8,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const base = company.siteUrl;
   const [projects, courses, solutions, insights, jobs] = await Promise.all([getProjects(), getCourses(), getSolutions(), getInsights(), getJobs()]);
   const pages = [
-    "", "/about", "/services", "/projects", "/insights", "/contact", "/careers",
+    "", "/about", "/services", "/projects", "/insights", "/contact", "/careers", "/team",
     "/digitals", "/digitals/solutions", "/digitals/demos", "/digitals/assessment", "/digitals/start",
     "/academy", "/academy/courses", "/academy/schedule", "/academy/corporate", "/academy/enrol",
   ].map((p) => ({ url: `${base}${p}`, changeFrequency: "monthly" as const, priority: p === "" ? 1 : 0.8 }));

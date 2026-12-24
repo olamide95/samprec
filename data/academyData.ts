@@ -73,222 +73,613 @@ export const courseCategories: CourseCategory[] = [
 
 export const courses: Course[] = [
   {
-    slug: "pmp-exam-preparation",
-    code: "PMP",
-    title: "PMP Exam Preparation",
-    category: "Professional Certification",
-    level: "Advanced",
-    summary: "Structured preparation for PMI's Project Management Professional certification exam.",
-    description:
-      "An exam-focused programme that takes experienced project practitioners through the PMI exam content outline — people, process and business environment — across predictive, agile and hybrid approaches, with timed practice and exam strategy.",
-    outcomes: [
-      "Map your experience to the PMI exam content outline",
-      "Apply predictive, agile and hybrid approaches to scenario questions",
-      "Complete full-length timed mock exams",
-      "Meet the 35 contact-hour education requirement",
+    "slug": "pmp-exam-preparation",
+    "code": "PMP",
+    "title": "Project Management Professional (PMP)",
+    "category": "Professional Certification",
+    "level": "Advanced",
+    "summary": "Prepares you to sit — and pass — PMI's globally recognised PMP certification exam.",
+    "description": "Fully updated for the current PMP exam. The course covers PMBOK 7 and PMBOK 6, agile and Scrum, and PMI's Exam Content Outline, step by step and in plain language, with practice tests, quizzes and a certificate of completion. It is also good preparation for the CAPM exam, and for becoming a better project manager.",
+    "outcomes": [
+      "Cover predictive, hybrid and agile project management as set out in the Exam Content Outline",
+      "Learn the PMBOK 7 performance domains, process groups and knowledge areas",
+      "Earn the 35 PDU / contact-hour certificate needed for the PMP application",
+      "Practise with over 300 realistic exam questions and quizzes",
+      "Master PMP maths with worked explanations for every topic",
+      "Go into the exam ready to pass on your first attempt"
     ],
-    modules: [
-      { title: "Exam orientation", points: ["PMI eligibility and application", "Exam content outline and question styles", "Personal study plan"] },
-      { title: "People domain", points: ["Leading and building teams", "Stakeholder engagement", "Conflict and negotiation"] },
-      { title: "Process domain", points: ["Scope, schedule and cost", "Risk and quality", "Procurement and integration"] },
-      { title: "Business environment", points: ["Compliance and governance", "Benefits and value delivery", "Organisational change"] },
-      { title: "Agile & hybrid", points: ["Agile principles and frameworks", "Adaptive planning", "Choosing a delivery approach"] },
-      { title: "Exam readiness", points: ["Full-length mock exams", "Review of weak areas", "Exam-day strategy"] },
+    "modules": [
+      {
+        "title": "Exam orientation",
+        "points": [
+          "Eligibility and the PMI application",
+          "The Exam Content Outline and question styles",
+          "Your study plan"
+        ]
+      },
+      {
+        "title": "PMBOK in detail",
+        "points": [
+          "Domains, process groups and knowledge areas",
+          "The 49 PMBOK processes",
+          "PMBOK 7 performance domains"
+        ]
+      },
+      {
+        "title": "Agile project management",
+        "points": [
+          "Agile and Scrum principles",
+          "Adaptive planning",
+          "Hybrid delivery"
+        ]
+      },
+      {
+        "title": "PMP maths",
+        "points": [
+          "Earned value",
+          "Schedule and cost calculations",
+          "Worked examples for every topic"
+        ]
+      },
+      {
+        "title": "Exam practice",
+        "points": [
+          "300+ practice questions and quizzes",
+          "Full-length mock exams",
+          "Exam-day strategy"
+        ]
+      }
     ],
-    audience: "Project managers and team leads with project experience preparing for the PMP exam.",
-    prerequisites: "Project leadership experience meeting PMI's eligibility requirements.",
-    certification: "Prepares candidates for the PMI PMP® examination.",
-    roles: ["pm", "leader", "cost"],
-    goals: ["certification"],
+    "audience": "Project managers, team leads and construction professionals preparing for the PMP — or the CAPM — exam.",
+    "prerequisites": "Project experience meeting PMI's eligibility requirements for the PMP.",
+    "certification": "35 PDU / contact-hour certificate; prepares candidates for the PMI PMP® and CAPM® exams.",
+    "roles": [
+      "pm",
+      "leader",
+      "cost"
+    ],
+    "goals": [
+      "certification"
+    ],
+    "mode": "Virtual, instructor-led"
   },
   {
-    slug: "rics-apc-coaching",
-    code: "RICS",
-    title: "RICS APC Coaching",
-    category: "Professional Certification",
-    level: "Advanced",
-    summary: "Mentored coaching for surveyors working toward chartered membership of the RICS.",
-    description:
-      "One-to-one and group coaching through the RICS Assessment of Professional Competence — from choosing a pathway and competencies to writing the submission and rehearsing the final assessment interview — led by a chartered member.",
-    outcomes: [
-      "Select the right pathway and competencies for your experience",
-      "Write a strong summary of experience and case study",
-      "Demonstrate ethics and professionalism to RICS standards",
-      "Perform confidently at the final assessment interview",
+    "slug": "rics-apc-coaching",
+    "code": "MRICS",
+    "title": "MRICS Coaching",
+    "category": "Professional Certification",
+    "level": "Advanced",
+    "summary": "Coaching through the RICS Assessment of Professional Competence to AssocRICS or MRICS.",
+    "description": "Prepares candidates for chartered membership of the Royal Institution of Chartered Surveyors (UK), across pathways such as Quantity Surveying and Construction, Building Surveying, Commercial Real Estate, Property Finance and Investment, and Infrastructure. Our coaches are chartered surveyors practising in different markets, and they take you through the qualification process from start to finish — with the professionalism and ethics the RICS Charter stands for.",
+    "outcomes": [
+      "Present your experience against the technical and mandatory competencies in the right order",
+      "Get your Summary of Experience and case study quality-checked",
+      "Rehearse in two mock interviews set up like the final assessment",
+      "Plan the CPD the APC guide requires",
+      "Prepare for the preliminary assessment and final interview",
+      "Work towards AssocRICS or MRICS — APC, Senior Professional or Academic route"
     ],
-    modules: [
-      { title: "Pathway planning", points: ["APC routes and pathways", "Mandatory, core and optional competencies", "Structured training planning"] },
-      { title: "Written submission", points: ["Summary of experience", "Case study selection and writing", "CPD records"] },
-      { title: "Ethics & professionalism", points: ["RICS Rules of Conduct", "Professional statements", "Ethics scenarios"] },
-      { title: "Interview preparation", points: ["Presentation rehearsal", "Mock interviews with feedback", "Handling technical questioning"] },
+    "modules": [
+      {
+        "title": "Pathways and routes",
+        "points": [
+          "Choosing your RICS pathway",
+          "APC, Senior Professional and Academic routes",
+          "Optional chartered designations"
+        ]
+      },
+      {
+        "title": "Competencies",
+        "points": [
+          "Technical and mandatory competencies",
+          "Articulating your experience",
+          "Ethics and professionalism"
+        ]
+      },
+      {
+        "title": "Submission",
+        "points": [
+          "Summary of Experience review",
+          "Case study review",
+          "CPD record"
+        ]
+      },
+      {
+        "title": "Assessment",
+        "points": [
+          "Two mock interviews",
+          "Preliminary assessment support",
+          "Final interview preparation"
+        ]
+      }
     ],
-    audience: "Quantity surveyors and construction professionals pursuing MRICS.",
-    prerequisites: "A relevant degree and/or professional experience in surveying or construction.",
-    certification: "Prepares candidates for the RICS APC final assessment.",
-    roles: ["cost"],
-    goals: ["certification"],
+    "audience": "Quantity surveyors, estate and land surveyors, property consultants, engineers and architects seeking RICS membership.",
+    "prerequisites": "Relevant working experience in construction, property or real estate.",
+    "certification": "Prepares candidates for the RICS APC (AssocRICS / MRICS).",
+    "roles": [
+      "cost"
+    ],
+    "goals": [
+      "certification"
+    ],
+    "mode": "Virtual, instructor-led"
   },
   {
-    slug: "oracle-primavera-p6",
-    code: "P6",
-    title: "Oracle Primavera P6",
-    category: "Project Controls & Software",
-    level: "Intermediate",
-    summary: "Planning, scheduling and controlling projects in Oracle Primavera P6.",
-    description:
-      "Hands-on training in Primavera P6 Professional, building a construction programme from the work breakdown structure through logic, resources and costs to baselining, progress updating and reporting.",
-    outcomes: [
-      "Build a WBS and logic-linked programme in P6",
-      "Identify and manage the critical path",
-      "Resource- and cost-load activities",
-      "Baseline, update progress and produce reports",
+    "slug": "oracle-primavera-p6",
+    "code": "P6",
+    "title": "Oracle Primavera P6",
+    "category": "Project Controls & Software",
+    "level": "Intermediate",
+    "summary": "Practitioner-led planning, scheduling and project control with Primavera P6.",
+    "description": "Primavera P6 is the planning platform used on major construction, infrastructure, oil and gas, and public-sector programmes — but it is only as good as the planner using it. Taught by engineering and construction professionals rather than generic software trainers, this course combines sound planning principles, industry practice and P6 functionality, using case studies from live projects, so you leave able to produce reliable, defensible, management-ready schedules.",
+    "outcomes": [
+      "Apply professional planning and scheduling principles in Primavera P6",
+      "Turn drawings, specifications and scopes into executable plans",
+      "Integrate time, cost and resource data",
+      "Set baselines and monitor progress against approved plans",
+      "Analyse delays, forecast completion and support extension-of-time claims",
+      "Produce management-level reports and dashboards"
     ],
-    modules: [
-      { title: "P6 fundamentals", points: ["Enterprise structure (EPS/OBS)", "Calendars", "Project setup"] },
-      { title: "Scheduling", points: ["WBS and activities", "Relationships, lags and constraints", "Critical path analysis"] },
-      { title: "Resources & cost", points: ["Resource dictionary", "Resource and cost loading", "Levelling"] },
-      { title: "Control", points: ["Baselines", "Progress updating", "Earned value basics", "Layouts and reports"] },
+    "modules": [
+      {
+        "title": "Planning principles",
+        "points": [
+          "Planning logic and best practice",
+          "Common planning errors and how to avoid them",
+          "Contractor, consultant and client perspectives"
+        ]
+      },
+      {
+        "title": "Building the schedule",
+        "points": [
+          "Structuring the project in P6",
+          "Activities, logic and calendars",
+          "Translating scope into a plan"
+        ]
+      },
+      {
+        "title": "Resources and cost",
+        "points": [
+          "Resource loading",
+          "Cost integration",
+          "Using P6 for management decisions"
+        ]
+      },
+      {
+        "title": "Control and reporting",
+        "points": [
+          "Baselines and progress updates",
+          "Delay analysis and forecasting",
+          "Executive reports and dashboards"
+        ]
+      }
     ],
-    audience: "Planners, project controls staff, site engineers and project managers.",
-    prerequisites: "Basic understanding of construction project delivery. A laptop is recommended.",
-    roles: ["pm", "cost", "design"],
-    goals: ["software"],
+    "audience": "Project and programme managers, planners, quantity surveyors, cost engineers, site engineers, claims professionals, PMO staff and public-sector project officers.",
+    "prerequisites": "Basic familiarity with construction or project delivery.",
+    "roles": [
+      "pm",
+      "cost",
+      "design"
+    ],
+    "goals": [
+      "software"
+    ],
+    "mode": "Virtual, instructor-led"
   },
   {
-    slug: "bim-essentials",
-    code: "BIM",
-    title: "BIM Essentials",
-    category: "Digital Construction",
-    level: "Foundation",
-    summary: "The principles and practice of Building Information Modelling on real projects.",
-    description:
-      "A practical introduction to BIM as a process, not just software: information requirements, execution planning, model coordination and how models feed quantities, cost and programme.",
-    outcomes: [
-      "Explain BIM concepts, maturity levels and benefits",
-      "Read and contribute to information requirements and BIM execution plans",
-      "Understand federated models and clash coordination",
-      "Use models for quantities and cost",
+    "slug": "bim-essentials",
+    "code": "BIM",
+    "title": "Building Information Modelling (BIM) Essentials",
+    "category": "Digital Construction",
+    "level": "Foundation",
+    "summary": "A 16-week, modular route into BIM — from management to Revit and Navisworks.",
+    "description": "BIM is changing how projects begin, evolve and finish across architecture, engineering, construction and operations, demanding new mindsets, processes and skills to improve efficiency and cost control. The course runs over 16 weeks in four modules: Module One (BIM for Management) is compulsory, and you choose any of Modules Two to Four to suit your discipline.",
+    "outcomes": [
+      "Understand BIM methodology and its technological capabilities",
+      "Plan how an organisation implements BIM",
+      "Model, document and present buildings in Revit Architecture",
+      "Model and analyse structures in Revit Structure and Robot",
+      "Review models, run clash detection and quantify in Navisworks",
+      "Collaborate through BIM 360"
     ],
-    modules: [
-      { title: "BIM foundations", points: ["What BIM is — and isn't", "Maturity levels", "Roles and responsibilities"] },
-      { title: "Information management", points: ["Information requirements", "BIM execution plans", "Common data environments"] },
-      { title: "Coordination", points: ["Federated models", "Clash detection workflow", "Issue tracking"] },
-      { title: "BIM for cost & time", points: ["Model-based quantities", "4D and 5D concepts", "Case examples"] },
+    "modules": [
+      {
+        "title": "Module One — BIM for Management (compulsory)",
+        "points": [
+          "Introduction to BIM and its capabilities",
+          "Collaborative work and BIM tools",
+          "Organisational implementation of BIM"
+        ]
+      },
+      {
+        "title": "Module Two — Revit Architecture",
+        "points": [
+          "Revit fundamentals, templates and standards",
+          "Modelling walls, floors, roofs, stairs and railings",
+          "Detailing, documentation, presentation and rendering"
+        ]
+      },
+      {
+        "title": "Module Three — Revit Structure",
+        "points": [
+          "Reinforced concrete, steel and composite modelling",
+          "Structural loads and steel connections",
+          "Robot Structures: model, analyse and design steel"
+        ]
+      },
+      {
+        "title": "Module Four — Navisworks / BIM 360",
+        "points": [
+          "3D model review, animation and TimeLiner",
+          "Clash Detective and quantification",
+          "BIM 360 Docs, Coordinate, Cost and Build"
+        ]
+      }
     ],
-    audience: "Architects, engineers, quantity surveyors and project managers new to BIM.",
-    prerequisites: "None. Familiarity with construction drawings is helpful.",
-    roles: ["design", "cost", "pm", "graduate"],
-    goals: ["digital", "software"],
+    "audience": "Construction and engineering professionals, public and private sector practitioners moving into digital construction, lecturers, NGO project staff and NYSC members.",
+    "prerequisites": "None for Module One. Revit modules suit those with design or engineering backgrounds.",
+    "roles": [
+      "design",
+      "cost",
+      "pm",
+      "graduate"
+    ],
+    "goals": [
+      "digital",
+      "software"
+    ],
+    "duration": "16 weeks (modular)",
+    "mode": "Virtual, instructor-led"
   },
   {
-    slug: "autocad-navisworks",
-    code: "CAD",
-    title: "AutoCAD & Navisworks",
-    category: "Digital Construction",
-    level: "Foundation",
-    summary: "2D drafting in AutoCAD and model review and coordination in Navisworks.",
-    description:
-      "Produce clean, standards-based drawings in AutoCAD, then bring models together in Navisworks to review, detect clashes and simulate construction sequence.",
-    outcomes: [
-      "Draft and annotate drawings in AutoCAD",
-      "Manage layers, blocks and plotting",
-      "Aggregate models in Navisworks",
-      "Run clash detection and timeliner sequences",
+    "slug": "autodesk-autocad",
+    "code": "CAD",
+    "title": "Autodesk AutoCAD",
+    "category": "Digital Construction",
+    "level": "Foundation",
+    "summary": "From never having opened AutoCAD to producing precise, print-ready drawings.",
+    "description": "AutoCAD is far less intimidating than it looks. Starting from the basics, you work through a series of projects — precision drawing, organising drawings, advanced objects and editing, blocks, layouts, annotation, hatching and dimensions — and finish confident enough to design and document your own work.",
+    "outcomes": [
+      "Use the core drawing and editing commands",
+      "Draw precisely and organise drawings with layers and properties",
+      "Create complex objects with advanced editing and blocks",
+      "Set up layouts and print to scale",
+      "Annotate drawings with text, hatching and dimensions"
     ],
-    modules: [
-      { title: "AutoCAD drafting", points: ["Interface and drawing setup", "Draw and modify tools", "Dimensions and annotation"] },
-      { title: "Drawing management", points: ["Layers and standards", "Blocks and xrefs", "Layouts and plotting"] },
-      { title: "Navisworks review", points: ["Appending models", "Navigation and viewpoints", "Measurements and redlines"] },
-      { title: "Coordination", points: ["Clash Detective", "Timeliner 4D sequencing", "Reporting"] },
+    "modules": [
+      {
+        "title": "Getting started",
+        "points": [
+          "The AutoCAD interface",
+          "Basic drawing and editing commands",
+          "Project: a simple drawing"
+        ]
+      },
+      {
+        "title": "Precision and changes",
+        "points": [
+          "Drawing precision",
+          "Modifying drawings",
+          "Project: making your drawing precise"
+        ]
+      },
+      {
+        "title": "Organising drawings",
+        "points": [
+          "Layers and object types",
+          "Model and object properties",
+          "Project: drawing organisation"
+        ]
+      },
+      {
+        "title": "Advanced editing",
+        "points": [
+          "Advanced editing commands",
+          "Inserting blocks",
+          "Project: complex objects"
+        ]
+      },
+      {
+        "title": "Layouts, printing and annotation",
+        "points": [
+          "Layouts and printing",
+          "Text, hatching and dimensions",
+          "Project: annotating and printing"
+        ]
+      }
     ],
-    audience: "Draughtspersons, designers, site engineers and technical staff.",
-    prerequisites: "Basic computer literacy. A laptop is recommended.",
-    roles: ["design", "graduate"],
-    goals: ["software", "digital"],
+    "audience": "Construction and engineering professionals, students, lecturers, NGO project staff and NYSC members.",
+    "prerequisites": "None — no previous AutoCAD experience needed.",
+    "roles": [
+      "design",
+      "graduate"
+    ],
+    "goals": [
+      "software",
+      "digital"
+    ],
+    "mode": "Physical, instructor-led"
   },
   {
-    slug: "ai-for-construction",
-    code: "AI",
-    title: "AI for Construction",
-    category: "Digital Construction",
-    level: "Foundation",
-    summary: "Practical use of artificial intelligence tools across estimating, planning and reporting.",
-    description:
-      "A grounded introduction to AI for built-environment professionals: what current tools do well, where they fail, and how to use them responsibly to speed up estimating, documentation, planning and reporting.",
-    outcomes: [
-      "Understand how modern AI tools work and their limits",
-      "Use AI assistants to draft and review project documents",
-      "Apply AI to data analysis and reporting",
-      "Set guardrails for accuracy, confidentiality and accountability",
+    "slug": "autodesk-navisworks",
+    "code": "NWD",
+    "title": "Autodesk Navisworks",
+    "category": "Digital Construction",
+    "level": "Intermediate",
+    "summary": "Combine models from every discipline for review, clash detection, 4D/5D simulation and take-off.",
+    "description": "Learn the best ways to bring 3D geometry from different disciplines into one scene for effective model reviews. Hands-on, you will review and mark up models, run clash tests, link schedules to build 4D construction simulations, create interactive animations with Animator and Scripter, and take quantities off the model.",
+    "outcomes": [
+      "Manage federated 3D construction models for effective review",
+      "Use Navisworks analysis and simulation tools",
+      "Build 4D and 5D simulations to test construction schedules",
+      "Run clash detection to check design integrity",
+      "Take off quantities from models for material estimates"
     ],
-    modules: [
-      { title: "AI fundamentals", points: ["Machine learning and generative AI", "Capabilities and limitations", "Prompting well"] },
-      { title: "AI in practice", points: ["Estimating support and BOQ review", "Specifications and reports", "Meeting and site records"] },
-      { title: "Data & automation", points: ["Spreadsheet analysis with AI", "Dashboards and summaries", "Workflow automation"] },
-      { title: "Responsible use", points: ["Verification and accountability", "Confidentiality and data", "Firm policy"] },
+    "modules": [
+      {
+        "title": "Model review",
+        "points": [
+          "Opening and combining models",
+          "Review, markup and viewpoints"
+        ]
+      },
+      {
+        "title": "Simulation",
+        "points": [
+          "TimeLiner and 4D/5D simulation",
+          "Animator and Scripter"
+        ]
+      },
+      {
+        "title": "Coordination and quantities",
+        "points": [
+          "Clash Detective",
+          "Quantification and estimates"
+        ]
+      }
     ],
-    audience: "Construction and consultancy professionals at any level.",
-    prerequisites: "None.",
-    roles: ["cost", "pm", "design", "graduate", "leader"],
-    goals: ["digital"],
+    "audience": "Construction and engineering professionals, BIM coordinators, students, lecturers, NGO project staff and NYSC members.",
+    "prerequisites": "Familiarity with 3D models or BIM is helpful.",
+    "roles": [
+      "design",
+      "pm",
+      "cost"
+    ],
+    "goals": [
+      "software",
+      "digital"
+    ],
+    "mode": "Virtual, instructor-led"
   },
   {
-    slug: "pmbp",
-    code: "PMBP",
-    title: "PMBP",
-    category: "Professional Certification",
-    level: "Intermediate",
-    summary: "A Samprec Academy professional programme.",
-    description: "Full programme details are being finalised. Register your interest and the Academy will send the outline and next cohort date.",
-    outcomes: ["Programme outcomes available on request"],
-    modules: [{ title: "Programme outline", points: ["Available on request from the Academy"] }],
-    audience: "Built-environment professionals.",
-    prerequisites: "Contact the Academy.",
-    roles: ["pm", "leader"],
-    goals: ["certification"],
-    outlinePending: true,
+    "slug": "ai-for-construction",
+    "code": "AI",
+    "title": "AI for Construction Professionals",
+    "category": "Digital Construction",
+    "level": "Foundation",
+    "summary": "Practical uses of AI across the project lifecycle — and how to use them responsibly.",
+    "description": "AI is changing how projects are conceived, planned, delivered and managed — from design optimisation and automated take-offs to predictive scheduling, cost forecasting and risk analysis. This course bridges new AI tools and real construction practice, so you use AI to support decisions and productivity, not to replace professional judgement.",
+    "outcomes": [
+      "Understand how AI is transforming construction worldwide",
+      "Identify practical AI use cases across the project lifecycle",
+      "Use AI to improve accuracy in cost, time and risk management",
+      "Integrate AI tools into existing workflows",
+      "Check AI outputs critically with professional judgement",
+      "Prepare yourself and your organisation for digital transformation"
+    ],
+    "modules": [
+      {
+        "title": "AI foundations",
+        "points": [
+          "Core concepts and terminology",
+          "Applications across design, cost, planning and site"
+        ]
+      },
+      {
+        "title": "Cost and quantities",
+        "points": [
+          "AI for take-offs and estimating",
+          "Cost forecasting"
+        ]
+      },
+      {
+        "title": "Planning and risk",
+        "points": [
+          "AI-assisted scheduling and delay prediction",
+          "Risk and scenario analysis"
+        ]
+      },
+      {
+        "title": "Responsible adoption",
+        "points": [
+          "Data quality, ethics and limitations",
+          "Validating AI outputs",
+          "Case studies of successful adoption"
+        ]
+      }
+    ],
+    "audience": "Project managers, quantity surveyors, architects, engineers, site managers, claims and PMO professionals, and executives weighing AI adoption.",
+    "prerequisites": "None.",
+    "roles": [
+      "cost",
+      "pm",
+      "design",
+      "graduate",
+      "leader"
+    ],
+    "goals": [
+      "digital"
+    ],
+    "mode": "Virtual, instructor-led"
   },
   {
-    slug: "lsyp",
-    code: "LSYP",
-    title: "LSYP",
-    category: "Career & Workplace",
-    level: "Foundation",
-    summary: "A Samprec Academy development programme.",
-    description: "Full programme details are being finalised. Register your interest and the Academy will send the outline and next cohort date.",
-    outcomes: ["Programme outcomes available on request"],
-    modules: [{ title: "Programme outline", points: ["Available on request from the Academy"] }],
-    audience: "Early-career professionals.",
-    prerequisites: "Contact the Academy.",
-    roles: ["graduate"],
-    goals: ["foundation"],
-    outlinePending: true,
+    "slug": "pmbp",
+    "code": "PMBP",
+    "title": "Procurement Management Best Practice (PMBP)",
+    "category": "Professional Certification",
+    "level": "Intermediate",
+    "summary": "Public procurement under the Public Procurement Act 2007 — planning, bidding, evaluation and contract management.",
+    "description": "Public procurement of goods, works and services can transform economies — and the Public Procurement Act (2007) was enacted to bring transparency, accountability and value for money. Yet many ministries, departments and agencies still lack practitioners who can run procurement confidently. This course is built for public procurement practitioners who want to work more efficiently and effectively.",
+    "outcomes": [
+      "Run the public procurement process in line with the PPA 2007",
+      "Prepare procurement plans and standard bidding documents",
+      "Manage bid advertisement, submission, opening and evaluation",
+      "Apply procurement methods, approval thresholds and prior-review rules",
+      "Administer contracts, records and complaints procedures",
+      "Manage risk in procurement"
+    ],
+    "modules": [
+      {
+        "title": "The legal framework",
+        "points": [
+          "Overview of the Public Procurement Act 2007",
+          "Procurement regulations for goods and works",
+          "Procurement procedure manual"
+        ]
+      },
+      {
+        "title": "Planning and documents",
+        "points": [
+          "Procurement planning",
+          "Standard bidding documents and RFPs",
+          "Consultancy services procurement"
+        ]
+      },
+      {
+        "title": "Bidding and evaluation",
+        "points": [
+          "Advertising for bids",
+          "Bid collection, submission and opening",
+          "Bid evaluation"
+        ]
+      },
+      {
+        "title": "Methods and approvals",
+        "points": [
+          "Procurement methods and approval thresholds",
+          "Goods, services and works",
+          "Prior review and the certificate of no objection"
+        ]
+      },
+      {
+        "title": "After award",
+        "points": [
+          "Contract administration and management",
+          "Complaints and administrative review",
+          "Records and risk management"
+        ]
+      }
+    ],
+    "audience": "Procurement officers, construction and engineering professionals, civil servants converting to the procurement cadre, firms that serve government, NGO project staff and NYSC members.",
+    "prerequisites": "None.",
+    "roles": [
+      "pm",
+      "leader"
+    ],
+    "goals": [
+      "certification"
+    ],
+    "mode": "Virtual, instructor-led"
   },
   {
-    slug: "microsoft-office-essentials",
-    code: "MSO",
-    title: "Microsoft Office Essentials",
-    category: "Career & Workplace",
-    level: "Foundation",
-    summary: "Productive, professional use of Word, Excel and PowerPoint for project work.",
-    description:
-      "The everyday tools of professional practice, taught through construction and consultancy examples — from cost spreadsheets and reports to client presentations.",
-    outcomes: [
-      "Build reliable Excel workbooks with formulas, tables and charts",
-      "Produce structured, professional reports in Word",
-      "Design clear presentations in PowerPoint",
-      "Work faster with shortcuts and templates",
+    "slug": "lsyp",
+    "code": "LSYP",
+    "title": "Leadership Skills for Young Professionals (LSYP)",
+    "category": "Career & Workplace",
+    "level": "Foundation",
+    "summary": "Communication, mentorship and influence for young professionals moving up fast.",
+    "description": "Leadership is the ability to guide, motivate and direct a team — through negotiation, resilience, communication, problem solving, critical thinking and interpersonal skill. You will explore the leading leadership theories (transformational, contingency, behavioural and transactional) and learn how to apply them with your team and with senior executives.",
+    "outcomes": [
+      "Move up quickly as a young professional",
+      "Lead through communication and storytelling",
+      "Find mentors and make the most of mentorship",
+      "Turn good ideas into results across the organisation",
+      "Help your organisation become more agile, responsive and creative"
     ],
-    modules: [
-      { title: "Excel", points: ["Formulas and functions", "Tables, filters and pivot tables", "Charts", "Cost sheet example"] },
-      { title: "Word", points: ["Styles and templates", "Tables of contents", "Report layout"] },
-      { title: "PowerPoint", points: ["Slide structure", "Visual clarity", "Presenting data"] },
-      { title: "Productivity", points: ["Shortcuts", "File management", "Collaboration"] },
+    "modules": [
+      {
+        "title": "Leadership foundations",
+        "points": [
+          "Leadership styles and theories",
+          "What makes a leader"
+        ]
+      },
+      {
+        "title": "Influence",
+        "points": [
+          "Communication and storytelling",
+          "Mentors and mentorship"
+        ]
+      },
+      {
+        "title": "Making things happen",
+        "points": [
+          "Innovating and executing ideas",
+          "Working in networks and small, agile teams"
+        ]
+      }
     ],
-    audience: "Graduates, administrators and professionals refreshing core skills.",
-    prerequisites: "Basic computer literacy.",
-    roles: ["graduate", "cost", "pm"],
-    goals: ["foundation", "software"],
+    "audience": "Young professionals, volunteers, young business owners, NYSC members and students.",
+    "prerequisites": "None.",
+    "roles": [
+      "graduate"
+    ],
+    "goals": [
+      "foundation"
+    ],
+    "mode": "Virtual, instructor-led"
+  },
+  {
+    "slug": "microsoft-office-essentials",
+    "code": "MOE",
+    "title": "Microsoft Office Essentials (MOE)",
+    "category": "Career & Workplace",
+    "level": "Foundation",
+    "summary": "Train in any two of Excel, Word, Access and PowerPoint — plus Outlook for email and calendars.",
+    "description": "Managing and presenting information for reports needs confident use of the right software. You choose any two of Microsoft Excel, Word, Access and PowerPoint, and learn Outlook for email, filing and calendars — whether you are just starting out or already have some experience.",
+    "outcomes": [
+      "Understand how the Microsoft Office packages work",
+      "Work productively in your two chosen applications",
+      "Send, reply to, forward and attach files to email in Outlook",
+      "Organise email with a filing system",
+      "Schedule appointments and meetings and invite others"
+    ],
+    "modules": [
+      {
+        "title": "Your two applications",
+        "points": [
+          "Choose two of Excel, Word, Access and PowerPoint",
+          "Hands-on practice for reports and presentations"
+        ]
+      },
+      {
+        "title": "Outlook email",
+        "points": [
+          "Reading, replying, forwarding, CC and BCC",
+          "Attachments, spell check and signatures",
+          "Filing and organising email"
+        ]
+      },
+      {
+        "title": "Outlook calendar",
+        "points": [
+          "Appointments and meetings",
+          "Inviting others"
+        ]
+      }
+    ],
+    "audience": "Young professionals, business owners, NYSC members and students.",
+    "prerequisites": "None.",
+    "roles": [
+      "graduate",
+      "cost",
+      "pm"
+    ],
+    "goals": [
+      "foundation",
+      "software"
+    ],
+    "mode": "Virtual, instructor-led"
   },
 ];
 
@@ -312,7 +703,7 @@ export const learningPaths: LearningPath[] = [
     title: "Digital Construction Track",
     summary: "Draw, model, coordinate — then automate.",
     outcome: "A BIM-literate, AI-enabled practitioner",
-    steps: ["autocad-navisworks", "bim-essentials", "ai-for-construction"],
+    steps: ["autodesk-autocad", "bim-essentials", "autodesk-navisworks", "ai-for-construction"],
   },
 ];
 
@@ -331,7 +722,7 @@ export const cohorts: Cohort[] = [
   { id: "COH-44", courseSlug: "rics-apc-coaching", startDate: "2027-02-16", endDate: "2027-05-18", mode: "Virtual", seats: 30, status: "Open" },
   { id: "COH-45", courseSlug: "microsoft-office-essentials", startDate: "2027-03-02", endDate: "2027-03-20", mode: "Classroom (Jabi)", seats: 20, status: "Open" },
   { id: "COH-46", courseSlug: "pmbp", startDate: "2027-03-16", endDate: "2027-04-13", mode: "Blended", seats: 25, status: "Open" },
-  { id: "COH-47", courseSlug: "autocad-navisworks", startDate: "2027-04-06", endDate: "2027-05-04", mode: "Classroom (Jabi)", seats: 16, status: "Open" },
+  { id: "COH-47", courseSlug: "autodesk-autocad", startDate: "2027-04-06", endDate: "2027-05-04", mode: "Classroom (Jabi)", seats: 16, status: "Open" },
   { id: "COH-48", courseSlug: "ai-for-construction", startDate: "2027-04-20", endDate: "2027-05-11", mode: "Virtual", seats: 40, status: "Open" },
   { id: "COH-49", courseSlug: "lsyp", startDate: "2027-05-11", endDate: "2027-05-29", mode: "Blended", seats: 22, status: "Open" },
 ];
