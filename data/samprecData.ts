@@ -164,8 +164,8 @@ export const leader: Leader = {
   name: "Ayodele Faleye",
   title: "Lead Consultant",
   credentials: [
-    { code: "MRICS", label: "Member, Royal Institution of Chartered Surveyors" },
     { code: "FNIQS", label: "Fellow, Nigerian Institute of Quantity Surveyors" },
+    { code: "MRICS", label: "Member, Royal Institution of Chartered Surveyors" },
     { code: "PMP", label: "Project Management Professional (PMI)" },
     { code: "LEED Green Associate", label: "LEED Green Associate (USGBC)" },
   ],
