@@ -22,12 +22,33 @@ export interface ImageSlot {
   focal?: string;
 }
 
+const unsplash = (id: string, w = 2000) =>
+  `https://images.unsplash.com/photo-${id}?auto=format&fit=crop&w=${w}&q=72`;
+
 export const imagery = {
   /* ---------------------------------------------------------------- home -- */
   heroTower: {
-    local: "/photos/hero-tower.jpg",
-    alt: "A Samprec-supervised residential block rising on site.",
+    // The original home-page building (restored at the client's request).
+    local: "/images/hero-tower.jpg",
+    remote: unsplash("1486406146926-c627a92ad1ab", 2400),
+    alt: "High-rise towers seen from street level against an open sky.",
     focal: "50% 42%",
+  },
+  projectsHero: {
+    local: "/images/projects-hero.jpg",
+    remote: unsplash("1541888946425-d81bb19240f5", 2400),
+    alt: "A project team reviewing works on a large construction site.",
+    focal: "50% 55%",
+  },
+  servicesHero: {
+    local: "/images/services-hero.jpg",
+    remote: unsplash("1503387762-592deb58ef4e", 2400),
+    alt: "Drawings and measurements checked on the desk.",
+  },
+  ctaInfra: {
+    local: "/images/cta-infrastructure.jpg",
+    remote: unsplash("1496055401924-5e7fdc885742", 2400),
+    alt: "A highway interchange seen from the air.",
   },
   heroSecondary: {
     local: "/photos/hero-secondary.jpg",
@@ -93,8 +114,10 @@ export const imagery = {
 
   /* ------------------------------------------------------------- academy -- */
   academyHero: {
-    local: "/photos/academy-hero.jpg",
-    alt: "Participants at work in a Samprec Academy classroom.",
+    // Home-page carousel image (restored). The Academy page shows real Samprec training photos.
+    local: "/images/academy-hero.jpg",
+    remote: unsplash("1524178232363-1fb2b075b655", 2000),
+    alt: "A training session in progress.",
   },
   academyClassroom: {
     local: "/photos/academy-classroom.jpg",
@@ -111,8 +134,10 @@ export const imagery = {
 
   /* ------------------------------------------------------------ digitals -- */
   digitalsHero: {
-    local: "/photos/digitals-hero.jpg",
-    alt: "Digital construction — cranes and models across the skyline.",
+    // Restored original image for the software slide and Digitals pages.
+    local: "/images/digitals-hero.jpg",
+    remote: unsplash("1518770660439-4636190af475", 2000),
+    alt: "Close-up of electronics — the hardware behind construction software.",
   },
   digitalsBim: {
     local: "/photos/digitals-bim.jpg",
@@ -129,9 +154,9 @@ export const imagery = {
 
   /* ------------------------------------------------------- about / people -- */
   aboutHero: {
-    local: "/photos/about-hero.jpg",
-    alt: "A Samprec consultant leading a training workshop for the Federal Ministry of Information.",
-    focal: "60% 40%",
+    local: "/images/about-hero.jpg",
+    remote: unsplash("1431576901776-e539bd916ba2", 2400),
+    alt: "Glass towers seen from below.",
   },
   leadConsultant: {
     local: "/team/ayodele-faleye.jpg",

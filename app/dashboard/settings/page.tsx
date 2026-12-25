@@ -25,12 +25,14 @@ export default function SettingsPage() {
   const { profile } = useAuth();
   const { toast, confirm } = useFeedback();
   const { data, loading } = useDocument("settings/site");
+  const teamRows = useCollection("team").rows;
+  const slideRows = useCollection("slides").rows;
   const counts = {
-    slides: useCollection("slides").rows.length,
+    slides: slideRows.length,
     projects: useCollection("projects").rows.length,
     insights: useCollection("insights").rows.length,
     clients: useCollection("clients").rows.length,
-    team: useCollection("team").rows.length,
+    team: teamRows.length,
     courses: useCollection("courses").rows.length,
     cohorts: useCollection("cohorts").rows.length,
     solutions: useCollection("solutions").rows.length,
@@ -40,6 +42,7 @@ export default function SettingsPage() {
   const [saving, setSaving] = useState(false);
   const [importing, setImporting] = useState(false);
   const [loadingPortfolio, setLoadingPortfolio] = useState(false);
+  const [applyingFixes, setApplyingFixes] = useState(false);
   const [loadingAcademy, setLoadingAcademy] = useState(false);
   const [loadingInsights, setLoadingInsights] = useState(false);
   const [officeContacts, setOfficeContacts] = useState<OfficeContact[]>([]);
@@ -88,6 +91,54 @@ export default function SettingsPage() {
       toast(friendly(e), "error");
     } finally {
       setImporting(false);
+    }
+  };
+
+  /**
+   * The client's December 2026 corrections for content that lives in the database:
+   * team order (incl. members added in the dashboard), Dr Abiodun's photo, and the
+   * home slides (wording + original images). Safe to run more than once.
+   */
+  const applyCorrections = async () => {
+    if (!(await confirm({
+      title: "Apply the website corrections?",
+      text: "Reorders the team (Ayodele Faleye, Dr Isaac Abiodun, Rahma, Michael, Obembe, Attai, Kola, Blessing), adds Dr Abiodun's photo, changes the first home slide to \u201cEvery dollar measured\u201d and puts the original images back on the first, software and Academy slides.",
+      confirmLabel: "Apply",
+    }))) return;
+    setApplyingFixes(true);
+    try {
+      const order: [RegExp, number][] = [[/faleye/i, 1], [/abiodun/i, 2], [/rahma/i, 3], [/michael/i, 4], [/obembe/i, 5], [/attai/i, 6], [/kola/i, 7], [/blessing/i, 8]];
+      const ops: { collection: string; id: string; data: Record<string, unknown> }[] = [];
+      let next = 9;
+      const sorted = [...teamRows].sort((a, b) => Number(a.order ?? 99) - Number(b.order ?? 99));
+      for (const m of sorted) {
+        const name = String(m.name ?? "");
+        const hit = order.find(([re]) => re.test(name));
+        const data: Record<string, unknown> = { order: hit ? hit[1] : next++ };
+        if (/abiodun/i.test(name)) data.photo = "/team/isaac-abiodun.jpg";
+        ops.push({ collection: "team", id: String(m.id), data });
+      }
+      if (!teamRows.some((m) => /abiodun/i.test(String(m.name ?? "")))) {
+        const abiodun = seed.team.find((m) => m.id === "isaac-abiodun");
+        if (abiodun) ops.push({ collection: "team", id: "isaac-abiodun", data: abiodun as unknown as Record<string, unknown> });
+      }
+      const slideKeys: Record<string, string> = { consultancy: "heroTower", digitals: "digitalsHero", academy: "academyHero" };
+      for (const sl of slideRows) {
+        const id = String(sl.id);
+        const data: Record<string, unknown> = {};
+        if (typeof sl.title === "string" && /naira/i.test(sl.title)) data.title = sl.title.replace(/every naira/i, "Every dollar").replace(/naira/gi, "dollar");
+        if (slideKeys[id]) Object.assign(data, { imageKey: slideKeys[id], image: "", video: "" });
+        if (Object.keys(data).length) ops.push({ collection: "slides", id, data });
+      }
+      await batchWrite(ops);
+      revalidateSite("team");
+      revalidateSite("slides");
+      logActivity("applied", "website corrections", `${ops.length} updates`);
+      toast("Corrections applied. The website updates within a minute.");
+    } catch (e) {
+      toast(friendly(e), "error");
+    } finally {
+      setApplyingFixes(false);
     }
   };
 
@@ -218,6 +269,20 @@ export default function SettingsPage() {
         </div>
       </Card>
 
+      <Card className="mb-6" title="Website corrections (December 2026)">
+        <div className="flex flex-col gap-4 md:flex-row md:items-center">
+          <div className="flex size-11 shrink-0 items-center justify-center rounded-lg bg-limestone">
+            <DatabaseZap className="size-5 text-brass" />
+          </div>
+          <p className="flex-1 text-[13.5px] text-graphite">
+            Puts the team in the agreed order (including members added here), adds Dr Isaac Abiodun&apos;s photo, and updates the home slides: <b className="text-ink">&ldquo;Every dollar measured&rdquo;</b> and the original images. Run once after deploying.
+          </p>
+          <Btn variant="copper" loading={applyingFixes} onClick={applyCorrections}>
+            Apply corrections
+          </Btn>
+        </div>
+      </Card>
+
       <Card className="mb-6" title="Projects, clients & team">
         <div className="flex flex-col gap-4 md:flex-row md:items-center">
           <div className="flex size-11 shrink-0 items-center justify-center rounded-lg bg-limestone">
@@ -319,9 +384,14 @@ export default function SettingsPage() {
             {text("primaryPhone", "Main phone", "+234 806 557 7580")}
             {text("primaryEmail", "Main email", "info@samprecconsultants.com")}
             {text("whatsapp", "WhatsApp number", "2348065577580")}
-            {text("linkedin", "LinkedIn URL")}
-            {text("instagram", "Instagram URL")}
-            {text("x", "X (Twitter) URL")}
+            {text("linkedin", "LinkedIn — consultants", "https://www.linkedin.com/company/34670209/")}
+            {text("instagram", "Instagram — consultants")}
+            {text("facebook", "Facebook — consultants")}
+            {text("x", "X (Twitter) — consultants")}
+            {text("academyLinkedin", "LinkedIn — Academy", "https://www.linkedin.com/company/101213325/")}
+            {text("academyInstagram", "Instagram — Academy")}
+            {text("academyFacebook", "Facebook — Academy")}
+            {text("academyX", "X (Twitter) — Academy")}
           </div>
         </Card>
 

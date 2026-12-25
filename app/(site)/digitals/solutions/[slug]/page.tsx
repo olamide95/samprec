@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowLeft, Check } from "lucide-react";
+import { ArrowLeft } from "lucide-react";
 import { Demo } from "@/components/digitals/DemoSwitch";
 import { DigitalBrief } from "@/components/digitals/DigitalBrief";
 import { SolutionCard } from "@/components/digitals/SolutionCard";
@@ -85,11 +85,7 @@ export default async function SolutionPage({ params }: Params) {
       </section>
 
       <section className="border-t border-white/10 py-16 md:py-24">
-        <div className="container-grid grid gap-10 lg:grid-cols-3">
-          <div>
-            <p className="t-label text-brass-bright">Modules</p>
-            <ul className="mt-5 space-y-2.5">{s.modules.map((m) => <li key={m} className="flex gap-3 text-[15px] text-white/80"><Check className="mt-0.5 size-4 shrink-0 text-brass-bright" />{m}</li>)}</ul>
-          </div>
+        <div className="container-grid grid gap-10 lg:grid-cols-2">
           <div>
             <p className="t-label text-brass-bright">You receive</p>
             <ol className="mt-5 space-y-2.5">{s.deliverables.map((d, i) => <li key={d} className="flex gap-3 text-[15px] text-white/80"><span className="font-mono text-xs text-white/40">{String(i + 1).padStart(2, "0")}</span>{d}</li>)}</ol>

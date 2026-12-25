@@ -21,7 +21,12 @@ export default async function ContactPage() {
   const actions = [
     { icon: Phone, label: "Call", value: company.primaryPhone, href: telHref(company.primaryPhone) },
     { icon: Mail, label: "Email", value: company.primaryEmail, href: `mailto:${company.primaryEmail}` },
-    { icon: MessageCircle, label: "WhatsApp", value: "Chat with a consultant", href: `https://wa.me/${company.whatsapp}` },
+    {
+      icon: MessageCircle,
+      label: "Chat with a consultant",
+      value: "+234 806 557 7580 (WhatsApp)",
+      href: `https://wa.me/2348065577580?text=${encodeURIComponent("Hello Samprec, I'd like to speak with a consultant.")}`,
+    },
     { icon: Clock, label: "Hours", value: company.hours },
   ];
 

@@ -8,7 +8,7 @@ import { getTeam } from "@/lib/content";
 export const revalidate = 60;
 
 export const metadata: Metadata = pageMetadata({
-  title: "Meet the Team",
+  title: "Our Team",
   description: "The chartered quantity surveyors, project managers and specialists accountable for every Samprec engagement.",
   path: "/team",
 });
@@ -19,7 +19,7 @@ export default async function TeamPage() {
     <>
       <PageHero
         image="team"
-        eyebrow="Meet the team"
+        eyebrow="Our team"
         title={<>The people <em>behind the numbers.</em></>}
         intro="Chartered, certified and hands-on — the professionals accountable for your project from feasibility to handover."
       />

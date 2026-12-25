@@ -6,7 +6,9 @@ export const inputCls =
   "w-full rounded-[3px] bg-white px-4 py-3 text-sm text-ink ring-1 ring-rule placeholder:text-graphite-light focus:outline-none focus:ring-2 focus:ring-brass";
 
 export const darkInputCls =
-  "w-full rounded-[3px] bg-white/5 px-4 py-3 text-sm text-white ring-1 ring-white/15 placeholder:text-white/30 focus:outline-none focus:ring-2 focus:ring-brass";
+  // [color-scheme:dark] + option colours: the open dropdown list of a <select> uses the
+  // system's own colours, which showed white text on white on dark sections.
+  "w-full rounded-[3px] bg-white/5 px-4 py-3 text-sm text-white ring-1 ring-white/15 placeholder:text-white/30 focus:outline-none focus:ring-2 focus:ring-brass [color-scheme:dark] [&_option]:bg-[#1d1a15] [&_option]:text-white";
 
 export function Field({ label, children, className, dark, required }: { label: string; children: ReactNode; className?: string; dark?: boolean; required?: boolean }) {
   return (

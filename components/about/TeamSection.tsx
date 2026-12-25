@@ -25,7 +25,7 @@ export function TeamSection({ team }: { team: TeamMember[] }) {
       <section id="team" className="scroll-mt-24 bg-chalk py-24 md:py-32">
       <span id="leadership" className="block scroll-mt-24" aria-hidden />
         <div className="container-grid">
-          <SectionHeading eyebrow="Meet the team" title="Chartered, certified, and on your project." />
+          <SectionHeading eyebrow="Our team" title="Chartered, certified, and on your project." />
           {leaders.map((m, i) => (
             <div key={m.id ?? m.name} className="mt-16 grid gap-12 md:grid-cols-12">
               <Reveal className={i % 2 ? "md:order-2 md:col-span-5 md:col-start-8" : "md:col-span-5"}>

@@ -130,6 +130,11 @@ export interface SiteSettings {
   linkedin?: string;
   instagram?: string;
   x?: string;
+  facebook?: string;
+  academyLinkedin?: string;
+  academyInstagram?: string;
+  academyFacebook?: string;
+  academyX?: string;
 }
 
 export type CmsCourse = Course & Publishable;

@@ -57,9 +57,12 @@ export function ApplicationForm({ role, jobSlug }: { role?: string; jobSlug?: st
     setError(null);
     if (!f.name.trim() || !isEmail(f.email) || !isPhone(f.phone)) return setError("Please enter your name, a valid email and a phone number.");
     if (file && file.size > MAX_MB * 1024 * 1024) return setError(`Your CV must be under ${MAX_MB} MB.`);
+    if (letterFile && letterFile.size > MAX_MB * 1024 * 1024) return setError(`Your cover letter must be under ${MAX_MB} MB.`);
+    // A cover letter is required: typed here, attached as a file, or already on the applicant's profile.
+    const hasLetter = coverLetter.trim().length >= 50 || Boolean(letterFile) || Boolean(profile?.coverLetterPath);
+    if (!hasLetter) return setError("Please include a cover letter — write it in the box (at least a few sentences) or attach it as a file.");
     setState("sending");
 
-    if (letterFile && letterFile.size > MAX_MB * 1024 * 1024) return setError(`Your cover letter must be under ${MAX_MB} MB.`);
     const put = async (picked: File, kind: string) => {
       try {
         const [{ ref, uploadBytes }, { storage }] = await Promise.all([import("firebase/storage"), import("@/lib/firebase/client")]);
@@ -149,7 +152,7 @@ export function ApplicationForm({ role, jobSlug }: { role?: string; jobSlug?: st
       <Field label="LinkedIn or portfolio" className="sm:col-span-2">
         <input className={inputCls} value={f.linkedin} onChange={set("linkedin")} placeholder="https://" />
       </Field>
-      <Field label="Cover letter" className="sm:col-span-2">
+      <Field label="Cover letter" required className="sm:col-span-2">
         <textarea className={inputCls} rows={6} value={coverLetter} onChange={(e) => setCoverLetter(e.target.value)} placeholder="Why this role, the projects you have worked on (sector, value, your part), certifications such as MNIQS or RICS, and your notice period." />
       </Field>
       <Field label="Anything else" className="sm:col-span-2">
@@ -162,7 +165,7 @@ export function ApplicationForm({ role, jobSlug }: { role?: string; jobSlug?: st
       </label>
       <label className="flex cursor-pointer items-center gap-3 rounded-[3px] border border-dashed border-rule bg-white px-4 py-4 text-[14px] text-graphite hover:border-brass">
         <FileText className="size-4 text-brass" />
-        <span className="flex-1 truncate">{letterFile ? letterFile.name : "Cover letter as a file (optional)"}</span>
+        <span className="flex-1 truncate">{letterFile ? letterFile.name : profile?.coverLetterPath ? `Cover letter on file: ${profile.coverLetterName ?? "attached"} (or attach a new one)` : "Or attach your cover letter as a file"}</span>
         <input type="file" accept=".pdf,.doc,.docx" className="sr-only" onChange={(e) => setLetterFile(e.target.files?.[0] ?? null)} />
       </label>
       <p className="text-[13.5px] text-graphite sm:col-span-2">

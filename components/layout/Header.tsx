@@ -99,7 +99,7 @@ export function Header() {
                       onFocus={() => setOpen(g.links.length ? g.label : null)}
                       aria-expanded={g.links.length ? open === g.label : undefined}
                       className={cn(
-                        "relative flex items-center gap-1.5 px-3.5 py-[27px] text-[14px] transition-colors xl:px-4",
+                        "relative flex items-center gap-1.5 whitespace-nowrap px-3 py-[27px] text-[14px] transition-colors xl:px-3.5",
                         isActive || open === g.label ? "text-white" : "text-white/60 hover:text-white",
                       )}
                       style={{ fontWeight: 540 }}
@@ -115,7 +115,7 @@ export function Header() {
                         />
                       )}
                       {isActive && (
-                        <span aria-hidden className="absolute inset-x-3.5 bottom-0 h-[2px] bg-brass-bright" />
+                        <span aria-hidden className="absolute inset-x-3 bottom-0 h-[2px] bg-brass-bright xl:inset-x-3.5" />
                       )}
                     </Link>
                   </li>
@@ -125,7 +125,7 @@ export function Header() {
                 <Link
                   href="/contact"
                   onMouseEnter={() => setOpen(null)}
-                  className="px-3.5 py-[27px] text-[14px] text-white/60 transition-colors hover:text-white"
+                  className="whitespace-nowrap px-3 py-[27px] text-[14px] text-white/60 transition-colors hover:text-white xl:px-3.5"
                   style={{ fontWeight: 540 }}
                 >
                   Contact
@@ -136,8 +136,9 @@ export function Header() {
 
           <div className="hidden items-center gap-3 lg:flex">
             <SearchButton />
-            <MagneticButton href="/contact#proposal" size="sm" variant="brass">
-              Request a proposal
+            <MagneticButton href="/contact#proposal" size="sm" variant="brass" className="whitespace-nowrap">
+              <span className="xl:hidden">Proposal</span>
+              <span className="hidden xl:inline">Request a proposal</span>
             </MagneticButton>
           </div>
 

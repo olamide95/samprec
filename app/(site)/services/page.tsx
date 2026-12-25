@@ -15,7 +15,7 @@ export default function ServicesPage() {
   return (
     <>
       <PageHero
-        image="serviceCost"
+        image="servicesHero"
         index="02"
         eyebrow="Core consultancy"
         title="Comprehensive consultancy, discipline by discipline."

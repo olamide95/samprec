@@ -19,7 +19,7 @@ export default async function ProjectsPage() {
   return (
     <>
       <PageHero
-        image="heroSecondary"
+        image="projectsHero"
         eyebrow="Projects"
         title={<>Work that stands on <em>its own foundations.</em></>}
         intro="Hotels, oil & gas facilities and institutional buildings — cost, design and project management for private owners, energy companies and government."

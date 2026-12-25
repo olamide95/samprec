@@ -13,7 +13,7 @@ export function SolutionCard({ s }: { s: DigitalSolution }) {
       <h3 className="font-display mt-10 text-2xl font-semibold tracking-tight text-white">{s.title}</h3>
       <p className="mt-2 text-sm text-brass-bright/90">{s.tagline}</p>
       <p className="mt-4 flex-1 text-[15px] leading-relaxed text-white/55">{s.summary}</p>
-      <p className="mt-6 font-mono text-[11px] uppercase tracking-wider text-white/40">{s.modules.length} modules · {s.demo === "readiness" ? "free assessment" : "live demo"}</p>
+      <p className="mt-6 font-mono text-[11px] uppercase tracking-wider text-white/40">{s.demo === "readiness" ? "Free assessment" : "Live demo"}</p>
     </Link>
   );
 }

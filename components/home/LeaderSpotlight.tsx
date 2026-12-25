@@ -60,7 +60,7 @@ export function LeaderSpotlight({ leader }: { leader?: TeamMember }) {
             })}
           </ul>
           <MagneticButton href="/team" variant="outline" className="mt-10">
-            Meet the team
+            Our team
           </MagneticButton>
         </Reveal>
       </div>

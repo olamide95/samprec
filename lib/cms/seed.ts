@@ -34,7 +34,7 @@ export const settings: SiteSettings = {
   stats: [
     { value: "6", label: "Lifecycle stages covered, feasibility to handover" },
     { value: "5", label: "Digital solutions in production" },
-    { value: "9", label: "Academy programmes" },
+    { value: "10", label: "Academy programmes" },
     { value: "3", label: "Offices — Abuja, Indianapolis and Maputo" },
   ],
 };
@@ -43,7 +43,7 @@ export const slides: Slide[] = [
   {
     id: "consultancy",
     kicker: "Quantity surveying & project advisory",
-    title: "Every naira measured. *Every stage delivered.*",
+    title: "Every dollar measured. *Every stage delivered.*",
     text: "Quantity surveying, project management and PPP advisory for capital projects across Nigeria.",
     imageKey: "heroTower",
     ctaLabel: "See our work",
@@ -154,6 +154,7 @@ export const team: TeamMember[] = [
     title: "Principal Advisor",
     group: "Leadership",
     credentials: ["PhD", "Certified PPP Specialist"],
+    photo: "/team/isaac-abiodun.jpg",
     bio: "Dr Isaac Abiodun holds a first degree in Quantity Surveying from Obafemi Awolowo University, Ile-Ife (1995, Second Class Upper), and master's degrees in three disciplines: an MBA from Ambrose Alli University, Ekpoma (2003), a Master in Civil Engineering from Norwich University, USA (2009), and an MA in Policy, Management and Government from the University of York, UK (2012). He also holds an Executive Master's in Project Management from Project Management College, UK (2007), and completed a professional certification in Knowledge and Skills in Cost Engineering at Iowa State University, USA (2007).\n\nHe earned his doctorate in the Built Environment from the University of Salford, UK (2012), researching public–private partnership for infrastructure provision, and qualified as an international Certified Public Private Partnership Specialist with the Institute of Public Private Partnership, Washington DC, in conjunction with the Water, Engineering and Development Centre, Loughborough University, UK (2014).",
     order: 2,
     published: true,
@@ -165,7 +166,7 @@ export const team: TeamMember[] = [
     group: "Team",
     credentials: ["PMI Member"],
     bio: "Olasumbo holds a National Diploma in Building Technology from the Federal Polytechnic, Ede (2007), a Bachelor's degree in Building from Obafemi Awolowo University, Ile-Ife (2012), and a Master's degree in Civil Engineering from Texas A&M University, USA (2019). He is a professional member of the Project Management Institute, USA.",
-    order: 3,
+    order: 5,
     published: true,
   },
   {
@@ -174,7 +175,7 @@ export const team: TeamMember[] = [
     title: "Associate Cost Consultant",
     group: "Team",
     bio: "Akor holds a B.Tech in Quantity Surveying (2018, Second Class Upper, third-best student with a CGPA of 4.40) and is a past President of the National Association of Quantity Surveying Students (NAQSS), Federal University of Technology, Minna (2016/2017). He has completed courses in Project Management Professional (PMP), Customer Service and Relationship Management, Human Resource Management, and Health, Safety and Environment, and has volunteered in several roles with the Young Quantity Surveyors Forum.",
-    order: 4,
+    order: 6,
     published: true,
   },
   {
@@ -184,7 +185,7 @@ export const team: TeamMember[] = [
     group: "Associates",
     credentials: ["MNSE", "COREN"],
     bio: "Kola is experienced in the design and construction of large infrastructure projects, with specialist skills gained at an EPC contractor delivering high-voltage power projects for the Transmission Company of Nigeria — including 2×60MVA 132/33kV substations at Shonga and Igangan, a 2×132kV line bay extension at Ganmo and a 2×132kV switching station at Igboora. He is a Corporate Member of the Nigerian Society of Engineers and a registered engineer with COREN. He holds a B.Tech in Civil Engineering (2009) and a Master's in Information Technology (2014) from Ladoke Akintola University of Technology, Ogbomosho, and an MSc in Housing Studies and Development from the University of Ibadan (2015).",
-    order: 5,
+    order: 7,
     published: true,
   },
   {
@@ -194,7 +195,7 @@ export const team: TeamMember[] = [
     group: "Team",
     credentials: ["LL.B", "BL"],
     bio: "Mrs Blessing Mbacha is a law graduate of Madonna University, Okija (LL.B Hons), and was called to the Nigerian Bar after the Nigerian Law School, Abuja, as a Barrister and Solicitor of the Supreme Court of Nigeria. She is a member of the NBA (Abuja), the Legal Aid Council (Kwara State) and the Association of Professional Negotiators and Mediators, Nigeria. She has worked with Abuka and Partners, Transcorp Hilton and Alpha Law Chambers, and is now Company Secretary at Samprec Consultants Ltd.",
-    order: 6,
+    order: 8,
     published: true,
   },
 ];

@@ -12,7 +12,7 @@ const columns: { title: string; links: [string, string][] }[] = [
     links: [
       ["About the firm", "/about"],
       ["Project lifecycle", "/about#lifecycle"],
-      ["Meet the team", "/team"],
+      ["Our team", "/team"],
       ["Projects", "/projects"],
       ["Insights", "/insights"],
       ["Careers", "/careers"],
@@ -42,10 +42,19 @@ const columns: { title: string; links: [string, string][] }[] = [
 ];
 
 export function Footer({ settings }: { settings?: SiteSettings }) {
-  const socials = [
-    ["LinkedIn", settings?.linkedin],
-    ["Instagram", settings?.instagram],
-    ["X", settings?.x],
+  // Blank fields are simply not shown. Admin page links (…/admin/dashboard) are turned into public ones.
+  const pub = (u?: string) => (u ? u.trim().replace(/\/admin\/.*$/, "/") : "");
+  const firm = [
+    ["LinkedIn", pub(settings?.linkedin) || company.socials.linkedin],
+    ["Instagram", pub(settings?.instagram)],
+    ["Facebook", pub(settings?.facebook)],
+    ["X", pub(settings?.x)],
+  ].filter(([, u]) => u) as [string, string][];
+  const academy = [
+    ["LinkedIn", pub(settings?.academyLinkedin) || company.socials.academyLinkedin],
+    ["Instagram", pub(settings?.academyInstagram)],
+    ["Facebook", pub(settings?.academyFacebook)],
+    ["X", pub(settings?.academyX)],
   ].filter(([, u]) => u) as [string, string][];
   const year = new Date().getFullYear();
 
@@ -65,6 +74,31 @@ export function Footer({ settings }: { settings?: SiteSettings }) {
             <p className="mt-5 text-[14px] text-brass-bright">
               100% indigenous ownership — registered with the Corporate Affairs Commission, Abuja.
             </p>
+
+            <div className="mt-8 grid max-w-sm grid-cols-2 gap-6">
+              {[
+                ["Follow the firm", firm],
+                ["Follow the Academy", academy],
+              ].map(([title, links]) => (
+                <div key={title as string}>
+                  <Label tone="light">{title as string}</Label>
+                  <ul className="mt-3 flex flex-wrap gap-2">
+                    {(links as [string, string][]).map(([label, url]) => (
+                      <li key={label}>
+                        <a
+                          href={url}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex rounded-[2px] px-3 py-1.5 text-[13px] ring-1 ring-white/15 transition-colors hover:text-white hover:ring-brass-bright"
+                        >
+                          {label}
+                        </a>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              ))}
+            </div>
 
             <div className="mt-9 max-w-sm">
               <Label tone="light">Samprec Insights, monthly</Label>
@@ -161,11 +195,6 @@ export function Footer({ settings }: { settings?: SiteSettings }) {
             <Link href="/dashboard" className="transition-colors hover:text-white">
               Staff sign-in
             </Link>
-            {socials.map(([label, url]) => (
-              <a key={label} href={url} target="_blank" rel="noopener noreferrer" className="transition-colors hover:text-white">
-                {label}
-              </a>
-            ))}
             <Link href="/sitemap.xml" className="transition-colors hover:text-white">
               Sitemap
             </Link>

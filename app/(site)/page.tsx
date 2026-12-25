@@ -11,7 +11,7 @@ import { InsightsPreview } from "@/components/home/InsightsPreview";
 import { EngageCta } from "@/components/home/EngageCta";
 import { company } from "@/data/samprecData";
 import { pageMetadata } from "@/lib/seo";
-import { getClients, getInsights, getLeadership, getProjects, getSettings, getSlides, getTestimonials } from "@/lib/content";
+import { getClients, getCourses, getInsights, getLeadership, getProjects, getSettings, getSlides, getTestimonials } from "@/lib/content";
 
 export const revalidate = 60;
 
@@ -25,7 +25,7 @@ export const metadata: Metadata = {
 };
 
 export default async function HomePage() {
-  const [slides, settings, clients, projects, testimonials, leaders, insights] = await Promise.all([
+  const [slides, settings, clients, projects, testimonials, leaders, insights, courses] = await Promise.all([
     getSlides(),
     getSettings(),
     getClients(),
@@ -33,12 +33,16 @@ export default async function HomePage() {
     getTestimonials(),
     getLeadership(),
     getInsights(),
+    getCourses(),
   ]);
+
+  // The Academy figure always matches the number of courses actually listed on the Academy pages.
+  const stats = settings.stats.map((s) => (/academy programme/i.test(s.label) ? { ...s, value: String(courses.length) } : s));
 
   return (
     <>
       <HeroCarousel slides={slides} />
-      <StatsIntro stats={settings.stats} />
+      <StatsIntro stats={stats} />
       <TrustStrip clients={clients} />
       <ServicesShowcase />
       <ProjectsCarousel projects={projects} />

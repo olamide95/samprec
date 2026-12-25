@@ -114,6 +114,11 @@ export const company = {
   primaryEmail: "info@samprecconsultants.com",
   primaryPhone: "+234 806 557 7580",
   whatsapp: "2348065577580",
+  /** Public social pages. Can be changed in Dashboard › Settings › Contact & social. */
+  socials: {
+    linkedin: "https://www.linkedin.com/company/34670209/",
+    academyLinkedin: "https://www.linkedin.com/company/101213325/",
+  },
   hours: "Monday – Saturday, 9:00 AM – 5:00 PM",
   subdomains: {
     academy: "https://academy.samprecconsultants.com",
@@ -761,7 +766,7 @@ export const navigation: NavGroup[] = [
     links: [
       { label: "Our Firm", href: "/about", description: "Philosophy, vision and who we serve" },
       { label: "Project Lifecycle", href: "/about#lifecycle", description: "Six stages, feasibility to handover" },
-      { label: "Meet the team", href: "/team", description: "The people accountable for your project" },
+      { label: "Our team", href: "/team", description: "The people accountable for your project" },
       { label: "Clients & testimonials", href: "/about#clients", description: "Who we have worked for, in their words" },
       { label: "Careers", href: "/careers", description: "Open roles and project-based engagements" },
       { label: "Careers profile", href: "/careers/portal", description: "Apply in one click and track your applications" },
@@ -802,7 +807,7 @@ export const navigation: NavGroup[] = [
     ],
   },
   {
-    label: "Meet the Team",
+    label: "Our Team",
     href: "/team",
     intro: "The chartered professionals accountable for your project.",
     links: [],

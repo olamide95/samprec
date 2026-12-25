@@ -65,7 +65,6 @@ export function EnrolmentWizard() {
   const cohortLabel = f.cohort ? courseCohorts.find((c) => c.id === f.cohort)?.startDate ?? f.cohort : f.month || "Next available intake";
 
   const validate = (i: number) => {
-    if (i === 0 && courseCohorts.length > 0 && !f.cohort) return "Choose a cohort.";
     if (i === 1) {
       if (!f.name.trim()) return "Enter the participant's full name.";
       if (!isEmail(f.email)) return "Enter a valid email address.";
@@ -171,31 +170,33 @@ export function EnrolmentWizard() {
                       ))}
                     </select>
                   </Field>
-                  {courseCohorts.length > 0 ? (
-                    <fieldset className="sm:col-span-2">
-                      <legend className="t-label text-graphite-light">Cohort *</legend>
-                      <div className="mt-2 grid gap-2 sm:grid-cols-2">
-                        {courseCohorts.map((c) => (
-                          <button key={c.id} type="button" onClick={() => set("cohort", c.id)} aria-pressed={f.cohort === c.id} className={cn("rounded-[3px] p-4 text-left ring-1", f.cohort === c.id ? "bg-ink text-white ring-ink" : "ring-rule hover:ring-ink/40")}>
-                            <span className="block font-semibold">{new Date(c.startDate).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" })}</span>
-                            <span className="mt-1 block text-xs opacity-70">{c.mode} · {c.status}</span>
-                          </button>
-                        ))}
-                      </div>
-                    </fieldset>
-                  ) : (
-                    <>
-                      <div className="rounded-[3px] bg-brass-pale p-4 text-sm text-brass sm:col-span-2">Dates for the next intake are being finalised. Choose a preferred month and the Academy will confirm the earliest cohort.</div>
-                      <Field label="Preferred start">
-                        <select value={f.month} onChange={(e) => set("month", e.target.value)} className={inputCls}>
-                          <option value="">Next available intake</option>
-                          {months.map((m) => (
-                            <option key={m}>{m}</option>
+                  {/* No cohort has to be chosen: pick a published start date, a month, or leave it to the Academy. */}
+                  <Field label="Preferred start" className="sm:col-span-2">
+                    <select
+                      value={f.cohort ? `c:${f.cohort}` : f.month ? `m:${f.month}` : ""}
+                      onChange={(e) => {
+                        const v = e.target.value;
+                        setF((s) => ({ ...s, cohort: v.startsWith("c:") ? v.slice(2) : "", month: v.startsWith("m:") ? v.slice(2) : "" }));
+                      }}
+                      className={inputCls}
+                    >
+                      <option value="">Next available intake</option>
+                      {courseCohorts.length > 0 && (
+                        <optgroup label="Published start dates">
+                          {courseCohorts.map((c) => (
+                            <option key={c.id} value={`c:${c.id}`}>
+                              {new Date(c.startDate).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" })} · {c.mode}
+                            </option>
                           ))}
-                        </select>
-                      </Field>
-                    </>
-                  )}
+                        </optgroup>
+                      )}
+                      <optgroup label="Or a preferred month">
+                        {months.map((m) => (
+                          <option key={m} value={`m:${m}`}>{m}</option>
+                        ))}
+                      </optgroup>
+                    </select>
+                  </Field>
                   <Field label="Delivery mode">
                     <select value={f.mode} onChange={(e) => set("mode", e.target.value)} className={inputCls}>
                       {modes.map((m) => (

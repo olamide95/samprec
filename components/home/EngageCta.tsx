@@ -11,7 +11,7 @@ export function EngageCta() {
   return (
     <section className="relative isolate bg-ink">
       <Figure
-        slot="abuja"
+        slot="ctaInfra"
         tone="deep"
         muted
         sizes="100vw"
