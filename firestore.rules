@@ -103,7 +103,11 @@ service cloud.firestore {
     match /enquiries/{id} {
       allow create: if publicSubmission() || hasRole(['editor', 'operations']);
       allow read: if isStaff();
-      allow update: if hasRole(['editor', 'operations']);
+      // The visitor may record, once, how they want their preliminary quotation.
+      allow update: if hasRole(['editor', 'operations'])
+        || (!('quotePreference' in resource.data)
+            && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['quotePreference', 'quotePreferenceAt'])
+            && request.resource.data.quotePreference in ['consultation', 'email']);
       allow delete: if hasRole(['editor', 'operations']);
     }
     match /enrolments/{id} {

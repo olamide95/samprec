@@ -2,6 +2,8 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { useEffect, useState } from "react";
+import { ChevronDown } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 interface Props {
@@ -18,6 +20,10 @@ interface Props {
 export function PillarNav({ theme, brand, links, cta }: Props) {
   const pathname = usePathname();
   const dark = theme === "digitals";
+  const [open, setOpen] = useState(false);
+  useEffect(() => setOpen(false), [pathname]);
+  const isActive = (href: string) => (href === links[0].href ? pathname === href : pathname.startsWith(href));
+  const current = links.find((l) => isActive(l.href)) ?? links[0];
 
   return (
     <div
@@ -39,12 +45,28 @@ export function PillarNav({ theme, brand, links, cta }: Props) {
         </Link>
         <span aria-hidden className={cn("h-4 w-px shrink-0", dark ? "bg-white/15" : "bg-rule")} />
 
+        {/* Phones: one button that opens every section, so nothing hides off-screen */}
+        <button
+          type="button"
+          onClick={() => setOpen((v) => !v)}
+          aria-expanded={open}
+          aria-controls="pillar-sections"
+          className={cn(
+            "ml-auto flex items-center gap-2 rounded-[3px] px-3 py-2 text-[13.5px] md:hidden",
+            dark ? "bg-white/[0.08] text-white" : "bg-ink/[0.06] text-ink",
+          )}
+          style={{ fontWeight: 600 }}
+        >
+          {current.label}
+          <ChevronDown className={cn("size-4 transition-transform", open && "rotate-180")} />
+        </button>
+
         <nav
           aria-label={`${brand} sections`}
-          className="no-scrollbar -mx-1 flex flex-1 items-center gap-1 overflow-x-auto"
+          className="no-scrollbar -mx-1 hidden flex-1 items-center gap-1 overflow-x-auto md:flex"
         >
           {links.map((l) => {
-            const active = l.href === links[0].href ? pathname === l.href : pathname.startsWith(l.href);
+            const active = isActive(l.href);
             return (
               <Link
                 key={l.href}
@@ -84,6 +106,35 @@ export function PillarNav({ theme, brand, links, cta }: Props) {
           {cta.label}
         </Link>
       </div>
+
+      {open && (
+        <div id="pillar-sections" className={cn("border-t md:hidden", dark ? "border-white/10 bg-ink" : "border-rule bg-chalk")}>
+          <ul className="container-grid py-2">
+            {links.map((l) => (
+              <li key={l.href}>
+                <Link
+                  href={l.href}
+                  aria-current={isActive(l.href) ? "page" : undefined}
+                  className={cn(
+                    "flex items-center justify-between border-b py-3.5 text-[15px] last:border-0",
+                    dark ? "border-white/[0.07]" : "border-rule",
+                    isActive(l.href) ? (dark ? "text-brass-bright" : "text-brass") : dark ? "text-white" : "text-ink",
+                  )}
+                  style={{ fontWeight: 560 }}
+                >
+                  {l.label}
+                  {isActive(l.href) && <span className="size-1.5 rounded-full bg-brass" />}
+                </Link>
+              </li>
+            ))}
+          </ul>
+          <div className="container-grid pb-4">
+            <Link href={cta.href} className={cn("flex justify-center rounded-[3px] px-4 py-3 text-[14px]", dark ? "bg-brass text-white" : "bg-ink text-limestone")} style={{ fontWeight: 620 }}>
+              {cta.label}
+            </Link>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

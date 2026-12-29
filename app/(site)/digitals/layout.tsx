@@ -1,20 +1,11 @@
 import { PillarNav } from "@/components/layout/PillarNav";
+import { pillarSections } from "@/data/samprecData";
 
 export default function DigitalsLayout({ children }: { children: React.ReactNode }) {
+  const d = pillarSections.digitals;
   return (
     <div className="bg-ink">
-      <PillarNav
-        theme="digitals"
-        brand="Samprec Digitals"
-        links={[
-          { label: "Overview", href: "/digitals" },
-          { label: "Solutions", href: "/digitals/solutions" },
-          { label: "Live demos", href: "/digitals/demos" },
-          { label: "Readiness assessment", href: "/digitals/assessment" },
-          { label: "Start a project", href: "/digitals/start" },
-        ]}
-        cta={{ label: "Book a demo", href: "/digitals/start" }}
-      />
+      <PillarNav theme="digitals" brand={d.brand} links={d.links} cta={d.cta} />
       {children}
     </div>
   );

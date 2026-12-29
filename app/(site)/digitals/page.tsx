@@ -108,14 +108,14 @@ export default async function DigitalsPage() {
 
       <section className="border-t border-white/10 py-20 md:py-28">
         <div className="container-grid">
-          <div className="grid gap-10 overflow-hidden rounded-[3px] bg-gradient-to-br from-pine to-moss p-10 text-ink md:p-14 lg:grid-cols-12 lg:items-end">
+          <div className="grid gap-10 overflow-hidden rounded-[3px] border border-white/10 bg-gradient-to-br from-pine to-moss p-10 text-white md:p-14 lg:grid-cols-12 lg:items-end">
             <div className="lg:col-span-8">
-              <p className="t-label">04 / Readiness assessment</p>
+              <p className="t-label text-brass-bright">04 / Readiness assessment</p>
               <h2 className="font-display mt-4 text-4xl font-semibold leading-tight tracking-tight md:text-5xl">How digitally ready is your organisation?</h2>
-              <p className="mt-4 max-w-xl text-ink/75">Ten questions, three minutes. Get a maturity score across strategy, processes, data, technology and people — with priority actions.</p>
+              <p className="mt-4 max-w-xl text-white/75">Ten questions, three minutes. Get a maturity score across strategy, processes, data, technology and people — with priority actions.</p>
             </div>
             <div className="lg:col-span-4 lg:text-right">
-              <MagneticButton href="/digitals/assessment" variant="ink">Take the assessment</MagneticButton>
+              <MagneticButton href="/digitals/assessment" variant="brass">Take the assessment</MagneticButton>
             </div>
           </div>
         </div>

@@ -11,6 +11,11 @@ export function inboxFor(type: string): string {
   return COL.enquiries;
 }
 
+/** Resolves to `fallback` if `p` hasn't settled within `ms` (e.g. no network). */
+export function withTimeout<T>(p: Promise<T>, ms: number, fallback: T): Promise<T> {
+  return Promise.race([p, new Promise<T>((r) => setTimeout(() => r(fallback), ms))]);
+}
+
 const clean = (v: unknown): unknown => {
   if (v === undefined) return null;
   if (Array.isArray(v)) return v.map(clean);
@@ -29,14 +34,14 @@ export async function saveSubmission(payload: Record<string, unknown>): Promise<
       import("./firebase/client"),
     ]);
     const type = String(payload.type ?? "enquiry");
-    const ref = await addDoc(collection(db(), inboxFor(type)), {
+    const write = addDoc(collection(db(), inboxFor(type)), {
       ...(clean(payload) as Record<string, unknown>),
       type,
       status: type === "job-application" ? "Submitted" : "New",
       source: typeof window !== "undefined" ? window.location.pathname : "",
       createdAt: serverTimestamp(),
-    });
-    return ref.id;
+    }).then((ref) => ref.id);
+    return await withTimeout<string | null>(write, 12000, null);
   } catch (e) {
     console.warn("Submission not saved to Firestore", e);
     return null;

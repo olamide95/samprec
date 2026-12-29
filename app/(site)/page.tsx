@@ -6,12 +6,12 @@ import { ServicesShowcase } from "@/components/home/ServicesShowcase";
 import { ProjectsCarousel } from "@/components/home/ProjectsCarousel";
 import { Practices } from "@/components/home/Practices";
 import { Testimonials } from "@/components/home/Testimonials";
-import { LeaderSpotlight } from "@/components/home/LeaderSpotlight";
+import { GlobalOffices } from "@/components/home/GlobalOffices";
 import { InsightsPreview } from "@/components/home/InsightsPreview";
 import { EngageCta } from "@/components/home/EngageCta";
 import { company } from "@/data/samprecData";
 import { pageMetadata } from "@/lib/seo";
-import { getClients, getCourses, getInsights, getLeadership, getProjects, getSettings, getSlides, getTestimonials } from "@/lib/content";
+import { getClients, getCourses, getInsights, getOffices, getProjects, getSettings, getSlides, getTestimonials } from "@/lib/content";
 
 export const revalidate = 60;
 
@@ -25,13 +25,13 @@ export const metadata: Metadata = {
 };
 
 export default async function HomePage() {
-  const [slides, settings, clients, projects, testimonials, leaders, insights, courses] = await Promise.all([
+  const [slides, settings, clients, projects, testimonials, offices, insights, courses] = await Promise.all([
     getSlides(),
     getSettings(),
     getClients(),
     getProjects(),
     getTestimonials(),
-    getLeadership(),
+    getOffices(),
     getInsights(),
     getCourses(),
   ]);
@@ -48,7 +48,7 @@ export default async function HomePage() {
       <ProjectsCarousel projects={projects} />
       <Practices />
       <Testimonials items={testimonials} />
-      <LeaderSpotlight leader={leaders[0]} />
+      <GlobalOffices offices={offices} />
       <InsightsPreview articles={insights} />
       <EngageCta />
     </>

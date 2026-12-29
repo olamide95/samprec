@@ -6,7 +6,7 @@ import { usePathname } from "next/navigation";
 import { AnimatePresence, motion } from "framer-motion";
 import { ChevronDown, Menu, X } from "lucide-react";
 import { useEffect, useState } from "react";
-import { navigation } from "@/data/samprecData";
+import { navigation, pillarSections } from "@/data/samprecData";
 import { MagneticButton } from "@/components/ui/MagneticButton";
 import { Figure } from "@/components/ui/Figure";
 import { Label } from "@/components/ui/kit";
@@ -64,7 +64,14 @@ export function Header() {
 
   return (
     <>
-    <header className="fixed inset-x-0 top-0 z-50" onMouseLeave={() => setOpen(null)}>
+    <header
+      className={cn(
+        "fixed inset-x-0 top-0 z-50 transition-[background] duration-500",
+        // Over the hero the header keeps a dark wash, so the white menu stays readable even before the photo loads.
+        clear && "bg-gradient-to-b from-ink/90 via-ink/60 to-ink/0",
+      )}
+      onMouseLeave={() => setOpen(null)}
+    >
       <div className={cn("transition-[margin] duration-500", clear ? "" : "")}>
         <UtilityBar clear={clear} />
       </div>
@@ -219,6 +226,27 @@ export function Header() {
             className="fixed inset-x-0 bottom-0 top-[114px] z-40 overflow-y-auto bg-ink lg:hidden"
           >
             <nav aria-label="Mobile" className="container-grid pb-16 pt-4">
+              {(() => {
+                const key = pathname.startsWith("/digitals") ? "digitals" : pathname.startsWith("/academy") ? "academy" : null;
+                if (!key) return null;
+                const p = pillarSections[key];
+                return (
+                  <div className="mb-4 rounded-[3px] border border-white/10 bg-white/[0.04] p-4">
+                    <Label tone="light">{p.brand}</Label>
+                    <ul className="mt-2 grid grid-cols-2 gap-x-4">
+                      {p.links.map((l) => {
+                        const on = l.href === p.links[0].href ? pathname === l.href : pathname.startsWith(l.href);
+                        return (
+                          <li key={l.href}>
+                            <Link href={l.href} className={cn("block py-2.5 text-[15px]", on ? "text-brass-bright" : "text-white/80")}>{l.label}</Link>
+                          </li>
+                        );
+                      })}
+                    </ul>
+                    <Link href={p.cta.href} className="mt-3 flex justify-center rounded-[3px] bg-brass px-4 py-2.5 text-[14px] text-white" style={{ fontWeight: 620 }}>{p.cta.label}</Link>
+                  </div>
+                );
+              })()}
               {navigation.map((g) => g.links.length === 0 ? (
                 <Link key={g.label} href={g.href} className="t-sub block border-b border-white/10 py-4 text-[22px] text-white">
                   {g.label}

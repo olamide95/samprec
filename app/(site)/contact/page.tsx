@@ -67,7 +67,7 @@ export default async function ContactPage() {
 
       <section id="proposal" className="bg-limestone py-20 md:py-28">
         <div className="container-grid">
-          <SectionHeading index="01" eyebrow="Proposal wizard" title="Request a proposal or consultation." intro="Five short steps. The estimator on the right sizes your engagement as you go." />
+          <SectionHeading index="01" eyebrow="Request a quotation" title="Tell us about your project." intro="Five quick details. A consultant reviews them and prepares a preliminary assessment and quotation — then presents it to you in a free consultation, or sends it by email." />
           <div className="mt-12">
             <InquiryWizard />
           </div>

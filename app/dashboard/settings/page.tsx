@@ -102,7 +102,7 @@ export default function SettingsPage() {
   const applyCorrections = async () => {
     if (!(await confirm({
       title: "Apply the website corrections?",
-      text: "Reorders the team (Ayodele Faleye, Dr Isaac Abiodun, Rahma, Michael, Obembe, Attai, Kola, Blessing), adds Dr Abiodun's photo, changes the first home slide to \u201cEvery dollar measured\u201d and puts the original images back on the first, software and Academy slides.",
+      text: "Reorders the team (Ayodele Faleye, Dr Isaac Abiodun, Rahma, Michael, Obembe, Attai, Kola, Blessing), puts in Ayodele Faleye's full biography, adds Rahma Altine Musa's profile and photo, adds Dr Abiodun's photo, changes the first home slide to \u201cEvery dollar measured\u201d and puts the original images back on the first, software and Academy slides.",
       confirmLabel: "Apply",
     }))) return;
     setApplyingFixes(true);
@@ -116,7 +116,19 @@ export default function SettingsPage() {
         const hit = order.find(([re]) => re.test(name));
         const data: Record<string, unknown> = { order: hit ? hit[1] : next++ };
         if (/abiodun/i.test(name)) data.photo = "/team/isaac-abiodun.jpg";
+        if (/faleye/i.test(name)) {
+          const ayo = seed.team.find((x) => x.id === "ayodele-faleye");
+          if (ayo) data.bio = ayo.bio;
+        }
+        if (/rahma/i.test(name)) {
+          const r = seed.team.find((x) => x.id === "rahma-altine-musa");
+          if (r) Object.assign(data, { name: r.name, title: r.title, bio: r.bio, credentials: r.credentials, photo: r.photo, published: true });
+        }
         ops.push({ collection: "team", id: String(m.id), data });
+      }
+      if (!teamRows.some((m) => /rahma/i.test(String(m.name ?? "")))) {
+        const r = seed.team.find((m) => m.id === "rahma-altine-musa");
+        if (r) ops.push({ collection: "team", id: String(r.id), data: r as unknown as Record<string, unknown> });
       }
       if (!teamRows.some((m) => /abiodun/i.test(String(m.name ?? "")))) {
         const abiodun = seed.team.find((m) => m.id === "isaac-abiodun");

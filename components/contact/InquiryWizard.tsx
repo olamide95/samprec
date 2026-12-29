@@ -1,107 +1,55 @@
 "use client";
 
 import { AnimatePresence, motion } from "framer-motion";
-import { ArrowLeft, Check, CheckCircle2, MessageCircle } from "lucide-react";
+import { CalendarCheck2, CheckCircle2, Mail, MessageCircle, X } from "lucide-react";
 import { useSearchParams } from "next/navigation";
-import { Suspense, useEffect, useMemo, useState } from "react";
-import { company, lifecycle, services } from "@/data/samprecData";
+import { Suspense, useEffect, useState } from "react";
+import { company, services } from "@/data/samprecData";
 import { MagneticButton } from "@/components/ui/MagneticButton";
-import { buildMailto, cn, submitForm } from "@/lib/utils";
+import { buildMailto, cn } from "@/lib/utils";
+import { saveSubmission, withTimeout } from "@/lib/submit";
 
-/* -------------------------------------------------------------- Options -- */
-
-const sectors = ["Hospitality", "Oil & Gas", "Commercial / Office", "Healthcare", "Residential", "Education", "Public Infrastructure", "Industrial", "Other"] as const;
-const clientKinds = ["Private developer", "Government / MDA", "Agency", "Financial institution", "Private builder", "Donor agency"] as const;
-const scales = [
-  { id: "s", label: "Small", hint: "Single building, under 2,000 m²", weight: 1 },
-  { id: "m", label: "Medium", hint: "2,000 – 10,000 m² or a few buildings", weight: 2 },
-  { id: "l", label: "Large", hint: "10,000 – 30,000 m² or multi-storey complex", weight: 3 },
-  { id: "xl", label: "Major / Programme", hint: "Above 30,000 m², estate or infrastructure", weight: 4 },
-] as const;
-const timelines = ["Immediately", "Within 3 months", "3 – 6 months", "6 months +", "Exploring options"] as const;
-const extraServices = [
-  { id: "digitals", short: "Samprec Digitals (ERP, BIM, e-procurement)" },
-  { id: "academy", short: "Training via Samprec Academy" },
-] as const;
-
-type Scale = (typeof scales)[number]["id"];
+/* A short qualifying form: who you are, where and when the project is, and the
+ * project in your own words. The quotation itself follows a consultant review. */
 
 interface FormState {
-  sector: string;
-  clientKind: string;
-  services: string[];
-  stage: number;
-  scale: Scale | "";
-  location: string;
-  timeline: string;
-  description: string;
   name: string;
-  organisation: string;
   email: string;
-  phone: string;
+  location: string;
+  projectStart: string;
+  description: string;
+  service: string;
 }
 
-const initial: FormState = {
-  sector: "",
-  clientKind: "",
-  services: [],
-  stage: 0,
-  scale: "",
-  location: "Abuja",
-  timeline: "",
-  description: "",
-  name: "",
-  organisation: "",
-  email: "",
-  phone: "",
-};
+const initial: FormState = { name: "", email: "", location: "", projectStart: "", description: "", service: "" };
 
-const steps = ["Project", "Services", "Scope", "Contact", "Review"] as const;
+const input =
+  "w-full rounded-[3px] bg-white px-4 py-3.5 text-[15px] ring-1 ring-rule placeholder:text-graphite-light/70 focus:outline-none focus:ring-2 focus:ring-brass";
 
-/* ------------------------------------------------------------ Estimator -- */
+type Preference = "consultation" | "email";
 
-function estimate(f: FormState) {
-  const scaleW = scales.find((s) => s.id === f.scale)?.weight ?? 0;
-  const consultancy = f.services.filter((s) => services.some((x) => x.id === s));
-  const stagesCovered = Array.from(new Set(consultancy.flatMap((id) => services.find((s) => s.id === id)?.lifecycleStages ?? []).filter((i) => i >= f.stage))).sort();
-  const complexSector = ["Healthcare", "Public Infrastructure", "Industrial", "Hospitality", "Oil & Gas"].includes(f.sector) ? 1 : 0;
-  const score = scaleW * 2 + consultancy.length + complexSector + (stagesCovered.length >= 4 ? 1 : 0);
-  const band = score >= 10 ? "High" : score >= 6 ? "Moderate" : score > 0 ? "Standard" : "—";
-  const team =
-    band === "High"
-      ? "Dedicated project lead with discipline specialists and site presence"
-      : band === "Moderate"
-        ? "Project lead supported by cost and M&E specialists"
-        : band === "Standard"
-          ? "Consultant-led engagement with specialist input as required"
-          : "Complete the scope to see a recommendation";
-  return { band, score, team, stagesCovered };
+async function notify(payload: Record<string, unknown>) {
+  try {
+    const res = await fetch("/api/inquiry", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload), signal: AbortSignal.timeout(12000) });
+    return res.ok && ((await res.json()) as { delivered?: boolean }).delivered === true;
+  } catch {
+    return false;
+  }
 }
 
-/* ---------------------------------------------------------- Component --- */
-
-const input = "w-full rounded-[3px] bg-white px-4 py-3 text-sm ring-1 ring-rule focus:outline-none focus:ring-2 focus:ring-brass";
-
-function Choice({ active, onClick, children, sub }: { active: boolean; onClick: () => void; children: React.ReactNode; sub?: string }) {
-  return (
-    <button
-      type="button"
-      onClick={onClick}
-      aria-pressed={active}
-      className={cn(
-        "relative flex w-full items-start gap-3 rounded-[3px] p-4 text-left ring-1 transition-all",
-        active ? "bg-ink text-white ring-ink" : "bg-white ring-rule hover:ring-ink/40",
-      )}
-    >
-      <span className={cn("mt-0.5 flex size-5 shrink-0 items-center justify-center rounded-full border", active ? "border-brass bg-brass" : "border-rule")}>
-        {active && <Check className="size-3 text-ink" />}
-      </span>
-      <span>
-        <span className="block text-sm font-semibold">{children}</span>
-        {sub && <span className={cn("mt-0.5 block text-xs", active ? "text-white/60" : "text-graphite-light")}>{sub}</span>}
-      </span>
-    </button>
-  );
+/** Records the visitor's choice on their enquiry (allowed once by the security rules). */
+async function savePreference(id: string, preference: Preference) {
+  try {
+    const [{ doc, updateDoc, serverTimestamp }, { db }] = await Promise.all([import("firebase/firestore"), import("@/lib/firebase/client")]);
+    return await withTimeout(
+      updateDoc(doc(db(), "enquiries", id), { quotePreference: preference, quotePreferenceAt: serverTimestamp() }).then(() => true),
+      12000,
+      false,
+    );
+  } catch (e) {
+    console.warn("Preference not saved", e);
+    return false;
+  }
 }
 
 function ServicePrefill({ onService }: { onService: (id: string) => void }) {
@@ -114,301 +62,207 @@ function ServicePrefill({ onService }: { onService: (id: string) => void }) {
 }
 
 export function InquiryWizard() {
-  const [step, setStep] = useState(0);
   const [f, setF] = useState<FormState>(initial);
   const [error, setError] = useState<string | null>(null);
   const [status, setStatus] = useState<"idle" | "sending" | "sent" | "mailto">("idle");
+  const [docId, setDocId] = useState<string | null>(null);
+  const [pref, setPref] = useState<Preference | null>(null);
+  const [prefSaving, setPrefSaving] = useState(false);
 
   const set = <K extends keyof FormState>(k: K, v: FormState[K]) => setF((s) => ({ ...s, [k]: v }));
-  const toggleService = (id: string) => set("services", f.services.includes(id) ? f.services.filter((s) => s !== id) : [...f.services, id]);
+  const serviceTitle = services.find((s) => s.id === f.service)?.title;
+  const today = new Date().toISOString().slice(0, 10);
 
-  const est = useMemo(() => estimate(f), [f]);
-  const serviceLabel = (id: string) => services.find((s) => s.id === id)?.title ?? extraServices.find((s) => s.id === id)?.short ?? id;
+  const summary = (preference?: Preference) =>
+    [
+      "QUOTATION REQUEST — samprecconsultants.com",
+      "",
+      `Name: ${f.name}`,
+      `Email: ${f.email}`,
+      `Project location: ${f.location}`,
+      `Expected project start date: ${f.projectStart ? new Date(`${f.projectStart}T00:00:00`).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" }) : "-"}`,
+      serviceTitle ? `Regarding: ${serviceTitle}` : "",
+      "",
+      "About the project:",
+      f.description,
+      preference ? `\nPreferred next step: ${preference === "consultation" ? "Complimentary consultation with a consultant" : "Quotation sent by email"}` : "",
+    ].filter((l) => l !== "").join("\n");
 
-  const validate = (i: number): string | null => {
-    if (i === 0 && (!f.sector || !f.clientKind)) return "Select a sector and client type.";
-    if (i === 1 && f.services.length === 0) return "Select at least one service.";
-    if (i === 2 && (!f.scale || !f.timeline)) return "Select the project scale and timeline.";
-    if (i === 3) {
-      if (!f.name.trim()) return "Enter your name.";
-      if (!/^\S+@\S+\.\S+$/.test(f.email)) return "Enter a valid email address.";
-      if (f.phone.replace(/\D/g, "").length < 7) return "Enter a valid phone number.";
-    }
+  const validate = (): string | null => {
+    if (!f.name.trim()) return "Please enter your full name.";
+    if (!/^\S+@\S+\.\S+$/.test(f.email.trim())) return "Please enter a valid email address.";
+    if (!f.location.trim()) return "Please tell us where the project is.";
+    if (!f.projectStart) return "Please choose the expected project start date.";
+    if (f.description.trim().length < 15) return "Please tell us a little about your project (a sentence or two).";
     return null;
   };
 
-  const next = () => {
-    const e = validate(step);
-    setError(e);
-    if (!e) setStep((s) => Math.min(steps.length - 1, s + 1));
-  };
-  const back = () => {
-    setError(null);
-    setStep((s) => Math.max(0, s - 1));
-  };
-
-  const summary = () =>
-    [
-      "PROJECT BRIEF — samprecconsultants.com",
-      "",
-      `Sector: ${f.sector}`,
-      `Client type: ${f.clientKind}`,
-      `Services: ${f.services.map(serviceLabel).join("; ")}`,
-      `Current stage: ${lifecycle[f.stage].index} ${lifecycle[f.stage].title}`,
-      `Scale: ${scales.find((s) => s.id === f.scale)?.label ?? "-"}`,
-      `Location: ${f.location}`,
-      `Timeline: ${f.timeline}`,
-      `Indicative complexity: ${est.band}`,
-      "",
-      "Description:",
-      f.description || "-",
-      "",
-      `Name: ${f.name}`,
-      `Organisation: ${f.organisation || "-"}`,
-      `Email: ${f.email}`,
-      `Phone: ${f.phone}`,
-    ].join("\n");
-
-  const submit = async () => {
-    for (let i = 0; i < 4; i++) {
-      const e = validate(i);
-      if (e) {
-        setStep(i);
-        setError(e);
-        return;
-      }
-    }
+  const submit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const v = validate();
+    setError(v);
+    if (v) return;
     setStatus("sending");
-    const delivered = await submitForm({ type: "proposal-request", ...f, stage: lifecycle[f.stage].title, complexity: est.band });
-    if (delivered) {
+    const payload = {
+      type: "proposal-request",
+      name: f.name.trim(),
+      email: f.email.trim(),
+      location: f.location.trim(),
+      projectStart: f.projectStart,
+      message: f.description.trim(),
+      service: serviceTitle ?? "",
+      projectType: serviceTitle ?? "Quotation request",
+    };
+    const [id, forwarded] = await Promise.all([saveSubmission(payload), notify(payload)]);
+    if (id || forwarded) {
+      setDocId(id);
       setStatus("sent");
       return;
     }
-    window.location.href = buildMailto(company.primaryEmail, `Proposal request — ${f.sector} (${f.organisation || f.name})`, summary());
+    window.location.href = buildMailto(company.primaryEmail, `Quotation request — ${f.name}`, summary());
     setStatus("mailto");
   };
 
+  const choose = async (p: Preference) => {
+    setPref(p);
+    setPrefSaving(true);
+    const saved = docId ? await savePreference(docId, p) : false;
+    await notify({ type: "quote-preference", name: f.name, email: f.email, preference: p, enquiryId: docId ?? "", message: summary(p) });
+    if (!saved && !docId) {
+      // Firestore unreachable: hand the visitor a ready email so the choice still reaches us.
+      window.location.href = buildMailto(company.primaryEmail, `Quotation preference — ${f.name}`, summary(p));
+    }
+    setPrefSaving(false);
+  };
+
+  const reset = () => {
+    setF(initial);
+    setStatus("idle");
+    setDocId(null);
+    setPref(null);
+  };
+
+  /* --------------------------------------------------------- after submit -- */
   if (status === "sent" || status === "mailto") {
     return (
-      <div className="rounded-[3px] border border-rule bg-white p-10 text-center md:p-16">
-        <CheckCircle2 className="mx-auto size-14 text-brass" />
-        <h3 className="font-display mt-6 text-3xl font-semibold tracking-tight">{status === "sent" ? "Brief received." : "Your brief is ready to send."}</h3>
-        <p className="mx-auto mt-4 max-w-md text-graphite">
+      <div className="mx-auto max-w-3xl rounded-[3px] border border-rule bg-white p-8 md:p-14">
+        <CheckCircle2 className="size-12 text-brass" />
+        <h3 className="font-display mt-6 text-[30px] font-semibold leading-tight tracking-tight">
+          {status === "sent" ? "Thank you for your enquiry." : "Your enquiry is ready to send."}
+        </h3>
+        <p className="mt-4 max-w-2xl text-[16px] leading-relaxed text-graphite">
           {status === "sent"
-            ? "A Samprec consultant will review your brief and respond within one working day (Mon – Sat)."
-            : "We've opened your email app with the full brief. Press send — or reach us on WhatsApp for a faster response."}
+            ? "Our consulting team will review your project details and prepare a preliminary assessment and quotation."
+            : "We've opened your email app with your project details — press send and our consulting team will review them and prepare a preliminary assessment and quotation."}
         </p>
-        <div className="mt-8 flex flex-wrap justify-center gap-3">
-          <MagneticButton href={`https://wa.me/${company.whatsapp}?text=${encodeURIComponent(summary())}`} external variant="ink">WhatsApp the brief</MagneticButton>
-          <MagneticButton onClick={() => { setF(initial); setStep(0); setStatus("idle"); }} variant="outline" icon={false}>Start a new brief</MagneticButton>
+
+        <AnimatePresence mode="wait">
+          {!pref ? (
+            <motion.div key="ask" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -8 }} className="mt-10 border-t border-rule pt-8">
+              <p className="t-label text-brass">The next step</p>
+              <p className="font-display mt-3 text-[22px] font-semibold tracking-tight">How would you prefer to receive your preliminary quotation?</p>
+              <div className="mt-6 grid gap-4 sm:grid-cols-2">
+                {([
+                  ["consultation", CalendarCheck2, "Have a consultant present it to me", "In a complimentary consultation — call, video or at our office."],
+                  ["email", Mail, "Send it directly to my email", `We'll email it to ${f.email || "you"}.`],
+                ] as const).map(([id, Icon, title, sub]) => (
+                  <button key={id} type="button" onClick={() => choose(id)} disabled={prefSaving}
+                    className="group flex h-full flex-col items-start gap-3 rounded-[3px] p-6 text-left ring-1 ring-rule transition-all hover:-translate-y-0.5 hover:bg-ink hover:text-white hover:ring-ink">
+                    <span className="flex size-11 items-center justify-center rounded-full bg-brass-pale text-brass transition-colors group-hover:bg-brass group-hover:text-white">
+                      <Icon className="size-5" />
+                    </span>
+                    <span className="text-[16px] font-semibold leading-snug">{title}</span>
+                    <span className="text-[14px] leading-snug text-graphite group-hover:text-white/70">{sub}</span>
+                  </button>
+                ))}
+              </div>
+            </motion.div>
+          ) : (
+            <motion.div key="done" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} className="mt-10 rounded-[3px] bg-limestone p-6">
+              <p className="font-semibold">
+                {pref === "consultation" ? "Great — a consultant will contact you to arrange your complimentary consultation." : "Noted — your preliminary quotation will be sent to your email."}
+              </p>
+              <p className="mt-2 text-[14.5px] text-graphite">We usually respond within one working day (Mon – Sat).</p>
+            </motion.div>
+          )}
+        </AnimatePresence>
+
+        <div className="mt-10 flex flex-wrap gap-3">
+          <MagneticButton href={`https://wa.me/${company.whatsapp}?text=${encodeURIComponent(summary(pref ?? undefined))}`} external variant="ink">
+            Chat with a consultant on WhatsApp
+          </MagneticButton>
+          <MagneticButton onClick={reset} variant="outline" icon={false}>Send another enquiry</MagneticButton>
         </div>
       </div>
     );
   }
 
+  /* -------------------------------------------------------------- the form -- */
   return (
     <div className="grid gap-6 lg:grid-cols-12">
       <Suspense fallback={null}>
-        <ServicePrefill onService={(id) => setF((s) => (s.services.includes(id) ? s : { ...s, services: [...s.services, id] }))} />
+        <ServicePrefill onService={(id) => setF((s) => ({ ...s, service: id }))} />
       </Suspense>
 
-      <div className="rounded-[3px] border border-rule bg-white lg:col-span-8">
-        <ol className="flex border-b border-rule" aria-label="Progress">
-          {steps.map((label, i) => (
-            <li key={label} className="flex-1">
-              <button
-                type="button"
-                onClick={() => i < step && setStep(i)}
-                disabled={i > step}
-                aria-current={i === step ? "step" : undefined}
-                className={cn("relative w-full px-2 py-4 text-left md:px-5", i <= step ? "text-ink" : "text-graphite-light")}
-              >
-                <span className="font-mono text-xs">{String(i + 1).padStart(2, "0")}</span>
-                <span className="ml-2 hidden text-sm font-semibold sm:inline">{label}</span>
-                <span className={cn("absolute inset-x-0 bottom-0 h-0.5 transition-colors", i <= step ? "bg-brass" : "bg-transparent")} />
-              </button>
-            </li>
-          ))}
-        </ol>
-
-        <div className="min-h-[440px] p-6 md:p-10">
-          <AnimatePresence mode="wait">
-            <motion.div key={step} initial={{ opacity: 0, x: 24 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -24 }} transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}>
-              {step === 0 && (
-                <div className="space-y-8">
-                  <fieldset>
-                    <legend className="font-display text-2xl font-semibold tracking-tight">What are you building?</legend>
-                    <div className="mt-5 grid gap-3 sm:grid-cols-2">
-                      {sectors.map((s) => (
-                        <Choice key={s} active={f.sector === s} onClick={() => set("sector", s)}>{s}</Choice>
-                      ))}
-                    </div>
-                  </fieldset>
-                  <fieldset>
-                    <legend className="t-label text-graphite-light">You are a…</legend>
-                    <div className="mt-3 flex flex-wrap gap-2">
-                      {clientKinds.map((c) => (
-                        <button key={c} type="button" onClick={() => set("clientKind", c)} aria-pressed={f.clientKind === c} className={cn("rounded-[2px] px-4 py-2 text-sm ring-1", f.clientKind === c ? "bg-brass font-semibold text-white ring-brass" : "bg-white ring-rule hover:ring-ink/40")}>
-                          {c}
-                        </button>
-                      ))}
-                    </div>
-                  </fieldset>
-                </div>
-              )}
-
-              {step === 1 && (
-                <fieldset>
-                  <legend className="font-display text-2xl font-semibold tracking-tight">Which services do you need?</legend>
-                  <p className="mt-2 text-sm text-graphite-light">Select all that apply.</p>
-                  <div className="mt-5 grid gap-3 sm:grid-cols-2">
-                    {services.map((s) => (
-                      <Choice key={s.id} active={f.services.includes(s.id)} onClick={() => toggleService(s.id)} sub={s.deliverables.slice(0, 2).join(" · ")}>
-                        {s.title}
-                      </Choice>
-                    ))}
-                    {extraServices.map((s) => (
-                      <Choice key={s.id} active={f.services.includes(s.id)} onClick={() => toggleService(s.id)}>{s.short}</Choice>
-                    ))}
-                  </div>
-                </fieldset>
-              )}
-
-              {step === 2 && (
-                <div className="space-y-8">
-                  <fieldset>
-                    <legend className="font-display text-2xl font-semibold tracking-tight">Where is the project today?</legend>
-                    <div className="mt-5 grid grid-cols-3 gap-2 md:grid-cols-6">
-                      {lifecycle.map((st, i) => (
-                        <button key={st.index} type="button" onClick={() => set("stage", i)} aria-pressed={f.stage === i} className={cn("rounded-[3px] p-3 text-left ring-1 transition-colors", f.stage === i ? "bg-ink text-white ring-ink" : "bg-white ring-rule hover:ring-ink/40")}>
-                          <span className={cn("block font-mono text-xs", f.stage === i ? "text-brass-bright" : "text-brass")}>{st.index}</span>
-                          <span className="mt-1 block text-xs font-semibold leading-tight">{st.title}</span>
-                        </button>
-                      ))}
-                    </div>
-                  </fieldset>
-                  <fieldset>
-                    <legend className="t-label text-graphite-light">Project scale</legend>
-                    <div className="mt-3 grid gap-3 sm:grid-cols-2">
-                      {scales.map((s) => (
-                        <Choice key={s.id} active={f.scale === s.id} onClick={() => set("scale", s.id)} sub={s.hint}>{s.label}</Choice>
-                      ))}
-                    </div>
-                  </fieldset>
-                  <div className="grid gap-4 sm:grid-cols-2">
-                    <label>
-                      <span className="t-label text-graphite-light">Location</span>
-                      <input value={f.location} onChange={(e) => set("location", e.target.value)} className={`${input} mt-2`} />
-                    </label>
-                    <label>
-                      <span className="t-label text-graphite-light">Timeline</span>
-                      <select value={f.timeline} onChange={(e) => set("timeline", e.target.value)} className={`${input} mt-2`}>
-                        <option value="">Select…</option>
-                        {timelines.map((t) => (
-                          <option key={t}>{t}</option>
-                        ))}
-                      </select>
-                    </label>
-                    <label className="sm:col-span-2">
-                      <span className="t-label text-graphite-light">Brief description</span>
-                      <textarea value={f.description} onChange={(e) => set("description", e.target.value)} rows={4} placeholder="Building type, floors, key constraints, funding position…" className={`${input} mt-2`} />
-                    </label>
-                  </div>
-                </div>
-              )}
-
-              {step === 3 && (
-                <fieldset>
-                  <legend className="font-display text-2xl font-semibold tracking-tight">Who should we contact?</legend>
-                  <div className="mt-6 grid gap-4 sm:grid-cols-2">
-                    <label className="sm:col-span-2">
-                      <span className="t-label text-graphite-light">Full name *</span>
-                      <input value={f.name} onChange={(e) => set("name", e.target.value)} autoComplete="name" className={`${input} mt-2`} />
-                    </label>
-                    <label className="sm:col-span-2">
-                      <span className="t-label text-graphite-light">Organisation</span>
-                      <input value={f.organisation} onChange={(e) => set("organisation", e.target.value)} autoComplete="organization" className={`${input} mt-2`} />
-                    </label>
-                    <label>
-                      <span className="t-label text-graphite-light">Email *</span>
-                      <input type="email" value={f.email} onChange={(e) => set("email", e.target.value)} autoComplete="email" className={`${input} mt-2`} />
-                    </label>
-                    <label>
-                      <span className="t-label text-graphite-light">Phone *</span>
-                      <input type="tel" value={f.phone} onChange={(e) => set("phone", e.target.value)} autoComplete="tel" className={`${input} mt-2`} />
-                    </label>
-                  </div>
-                </fieldset>
-              )}
-
-              {step === 4 && (
-                <div>
-                  <h3 className="font-display text-2xl font-semibold tracking-tight">Review your brief</h3>
-                  <dl className="mt-6 divide-y divide-rule border-y border-rule">
-                    {[
-                      ["Sector", f.sector],
-                      ["Client", f.clientKind],
-                      ["Services", f.services.map(serviceLabel).join(", ")],
-                      ["Stage", `${lifecycle[f.stage].index} — ${lifecycle[f.stage].title}`],
-                      ["Scale", scales.find((s) => s.id === f.scale)?.label ?? ""],
-                      ["Location / timeline", `${f.location} · ${f.timeline}`],
-                      ["Contact", `${f.name}${f.organisation ? `, ${f.organisation}` : ""} · ${f.email} · ${f.phone}`],
-                    ].map(([k, v]) => (
-                      <div key={k} className="grid gap-1 py-3 sm:grid-cols-3">
-                        <dt className="t-label text-graphite-light">{k}</dt>
-                        <dd className="text-sm sm:col-span-2">{v}</dd>
-                      </div>
-                    ))}
-                  </dl>
-                  {f.description && <p className="mt-4 rounded-[3px] bg-limestone p-4 text-sm text-graphite">{f.description}</p>}
-                </div>
-              )}
-            </motion.div>
-          </AnimatePresence>
-
-          {error && <p role="alert" className="mt-6 text-sm font-medium text-red-600">{error}</p>}
+      <form onSubmit={submit} noValidate className="rounded-[3px] border border-rule bg-white p-6 md:p-10 lg:col-span-8">
+        {serviceTitle ? (
+          <p className="mb-6 inline-flex items-center gap-2 rounded-full bg-brass-pale py-1.5 pl-4 pr-2 text-[13.5px] text-brass">
+            Regarding: <span className="font-semibold">{serviceTitle}</span>
+            <button type="button" aria-label="Remove" onClick={() => set("service", "")} className="rounded-full p-1 hover:bg-white/60"><X className="size-3.5" /></button>
+          </p>
+        ) : null}
+        <div className="grid gap-5 sm:grid-cols-2">
+          <label>
+            <span className="t-label text-graphite-light">Full name *</span>
+            <input value={f.name} onChange={(e) => set("name", e.target.value)} autoComplete="name" className={`${input} mt-2`} />
+          </label>
+          <label>
+            <span className="t-label text-graphite-light">Email address *</span>
+            <input type="email" value={f.email} onChange={(e) => set("email", e.target.value)} autoComplete="email" className={`${input} mt-2`} />
+          </label>
+          <label>
+            <span className="t-label text-graphite-light">Project location *</span>
+            <input value={f.location} onChange={(e) => set("location", e.target.value)} placeholder="e.g. Maitama, Abuja" className={`${input} mt-2`} />
+          </label>
+          <label>
+            <span className="t-label text-graphite-light">Expected project start date *</span>
+            <input type="date" min={today} value={f.projectStart} onChange={(e) => set("projectStart", e.target.value)} className={`${input} mt-2`} />
+            <span className="mt-1.5 block text-[12.5px] text-graphite-light">When you expect work on the project to begin. An estimate is fine.</span>
+          </label>
+          <label className="sm:col-span-2">
+            <span className="t-label text-graphite-light">Tell us a little about your project *</span>
+            <textarea value={f.description} onChange={(e) => set("description", e.target.value)} rows={6}
+              placeholder="In your own words — what you are planning, its size, where it is today and what you need from us."
+              className={`${input} mt-2`} />
+          </label>
         </div>
-
-        <div className="flex items-center justify-between border-t border-rule p-6 md:px-10">
-          <button type="button" onClick={back} disabled={step === 0} className="inline-flex items-center gap-2 text-sm font-semibold text-graphite disabled:opacity-30">
-            <ArrowLeft className="size-4" /> Back
-          </button>
-          {step < steps.length - 1 ? (
-            <MagneticButton onClick={next} variant="ink">Continue</MagneticButton>
-          ) : (
-            <MagneticButton onClick={submit} disabled={status === "sending"}>{status === "sending" ? "Sending…" : "Submit brief"}</MagneticButton>
-          )}
+        {error && <p role="alert" className="mt-5 text-sm font-medium text-red-600">{error}</p>}
+        <div className="mt-8 flex flex-wrap items-center justify-between gap-4 border-t border-rule pt-6">
+          <p className="text-[13px] text-graphite-light">We reply within one working day. Your details are only used to respond to this enquiry.</p>
+          <MagneticButton type="submit" disabled={status === "sending"}>{status === "sending" ? "Sending…" : "Request a quotation"}</MagneticButton>
         </div>
-      </div>
+      </form>
 
       <aside className="lg:col-span-4">
         <div className="rounded-[3px] bg-ink p-8 text-white lg:sticky lg:top-32">
-          <p className="t-label text-brass-bright">Live scope estimator</p>
-          <p className="mt-6 text-sm text-white/50">Indicative complexity</p>
-          <p className="font-display mt-1 text-5xl font-semibold tracking-tight">{est.band}</p>
-          <div className="mt-4 flex gap-1" aria-hidden>
-            {Array.from({ length: 12 }).map((_, i) => (
-              <span key={i} className={cn("h-1.5 flex-1 rounded-full", i < Math.min(12, est.score) ? "bg-brass" : "bg-white/10")} />
+          <p className="t-label text-brass-bright">What happens next</p>
+          <ol className="mt-6 space-y-6">
+            {[
+              ["We review your project", "A consultant reads your details and checks the scope, location and timing."],
+              ["We prepare a preliminary quotation", "With an initial assessment of the services your project needs."],
+              ["We present it your way", "In a complimentary consultation, or straight to your email — you choose after sending."],
+            ].map(([t, d], i) => (
+              <li key={t} className="flex gap-4">
+                <span className="font-mono text-[13px] text-brass-bright">{String(i + 1).padStart(2, "0")}</span>
+                <span>
+                  <span className="block text-[15px] font-semibold">{t}</span>
+                  <span className="mt-1 block text-[13.5px] leading-snug text-white/60">{d}</span>
+                </span>
+              </li>
             ))}
-          </div>
-
-          <p className="t-label mt-8 text-white/40">Lifecycle coverage</p>
-          <div className="mt-3 grid grid-cols-6 gap-1">
-            {lifecycle.map((st, i) => (
-              <div key={st.index} title={st.title} className={cn("rounded py-2 text-center font-mono text-[10px]", est.stagesCovered.includes(i) ? "bg-brass text-white" : i < f.stage ? "bg-white/5 text-white/20" : "bg-white/10 text-white/50")}>
-                {st.index}
-              </div>
-            ))}
-          </div>
-
-          <p className="t-label mt-8 text-white/40">Recommended team</p>
-          <p className="mt-2 text-sm leading-relaxed text-white/80">{est.team}</p>
-
-          <p className="mt-8 border-t border-white/10 pt-6 text-xs leading-relaxed text-white/45">
-            The estimator sizes your engagement from the scope you describe. Fees are quoted after a consultant reviews your brief.
-          </p>
-          <a href={`https://wa.me/${company.whatsapp}`} target="_blank" rel="noopener noreferrer" className="mt-6 inline-flex items-center gap-2 text-sm font-semibold text-brass-bright hover:underline">
-            <MessageCircle className="size-4" /> Prefer to chat? WhatsApp us
+          </ol>
+          <a href={`https://wa.me/${company.whatsapp}`} target="_blank" rel="noopener noreferrer" className="mt-8 inline-flex items-center gap-2 border-t border-white/10 pt-6 text-sm font-semibold text-brass-bright hover:underline">
+            <MessageCircle className="size-4" /> Prefer to talk now? WhatsApp us
           </a>
         </div>
       </aside>

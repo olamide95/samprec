@@ -160,6 +160,17 @@ export const team: TeamMember[] = [
     published: true,
   },
   {
+    id: "rahma-altine-musa",
+    name: "Rahma Altine Musa",
+    title: "Cost Manager | Project Manager",
+    group: "Team",
+    credentials: ["PMP", "MBA", "PMI Member", "Probationer NIQS"],
+    photo: "/team/rahma-altine-musa.jpg",
+    bio: "Rahma Altine Musa is a Quantity Surveying and Project Management professional with eight years of practice experience. As Cost Manager and Project Manager, she combines cost management expertise with structured project delivery and sound business insight.\n\nShe holds a degree in Quantity Surveying from the Federal University of Technology, Minna (2018), and a Master of Business Administration (MBA) from the University of Abuja Business School. Rahma is a certified Project Management Professional (PMP), a member of the Project Management Institute (PMI) and a probationer member of the Nigerian Institute of Quantity Surveyors (NIQS).",
+    order: 3,
+    published: true,
+  },
+  {
     id: "obembe-olasumbo",
     name: "Obembe Olasumbo",
     title: "Project Manager",

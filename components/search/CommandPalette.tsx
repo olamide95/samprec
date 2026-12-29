@@ -98,10 +98,9 @@ export function CommandPalette() {
 
 export function SearchButton({ className }: { className?: string }) {
   return (
-    <button type="button" onClick={() => window.dispatchEvent(new Event("open-search"))} aria-label="Search site (Ctrl K)" className={cn("inline-flex items-center gap-2 rounded-[2px] px-3 py-2 text-sm text-graphite-light ring-1 ring-rule transition-colors hover:text-ink hover:ring-ink/40", className)}>
+    <button type="button" onClick={() => window.dispatchEvent(new Event("open-search"))} aria-label="Search site (Ctrl K)" className={cn("inline-flex h-10 items-center gap-2 rounded-[3px] px-3 text-sm text-white/75 ring-1 ring-white/20 transition-colors hover:text-white hover:ring-white/50", className)}>
       <Search className="size-4" />
       <span className="hidden xl:inline">Search</span>
-      <kbd className="hidden rounded bg-limestone px-1.5 font-mono text-[10px] xl:inline">⌘K</kbd>
     </button>
   );
 }

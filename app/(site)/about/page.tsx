@@ -8,11 +8,12 @@ import { Markdown } from "@/components/ui/Markdown";
 import { MagneticButton } from "@/components/ui/MagneticButton";
 import { LifecycleTimeline } from "@/components/about/LifecycleTimeline";
 import { TeamSection } from "@/components/about/TeamSection";
+import { GlobalOffices } from "@/components/home/GlobalOffices";
 import { Testimonials } from "@/components/home/Testimonials";
 import { affiliations } from "@/components/home/TrustStrip";
 import { clientTypes, company, differentiators } from "@/data/samprecData";
 import { pageMetadata } from "@/lib/seo";
-import { getClients, getTeam, getTestimonials } from "@/lib/content";
+import { getClients, getOffices, getTeam, getTestimonials } from "@/lib/content";
 
 export const revalidate = 60;
 
@@ -23,7 +24,7 @@ export const metadata: Metadata = pageMetadata({
 });
 
 export default async function AboutPage() {
-  const [team, clients, testimonials] = await Promise.all([getTeam(), getClients(), getTestimonials()]);
+  const [team, clients, testimonials, offices] = await Promise.all([getTeam(), getClients(), getTestimonials(), getOffices()]);
 
   return (
     <>
@@ -79,6 +80,7 @@ export default async function AboutPage() {
       </section>
 
       <TeamSection team={team} />
+      <GlobalOffices offices={offices} tone="light" />
 
       <section className="border-y border-rule bg-limestone py-20">
         <div className="container-grid">

@@ -32,7 +32,7 @@ export function DigitalBrief({ preselect, solutions }: { preselect?: string; sol
     await submit({
       payload: { type: "digitals-brief", solutions: sel.map(label).join(", "), ...d },
       subject: `Samprec Digitals brief — ${d.organisation || d.name}`,
-      lines: [`Solutions: ${sel.map(label).join(", ")}`, `Organisation: ${d.organisation || "-"} (${d.sector})`, `Users: ${d.users}`, `Timeline: ${d.timeline}`, `Want a live demo: ${d.demo ? "Yes" : "No"}`, "", `Name: ${d.name}`, `Email: ${d.email}`, `Phone: ${d.phone}`, "", d.description || ""],
+      lines: [`Solutions: ${sel.map(label).join(", ")}`, `Organisation: ${d.organisation || "-"} (${d.sector})`, `Users: ${d.users}`, `Preferred start: ${d.timeline}`, `Want a live demo: ${d.demo ? "Yes" : "No"}`, "", `Name: ${d.name}`, `Email: ${d.email}`, `Phone: ${d.phone}`, "", d.description || ""],
     });
   };
 
@@ -71,7 +71,7 @@ export function DigitalBrief({ preselect, solutions }: { preselect?: string; sol
       <Field dark label="Expected users">
         <select name="users" className={darkInputCls}><option>Under 20</option><option>20 – 100</option><option>100 – 500</option><option>500+</option></select>
       </Field>
-      <Field dark label="Timeline" className="sm:col-span-2">
+      <Field dark label="When do you want to start?" className="sm:col-span-2">
         <select name="timeline" className={darkInputCls}><option>As soon as possible</option><option>Within 3 months</option><option>3 – 6 months</option><option>Exploring options</option></select>
       </Field>
       <Field dark label="Describe the problem" className="sm:col-span-2"><textarea name="description" rows={4} placeholder="Current process, systems in use, what success looks like…" className={darkInputCls} /></Field>

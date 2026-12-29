@@ -416,3 +416,10 @@
     --gutter: 3.5rem;
   }
 }
+
+/* Global offices map */
+@keyframes dash { to { stroke-dashoffset: -22; } }
+@keyframes pin-pulse { 0% { transform: scale(0.4); opacity: 0.45; } 100% { transform: scale(1.6); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) {
+  .animate-\[dash_2\.4s_linear_infinite\], .animate-\[pin-pulse_2\.6s_ease-out_infinite\] { animation: none !important; }
+}
