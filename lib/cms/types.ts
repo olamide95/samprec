@@ -135,6 +135,7 @@ export interface SiteSettings {
   academyInstagram?: string;
   academyFacebook?: string;
   academyX?: string;
+  academyThreads?: string;
 }
 
 export type CmsCourse = Course & Publishable;

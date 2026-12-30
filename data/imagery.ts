@@ -115,9 +115,9 @@ export const imagery = {
   /* ------------------------------------------------------------- academy -- */
   academyHero: {
     // Home-page carousel image (restored). The Academy page shows real Samprec training photos.
-    local: "/images/academy-hero.jpg",
-    remote: unsplash("1524178232363-1fb2b075b655", 2000),
-    alt: "A training session in progress.",
+    local: "/photos/academy-training.jpg",
+    alt: "A Samprec Academy facilitator leading a training session.",
+    focal: "55% 45%",
   },
   academyClassroom: {
     local: "/photos/academy-classroom.jpg",

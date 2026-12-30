@@ -52,9 +52,10 @@ export function Footer({ settings }: { settings?: SiteSettings }) {
   ].filter(([, u]) => u) as [string, string][];
   const academy = [
     ["LinkedIn", pub(settings?.academyLinkedin) || company.socials.academyLinkedin],
-    ["Instagram", pub(settings?.academyInstagram)],
+    ["Instagram", pub(settings?.academyInstagram) || company.socials.academyInstagram],
     ["Facebook", pub(settings?.academyFacebook)],
-    ["X", pub(settings?.academyX)],
+    ["X", pub(settings?.academyX) || company.socials.academyX],
+    ["Threads", pub(settings?.academyThreads) || company.socials.academyThreads],
   ].filter(([, u]) => u) as [string, string][];
   const year = new Date().getFullYear();
 

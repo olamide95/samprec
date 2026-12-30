@@ -118,6 +118,9 @@ export const company = {
   socials: {
     linkedin: "https://www.linkedin.com/company/34670209/",
     academyLinkedin: "https://www.linkedin.com/company/101213325/",
+    academyInstagram: "https://www.instagram.com/samprecacademy",
+    academyX: "https://x.com/SamprecA",
+    academyThreads: "https://www.threads.com/@samprecacademy",
   },
   hours: "Monday – Saturday, 9:00 AM – 5:00 PM",
   subdomains: {
@@ -158,7 +161,7 @@ export const offices: Office[] = [
     country: "Mozambique",
     city: "Maputo",
     address: "Avenida Mao Tse Tung 418, 7.º andar 14, Sommerschield, Maputo, Mozambique",
-    phones: ["+258 59 480 278", "+258 87 458 1857"],
+    phones: ["+258 85 948 0278", "+258 86 916 9563"],
     email: "info@samprecconsultants.com",
     hours: "",
     mapQuery: "Avenida Mao Tse Tung 418, Maputo",
@@ -175,7 +178,7 @@ export const leader: Leader = {
     { code: "LEED Green Associate", label: "LEED Green Associate (USGBC)" },
   ],
   bio: [
-    "QS Faleye is a Chartered Quantity Surveyor with the Royal Institution of Chartered Surveyors, UK, Corporate Member of the Nigerian Institute of Quantity Surveyors, a certified Project Management Professional with Project Management Institute, and LEED Green Associate with US Green Building Council. He is presently the Managing Partner of Samprec Consultants Ltd, a Project Management firm based in Abuja and Lagos, Nigeria.",
+    "QS Faleye is a Chartered Quantity Surveyor with the Royal Institution of Chartered Surveyors, UK, Fellow of the Nigerian Institute of Quantity Surveyors, a certified Project Management Professional with Project Management Institute, and LEED Green Associate with US Green Building Council. He is presently the Managing Partner of Samprec Consultants Ltd, a Project Management firm based in Abuja and Lagos, Nigeria.",
     "He currently serves as Senior Quantity Surveyor Retainer, with the United Nations Organization for Project Services (UNOPS) in Ghana Multi-Country Office. He became the first Young QS in Africa to receive African Association of Quantity Surveyors (AAQS) Africa’s Young QS Achiever Award in October 2020. As a result of his love for the profession, he presently serves as the Assistant Secretary for International Cost Engineering Council (ICEC) Region 3 (Africa), and member of the RICS Global Professional Group panel for construction.",
     "QS Faleye obtained his first degree in Quantity Surveying from Obafemi Awolowo University, Ile-Ife, Nigeria in 2012 and graduated with a Second Class Honour, Upper Division. He has his Master’s Degree in Project Management at Ahmadu Bello University in 2021.",
     "He is a past Chairman of the Young Quantity Surveyors Forum in Nigeria and has provided strategic support to professional organizations in Zambia, Ghana, Kenya, Tanzania and Mozambique on how to build young professionals fora. He has equally served in various committees, facilitated learning and development programmes, and volunteered as a Resource Person, both at the local Chapters and National levels.",

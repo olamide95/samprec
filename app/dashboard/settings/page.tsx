@@ -102,7 +102,7 @@ export default function SettingsPage() {
   const applyCorrections = async () => {
     if (!(await confirm({
       title: "Apply the website corrections?",
-      text: "Reorders the team (Ayodele Faleye, Dr Isaac Abiodun, Rahma, Michael, Obembe, Attai, Kola, Blessing), puts in Ayodele Faleye's full biography, adds Rahma Altine Musa's profile and photo, adds Dr Abiodun's photo, changes the first home slide to \u201cEvery dollar measured\u201d and puts the original images back on the first, software and Academy slides.",
+      text: "Reorders the team (Ayodele Faleye, Dr Isaac Abiodun, Rahma, Michael, Obembe, Attai, Kola, Blessing), puts in Ayodele Faleye's full biography (Fellow, NIQS), updates the Maputo phone numbers, adds Rahma Altine Musa's profile and photo, adds Dr Abiodun's photo, changes the first home slide to \u201cEvery dollar measured\u201d and puts the original images back on the first, software and Academy slides.",
       confirmLabel: "Apply",
     }))) return;
     setApplyingFixes(true);
@@ -142,7 +142,17 @@ export default function SettingsPage() {
         if (slideKeys[id]) Object.assign(data, { imageKey: slideKeys[id], image: "", video: "" });
         if (Object.keys(data).length) ops.push({ collection: "slides", id, data });
       }
+      // Maputo phone numbers (saved office contacts override the built-in ones).
+      const maputo = baseOffices.find((o) => o.id === "southern-africa");
+      if (maputo) {
+        const saved = (data?.offices as OfficeContact[] | undefined) ?? [];
+        const others = saved.filter((o) => o.id !== maputo.id);
+        const mine = saved.find((o) => o.id === maputo.id);
+        ops.push({ collection: "settings", id: "site", data: { offices: [...others, { ...(mine ?? { id: maputo.id, email: maputo.email }), phones: [...maputo.phones] }] } });
+        setOfficeContacts((list) => list.map((o) => (o.id === maputo.id ? { ...o, phones: [...maputo.phones] } : o)));
+      }
       await batchWrite(ops);
+      revalidateSite("settings");
       revalidateSite("team");
       revalidateSite("slides");
       logActivity("applied", "website corrections", `${ops.length} updates`);
@@ -401,9 +411,10 @@ export default function SettingsPage() {
             {text("facebook", "Facebook — consultants")}
             {text("x", "X (Twitter) — consultants")}
             {text("academyLinkedin", "LinkedIn — Academy", "https://www.linkedin.com/company/101213325/")}
-            {text("academyInstagram", "Instagram — Academy")}
+            {text("academyInstagram", "Instagram — Academy", "https://www.instagram.com/samprecacademy")}
             {text("academyFacebook", "Facebook — Academy")}
-            {text("academyX", "X (Twitter) — Academy")}
+            {text("academyX", "X (Twitter) — Academy", "https://x.com/SamprecA")}
+            {text("academyThreads", "Threads — Academy", "https://www.threads.com/@samprecacademy")}
           </div>
         </Card>
 
