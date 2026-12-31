@@ -1,18 +1,21 @@
 import type { MetadataRoute } from "next";
-import { company } from "@/data/samprecData";
+import { publicUrl } from "@/lib/domains";
 import { getCourses, getInsights, getJobs, getProjects, getSolutions } from "@/lib/content";
 
 export const revalidate = 3600;
 
+const site = process.env.NEXT_PUBLIC_SITE_URL ?? "https://samprecconsultants.com";
+/** Each page at its live address (sub-sites on their own subdomains). */
+const abs = (p: string) => { const u = publicUrl(p); return u.startsWith("http") ? u : `${site}${p}`; };
+
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const base = company.siteUrl;
   const [projects, courses, solutions, insights, jobs] = await Promise.all([getProjects(), getCourses(), getSolutions(), getInsights(), getJobs()]);
   const pages = [
     "", "/about", "/services", "/projects", "/insights", "/contact", "/careers", "/team",
     "/digitals", "/digitals/solutions", "/digitals/demos", "/digitals/assessment", "/digitals/start",
     "/academy", "/academy/courses", "/academy/schedule", "/academy/corporate", "/academy/enrol",
-  ].map((p) => ({ url: `${base}${p}`, changeFrequency: "monthly" as const, priority: p === "" ? 1 : 0.8 }));
-  const detail = (path: string) => ({ url: `${base}${path}`, changeFrequency: "yearly" as const, priority: 0.6 });
+  ].map((p) => ({ url: abs(p), changeFrequency: "monthly" as const, priority: p === "" ? 1 : 0.8 }));
+  const detail = (path: string) => ({ url: abs(path), changeFrequency: "yearly" as const, priority: 0.6 });
   return [
     ...pages,
     ...projects.map((p) => detail(`/projects/${p.slug}`)),

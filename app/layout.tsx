@@ -4,6 +4,7 @@ import "@fontsource-variable/newsreader/opsz.css";
 import "@fontsource-variable/newsreader/opsz-italic.css";
 import "./globals.css";
 import { Analytics } from "@/components/system/Analytics";
+import { CrossSiteLinks } from "@/components/layout/CrossSiteLinks";
 import { company, offices } from "@/data/samprecData";
 
 export const metadata: Metadata = {
@@ -55,6 +56,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <body>
         {children}
         <Analytics />
+        <CrossSiteLinks />
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
       </body>
     </html>

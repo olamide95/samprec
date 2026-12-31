@@ -2,6 +2,7 @@
 
 import { AnimatePresence, motion } from "framer-motion";
 import { Search, X } from "lucide-react";
+import { useLinkFor } from "@/lib/useSitePath";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useMemo } from "react";
 import { courseCategories, type CourseCategory, type Level } from "@/data/samprecData";
@@ -13,6 +14,7 @@ const levels: Level[] = ["Foundation", "Intermediate", "Advanced"];
 
 export function CourseCatalog() {
   const { courses } = useAcademy();
+  const linkFor = useLinkFor();
   const router = useRouter();
   const params = useSearchParams();
   const q = params.get("q") ?? "";
@@ -23,7 +25,7 @@ export function CourseCatalog() {
     const next = new URLSearchParams(params.toString());
     if (value) next.set(key, value);
     else next.delete(key);
-    router.replace(`/academy/courses${next.toString() ? `?${next}` : ""}`, { scroll: false });
+    router.replace(`${linkFor("/academy/courses")}${next.toString() ? `?${next}` : ""}`, { scroll: false });
   };
 
   const list = useMemo(() => {
@@ -77,7 +79,7 @@ export function CourseCatalog() {
             </div>
           </fieldset>
           {active && (
-            <button type="button" onClick={() => router.replace("/academy/courses", { scroll: false })} className="inline-flex items-center gap-1.5 text-sm font-semibold text-brass">
+            <button type="button" onClick={() => router.replace(linkFor("/academy/courses"), { scroll: false })} className="inline-flex items-center gap-1.5 text-sm font-semibold text-brass">
               <X className="size-4" /> Clear filters
             </button>
           )}

@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { useSitePath } from "@/lib/useSitePath";
 import { AnimatePresence, motion } from "framer-motion";
 import { ChevronDown, Menu, X } from "lucide-react";
 import { useEffect, useState } from "react";
@@ -27,7 +27,7 @@ const menuImage: Record<string, ImageKey> = {
 };
 
 export function Header() {
-  const pathname = usePathname();
+  const pathname = useSitePath();
   const [open, setOpen] = useState<string | null>(null);
   const [mobile, setMobile] = useState(false);
 

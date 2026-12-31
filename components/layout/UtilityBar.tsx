@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { useSitePath } from "@/lib/useSitePath";
 import { company, pillars, telHref, type Pillar } from "@/data/samprecData";
 import { cn } from "@/lib/utils";
 
@@ -16,7 +16,7 @@ export function activePillar(pathname: string): Pillar {
  * one marked with a brass rule beneath rather than a pill.
  */
 export function UtilityBar({ clear = false }: { clear?: boolean }) {
-  const pathname = usePathname();
+  const pathname = useSitePath();
   const active = activePillar(pathname);
 
   return (

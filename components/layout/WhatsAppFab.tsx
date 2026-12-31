@@ -1,13 +1,13 @@
 "use client";
 
 import { MessageCircle } from "lucide-react";
-import { usePathname } from "next/navigation";
+import { useSitePath } from "@/lib/useSitePath";
 import { useEffect, useState } from "react";
 import { cn } from "@/lib/utils";
 import { company } from "@/data/samprecData";
 
 export function WhatsAppFab() {
-  const pathname = usePathname();
+  const pathname = useSitePath();
   const context = pathname.startsWith("/academy") ? "Samprec Academy" : pathname.startsWith("/digitals") ? "Samprec Digitals" : "Samprec Consultants";
   const text = encodeURIComponent(`Hello ${context}, I'd like to make an enquiry.`);
   // Stays out of the way of the home hero's controls until the visitor scrolls.

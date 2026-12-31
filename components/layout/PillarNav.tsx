@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { useSitePath } from "@/lib/useSitePath";
 import { useEffect, useState } from "react";
 import { ChevronDown } from "lucide-react";
 import { cn } from "@/lib/utils";
@@ -18,7 +18,7 @@ interface Props {
  * band, with the active section marked by a brass rule rather than a pill.
  */
 export function PillarNav({ theme, brand, links, cta }: Props) {
-  const pathname = usePathname();
+  const pathname = useSitePath();
   const dark = theme === "digitals";
   const [open, setOpen] = useState(false);
   useEffect(() => setOpen(false), [pathname]);

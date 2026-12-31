@@ -3,6 +3,7 @@
 import { AnimatePresence, motion } from "framer-motion";
 import { CornerDownLeft, Search } from "lucide-react";
 import { useRouter } from "next/navigation";
+import { useLinkFor } from "@/lib/useSitePath";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { search, searchIndex } from "@/lib/searchIndex";
 import { cn } from "@/lib/utils";
@@ -10,6 +11,7 @@ import { cn } from "@/lib/utils";
 const quick = searchIndex.filter((i) => ["/contact#proposal", "/academy#finder", "/digitals/demos", "/digitals/assessment", "/academy/enrol"].includes(i.href));
 
 export function CommandPalette() {
+  const linkFor = useLinkFor();
   const router = useRouter();
   const [open, setOpen] = useState(false);
   const [q, setQ] = useState("");
@@ -47,7 +49,9 @@ export function CommandPalette() {
 
   const go = (href: string) => {
     setOpen(false);
-    router.push(href);
+    const to = linkFor(href);
+    if (/^https?:/.test(to)) window.location.assign(to);
+    else router.push(to);
   };
 
   const onInputKey = (e: React.KeyboardEvent) => {
