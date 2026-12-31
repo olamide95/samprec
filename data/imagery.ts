@@ -63,9 +63,9 @@ export const imagery = {
     alt: "A Samprec working session with client teams.",
   },
   team: {
-    local: "/photos/team.jpg",
-    alt: "A Samprec facilitator opening a public procurement training course.",
-    focal: "45% 40%",
+    local: "/photos/team-banner.jpg",
+    alt: "An architectural cost-plan drawing of a mixed-use building.",
+    focal: "62% 50%",
   },
   office: {
     local: "/photos/office.jpg",
