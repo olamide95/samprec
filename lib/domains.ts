@@ -3,12 +3,15 @@
 //   samprecconsultants.com          → Advisory (everything else)
 //   academy.samprecconsultants.com  → /academy/*
 //   digital.samprecconsultants.com  → /digitals/*
-// Turned on by NEXT_PUBLIC_ROOT_DOMAIN. Without it (localhost, *.vercel.app
+// Works out of the box for samprecconsultants.com (override with
+// NEXT_PUBLIC_ROOT_DOMAIN). On any other host (localhost, *.vercel.app
 // previews) the site keeps working on plain paths like /academy.
 // Safe for middleware (edge), server and client.
 // ============================================================================
 
-export const ROOT_DOMAIN = (process.env.NEXT_PUBLIC_ROOT_DOMAIN ?? "").trim().toLowerCase();
+export const ROOT_DOMAIN = (process.env.NEXT_PUBLIC_ROOT_DOMAIN || "samprecconsultants.com").trim().toLowerCase().replace(/^www\./, "");
+/** Where Advisory lives. Vercel serves the site on www, so links go straight there. */
+export const MAIN_HOST = (process.env.NEXT_PUBLIC_MAIN_HOST || `www.${ROOT_DOMAIN}`).toLowerCase();
 
 const PROTO = process.env.NEXT_PUBLIC_SITE_PROTOCOL === "http" ? "http" : "https";
 
@@ -43,7 +46,7 @@ export function partOfHost(host: string): Part | null {
   if (!ROOT_DOMAIN) return null;
   const h = host.split(":")[0].toLowerCase();
   if (h === PARTS.academy.host) return "academy";
-  if (h === PARTS.digitals.host) return "digitals";
+  if (h === PARTS.digitals.host || h === `digitals.${ROOT_DOMAIN}`) return "digitals";
   if (h === ROOT_DOMAIN || h === `www.${ROOT_DOMAIN}`) return "advisory";
   return null;
 }
@@ -52,7 +55,7 @@ export function partOfHost(host: string): Part | null {
 export function publicUrl(path: string): string {
   if (!ROOT_DOMAIN) return path;
   const part = partOfPath(path);
-  if (part === "advisory") return `${PROTO}://${ROOT_DOMAIN}${path === "" ? "/" : path}`;
+  if (part === "advisory") return `${PROTO}://${MAIN_HOST}${path === "" ? "/" : path}`;
   const { host, prefix } = PARTS[part];
   const rest = path.slice(prefix.length);
   return `${PROTO}://${host}${rest.startsWith("/") ? rest : `/${rest}`}`;
